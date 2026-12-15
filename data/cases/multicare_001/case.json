@@ -1,0 +1,56 @@
+{
+  "case_id": "multicare_001",
+  "dataset_source": "MultiCaRe (PMC patient=PMC10031778_01)",
+  "clinical_context": {
+    "age": null,
+    "sex": null,
+    "chief_complaint": "Figures 1A, E Figures 1B, F Figures 1A, E Figures 1B, F Figures 1A, E Figures 1C, G Figure 3",
+    "history": "Figures 1A, E Figures 1B, F Figures 1A, E Figures 1B, F Figures 1A, E Figures 1C, G Figure 3",
+    "symptoms": [],
+    "labs_and_vitals": {}
+  },
+  "studies": [
+    {
+      "study_id": "MRI_01",
+      "modality": "MRI",
+      "view_or_phase": "mri_head_sagittal",
+      "exam_date": "2022-01-01",
+      "file_path": "img_01_mri.png",
+      "num_slices": null,
+      "description": "Radiology (mri head sagittal)"
+    },
+    {
+      "study_id": "MRI_02",
+      "modality": "MRI",
+      "view_or_phase": "mri_head_sagittal",
+      "exam_date": "2022-01-01",
+      "file_path": "img_02_mri.png",
+      "num_slices": null,
+      "description": "Radiology (mri head sagittal)"
+    },
+    {
+      "study_id": "MRI_03",
+      "modality": "MRI",
+      "view_or_phase": "mri_head_sagittal",
+      "exam_date": "2022-01-01",
+      "file_path": "img_03_mri.png",
+      "num_slices": null,
+      "description": "Radiology (mri head sagittal)"
+    },
+    {
+      "study_id": "PATHOLOGY_04",
+      "modality": "Pathology",
+      "view_or_phase": "immunostaining",
+      "exam_date": "2022-01-01",
+      "file_path": "img_04_immunostaining.png",
+      "num_slices": null,
+      "description": "Pathology (immunostaining)"
+    }
+  ],
+  "ground_truth_diagnosis": "[MRI_01] Findings of brain MRI in patients. (A, E) The ventricular system was enlarged (arrowhead in A), the sulci and cisterns were widened, the brain stem morphology was poor (arrowhead in E), and lacked a clear high signal indicating the neurohypophysis in patient 1.; [MRI_02] Findings of brain M",
+  "reference_report": "[MRI_01] Findings of brain MRI in patients. (A, E) The ventricular system was enlarged (arrowhead in A), the sulci and cisterns were widened, the brain stem morphology was poor (arrowhead in E), and lacked a clear high signal indicating the neurohypophysis in patient 1.\n[MRI_02] Findings of brain MRI in patients. (B, F) The MRI finding presented as an abnormally small neurohypophysis without encephalatrophy in patient 2.\n[MRI_03] Findings of brain MRI in patients. (C, G) Atrophic changes of the brain was found and lacked a clear high signal indicating the neurohypophysis in patient 5.\n[PATHOLOGY_04] Localization of variation site (P/LP) in protein region and prediction of protein structure in amino acid residue region. The amino acids encoded by c.1348, c.1329, and c.1350-1356 were located in the fourth transmembrane region of WFS1 protein. The amino acids encoded by c.1381 were located in the non-transmembrane region of the cytoplasm. The amino acid encoded by c. 2081 was located in the COOH terminal domain of the endoplasmic reticulum. The c.1381A>C and c.1329C>G variations did not affect the formation of the alpha-spiral structure.",
+  "required_evidence_ids": [
+    "MRI_01",
+    "PATHOLOGY_04"
+  ]
+}

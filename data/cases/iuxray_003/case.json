@@ -1,0 +1,40 @@
+{
+  "case_id": "iuxray_003",
+  "dataset_source": "IU-XRay (OpenI uid=4)",
+  "clinical_context": {
+    "age": null,
+    "sex": null,
+    "chief_complaint": "XXXX-year-old XXXX with XXXX.",
+    "history": "Clinical indication: XXXX-year-old XXXX with XXXX.. Prior comparison noted: None available",
+    "symptoms": [
+      "XXXX-year-old XXXX with XXXX."
+    ],
+    "labs_and_vitals": {}
+  },
+  "studies": [
+    {
+      "study_id": "CXR_FRONTAL",
+      "modality": "CXR",
+      "view_or_phase": "frontal",
+      "exam_date": "2020-01-01",
+      "file_path": "cxr_frontal.png",
+      "num_slices": null,
+      "description": "Frontal chest radiograph (PA/AP view)"
+    },
+    {
+      "study_id": "CXR_LATERAL",
+      "modality": "CXR",
+      "view_or_phase": "lateral",
+      "exam_date": "2020-01-01",
+      "file_path": "cxr_lateral.png",
+      "num_slices": null,
+      "description": "Lateral chest radiograph"
+    }
+  ],
+  "ground_truth_diagnosis": "Pulmonary Disease, Chronic Obstructive;Bullous Emphysema;Pulmonary Fibrosis;Cicatrix;Opacity;Opacity;Opacity;Opacity",
+  "reference_report": "FINDINGS: There are diffuse bilateral interstitial and alveolar opacities consistent with chronic obstructive lung disease and bullous emphysema. There are irregular opacities in the left lung apex, that could represent a cavitary lesion in the left lung apex.There are streaky opacities in the right upper lobe, XXXX scarring. The cardiomediastinal silhouette is normal in size and contour. There is no pneumothorax or large pleural effusion.\nIMPRESSION: 1. Bullous emphysema and interstitial fibrosis. 2. Probably scarring in the left apex, although difficult to exclude a cavitary lesion. 3. Opacities in the bilateral upper lobes could represent scarring, however the absence of comparison exam, recommend short interval followup radiograph or CT thorax to document resolution.",
+  "required_evidence_ids": [
+    "CXR_FRONTAL",
+    "CXR_LATERAL"
+  ]
+}

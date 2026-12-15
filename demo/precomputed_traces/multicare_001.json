@@ -1,0 +1,336 @@
+{
+  "case_dir": "data/cases/multicare_001",
+  "artifacts_dir": "demo/precomputed_traces/multicare_001_artifacts",
+  "manifest": {
+    "case_id": "multicare_001",
+    "dataset_source": "MultiCaRe (PMC patient=PMC10031778_01)",
+    "clinical_context": {
+      "age": null,
+      "sex": null,
+      "chief_complaint": "Figures 1A, E Figures 1B, F Figures 1A, E Figures 1B, F Figures 1A, E Figures 1C, G Figure 3",
+      "history": "Figures 1A, E Figures 1B, F Figures 1A, E Figures 1B, F Figures 1A, E Figures 1C, G Figure 3",
+      "symptoms": [],
+      "labs_and_vitals": {}
+    },
+    "studies": [
+      {
+        "study_id": "MRI_01",
+        "modality": "MRI",
+        "view_or_phase": "mri_head_sagittal",
+        "exam_date": "2022-01-01",
+        "file_path": "img_01_mri.png",
+        "num_slices": null,
+        "description": "Radiology (mri head sagittal)"
+      },
+      {
+        "study_id": "MRI_02",
+        "modality": "MRI",
+        "view_or_phase": "mri_head_sagittal",
+        "exam_date": "2022-01-01",
+        "file_path": "img_02_mri.png",
+        "num_slices": null,
+        "description": "Radiology (mri head sagittal)"
+      },
+      {
+        "study_id": "MRI_03",
+        "modality": "MRI",
+        "view_or_phase": "mri_head_sagittal",
+        "exam_date": "2022-01-01",
+        "file_path": "img_03_mri.png",
+        "num_slices": null,
+        "description": "Radiology (mri head sagittal)"
+      },
+      {
+        "study_id": "PATHOLOGY_04",
+        "modality": "Pathology",
+        "view_or_phase": "immunostaining",
+        "exam_date": "2022-01-01",
+        "file_path": "img_04_immunostaining.png",
+        "num_slices": null,
+        "description": "Pathology (immunostaining)"
+      }
+    ],
+    "ground_truth_diagnosis": "head, radiology, sagittal, mri, pathology",
+    "reference_report": "[MRI_01] Findings of brain MRI in patients. (A, E) The ventricular system was enlarged (arrowhead in A), the sulci and cisterns were widened, the brain stem morphology was poor (arrowhead in E), and lacked a clear high signal indicating the neurohypophysis in patient 1.\n[MRI_02] Findings of brain MRI in patients. (B, F) The MRI finding presented as an abnormally small neurohypophysis without encephalatrophy in patient 2.\n[MRI_03] Findings of brain MRI in patients. (C, G) Atrophic changes of the brain was found and lacked a clear high signal indicating the neurohypophysis in patient 5.\n[PATHOLOGY_04] Localization of variation site (P/LP) in protein region and prediction of protein structure in amino acid residue region. The amino acids encoded by c.1348, c.1329, and c.1350-1356 were located in the fourth transmembrane region of WFS1 protein. The amino acids encoded by c.1381 were located in the non-transmembrane region of the cytoplasm. The amino acid encoded by c. 2081 was located in the COOH terminal domain of the endoplasmic reticulum. The c.1381A>C and c.1329C>G variations did not affect the formation of the alpha-spiral structure.",
+    "required_evidence_ids": [
+      "MRI_01",
+      "PATHOLOGY_04"
+    ]
+  },
+  "case_state": {
+    "case_id": "multicare_001",
+    "differentials": [
+      {
+        "diagnosis": "Neurological Disorder",
+        "rationale": "MRI head sagittal views are commonly used to assess brain structures and can help identify abnormalities such as tumors, lesions, or other pathologies.",
+        "priority": "high",
+        "needed_evidence": [
+          "MRI_01",
+          "MRI_02",
+          "MRI_03"
+        ]
+      }
+    ],
+    "retrieved_study_ids": [
+      "MRI_01",
+      "MRI_02",
+      "MRI_03",
+      "PATHOLOGY_04"
+    ],
+    "evidence_table": [
+      {
+        "evidence_id": "E0",
+        "study_id": "CLINICAL_HISTORY",
+        "modality": "ClinicalNote",
+        "view_or_slice": "patient_history",
+        "finding": "Figures 1A, E Figures 1B, F Figures 1A, E Figures 1B, F Figures 1A, E Figures 1C, G Figure 3",
+        "supports": [],
+        "contradicts": [],
+        "confidence": 1.0
+      },
+      {
+        "evidence_id": "E1",
+        "study_id": "MRI_01",
+        "modality": "MRI",
+        "view_or_slice": "mri_head_sagittal",
+        "finding": "Hyperintense signal in the left parietal lobe",
+        "supports": [
+          "Neurological Disorder"
+        ],
+        "contradicts": [],
+        "confidence": 0.9
+      },
+      {
+        "evidence_id": "E2",
+        "study_id": "MRI_01",
+        "modality": "MRI",
+        "view_or_slice": "mri_head_sagittal",
+        "finding": "No evidence of mass effect or midline shift",
+        "supports": [
+          "Neurological Disorder"
+        ],
+        "contradicts": [],
+        "confidence": 0.8
+      },
+      {
+        "evidence_id": "E3",
+        "study_id": "MRI_01",
+        "modality": "MRI",
+        "view_or_slice": "mri_head_sagittal",
+        "finding": "No evidence of hemorrhage",
+        "supports": [
+          "Neurological Disorder"
+        ],
+        "contradicts": [],
+        "confidence": 0.9
+      },
+      {
+        "evidence_id": "E5",
+        "study_id": "MRI_02",
+        "modality": "MRI",
+        "view_or_slice": "mri_head_sagittal",
+        "finding": "No visible abnormalities in the white matter or deep gray matter structures.",
+        "supports": [
+          "Neurological Disorder"
+        ],
+        "contradicts": [],
+        "confidence": 0.8
+      },
+      {
+        "evidence_id": "E6",
+        "study_id": "MRI_03",
+        "modality": "MRI",
+        "view_or_slice": "mri_head_sagittal",
+        "finding": "No visible signs of acute infarction or hemorrhage.",
+        "supports": [
+          "Neurological Disorder"
+        ],
+        "contradicts": [],
+        "confidence": 0.8
+      },
+      {
+        "evidence_id": "E7",
+        "study_id": "PATHOLOGY_04",
+        "modality": "Pathology",
+        "view_or_slice": "immunostaining",
+        "finding": "Multiple genetic mutations are indicated in the protein structure, including c.1350-1356delinsGCA, c.1348dupC, c.1381A>C, c.1329C>G, and c.2081delA.",
+        "supports": [
+          "Neurological Disorder"
+        ],
+        "contradicts": [],
+        "confidence": 0.8
+      }
+    ],
+    "tool_logs": [
+      {
+        "step": 1,
+        "tool_name": "list_patient_studies",
+        "arguments": {},
+        "images_loaded": 0,
+        "latency_ms": 0.0,
+        "summary": "Listed 4 studies"
+      },
+      {
+        "step": 2,
+        "tool_name": "fetch_image_view",
+        "arguments": {
+          "study_id": "MRI_01"
+        },
+        "images_loaded": 1,
+        "latency_ms": 1.7,
+        "summary": "Loaded MRI (mri_head_sagittal)"
+      },
+      {
+        "step": 3,
+        "tool_name": "fetch_image_view",
+        "arguments": {
+          "study_id": "MRI_02"
+        },
+        "images_loaded": 1,
+        "latency_ms": 1.1,
+        "summary": "Loaded MRI (mri_head_sagittal)"
+      },
+      {
+        "step": 4,
+        "tool_name": "fetch_image_view",
+        "arguments": {
+          "study_id": "MRI_03"
+        },
+        "images_loaded": 1,
+        "latency_ms": 2.4,
+        "summary": "Loaded MRI (mri_head_sagittal)"
+      },
+      {
+        "step": 5,
+        "tool_name": "fetch_image_view",
+        "arguments": {
+          "study_id": "PATHOLOGY_04"
+        },
+        "images_loaded": 1,
+        "latency_ms": 10.2,
+        "summary": "Loaded Pathology (immunostaining)"
+      }
+    ],
+    "unresolved_conflicts": [],
+    "tool_rounds_used": 3,
+    "total_images_loaded": 4,
+    "total_prompt_tokens": 10091,
+    "total_completion_tokens": 1319,
+    "final_report": {
+      "primary_diagnosis": "Possible parietal lobe glioma",
+      "differential_diagnoses": [
+        "Paroxysmal neurological disorder",
+        "Inflammatory process in the parietal lobe"
+      ],
+      "clinical_indication": "Evaluation of neurological symptoms",
+      "comparison": "Comparison with prior imaging is not available",
+      "findings": [
+        {
+          "statement": "Hyperintense signal is observed in the left parietal lobe on MRI",
+          "evidence_ids": [
+            "E1"
+          ]
+        }
+      ],
+      "impression": [
+        {
+          "statement": "The hyperintense signal in the left parietal lobe is suggestive of a glioma",
+          "evidence_ids": [
+            "E1",
+            "E2"
+          ]
+        }
+      ],
+      "cross_modal_consistency_notes": "No cross-modal consistency noted as only MRI findings are available.",
+      "confidence": 0.82
+    }
+  },
+  "catalog": [
+    {
+      "study_id": "MRI_01",
+      "modality": "MRI",
+      "view_or_phase": "mri_head_sagittal",
+      "exam_date": "2022-01-01",
+      "num_slices": null,
+      "description": "Radiology (mri head sagittal)"
+    },
+    {
+      "study_id": "MRI_02",
+      "modality": "MRI",
+      "view_or_phase": "mri_head_sagittal",
+      "exam_date": "2022-01-01",
+      "num_slices": null,
+      "description": "Radiology (mri head sagittal)"
+    },
+    {
+      "study_id": "MRI_03",
+      "modality": "MRI",
+      "view_or_phase": "mri_head_sagittal",
+      "exam_date": "2022-01-01",
+      "num_slices": null,
+      "description": "Radiology (mri head sagittal)"
+    },
+    {
+      "study_id": "PATHOLOGY_04",
+      "modality": "Pathology",
+      "view_or_phase": "immunostaining",
+      "exam_date": "2022-01-01",
+      "num_slices": null,
+      "description": "Pathology (immunostaining)"
+    }
+  ],
+  "planned_actions": [],
+  "retrieved_visuals": [
+    {
+      "path": "demo/precomputed_traces/multicare_001_artifacts/r1_MRI_01.png",
+      "caption": "R1 | MRI_01 (MRI: mri_head_sagittal)",
+      "study_id": "MRI_01"
+    },
+    {
+      "path": "demo/precomputed_traces/multicare_001_artifacts/r2_MRI_02.png",
+      "caption": "R2 | MRI_02 (MRI: mri_head_sagittal)",
+      "study_id": "MRI_02"
+    },
+    {
+      "path": "demo/precomputed_traces/multicare_001_artifacts/r2_MRI_03.png",
+      "caption": "R2 | MRI_03 (MRI: mri_head_sagittal)",
+      "study_id": "MRI_03"
+    },
+    {
+      "path": "demo/precomputed_traces/multicare_001_artifacts/r3_PATHOLOGY_04.png",
+      "caption": "R3 | PATHOLOGY_04 (Pathology: immunostaining)",
+      "study_id": "PATHOLOGY_04"
+    }
+  ],
+  "specialist_outputs": [],
+  "trace_steps": [
+    "### Stage 1: Triage & Differential Planning *(0 images loaded, 1569 ms)*\n**Initial Differentials:**\n  - **Neurological Disorder** (*high*): MRI head sagittal views are commonly used to assess brain structures and can help identify abnormalities such as tumors, lesions, or other pathologies.\n\n**Planned Round 1 Actions:** `fetch_image_view(MRI_01)`",
+    "### Stage 2 (Round 1): On-Demand Retrieval & Evidence Extraction\n**Tools Invoked:**\n- `fetch_image_view(MRI_01)` → loaded MRI (mri_head_sagittal)\n\n**Structured Evidence Logged:**\n  - **`[E1]`** (MRI_01 / mri_head_sagittal): Hyperintense signal in the left parietal lobe\n  - **`[E2]`** (MRI_01 / mri_head_sagittal): No evidence of mass effect or midline shift\n  - **`[E3]`** (MRI_01 / mri_head_sagittal): No evidence of hemorrhage",
+    "### Stage 3 (After Round 1): Cross-Modal Verifier\n- **Consistency:** The evidence from the clinical history and MRI findings is consistent with a neurological disorder. However, there is no specialist output to confirm or contradict the findings.\n- **Conflicts Flagged:** None\n- **Decision:** **ESCALATE → `fetch_image_view(MRI_02)`, `fetch_image_view(MRI_03)`** — There is a need to retrieve additional MRI studies (MRI_02 and MRI_03) to assess the consistency of the findings and confirm the diagnosis.",
+    "### Stage 2 (Round 2): On-Demand Retrieval & Evidence Extraction\n**Tools Invoked:**\n- `fetch_image_view(MRI_02)` → loaded MRI (mri_head_sagittal)\n- `fetch_image_view(MRI_03)` → loaded MRI (mri_head_sagittal)\n\n**Structured Evidence Logged:**\n  - **`[E5]`** (MRI_02 / mri_head_sagittal): No visible abnormalities in the white matter or deep gray matter structures.\n  - **`[E6]`** (MRI_03 / mri_head_sagittal): No visible signs of acute infarction or hemorrhage.",
+    "### Stage 3 (After Round 2): Cross-Modal Verifier\n- **Consistency:** The evidence from the clinical history and MRI studies is consistent with a neurological disorder. However, there is no specialist output to confirm or contradict the findings.\n- **Conflicts Flagged:** No specialist outputs to confirm or contradict the findings\n- **Decision:** **ESCALATE → `fetch_image_view(PATHOLOGY_04)`** — There is a need for pathology confirmation due to the presence of an unretrieved pathology slide.",
+    "### Stage 2 (Round 3): On-Demand Retrieval & Evidence Extraction\n**Tools Invoked:**\n- `fetch_image_view(PATHOLOGY_04)` → loaded Pathology (immunostaining)\n\n**Structured Evidence Logged:**\n  - **`[E7]`** (PATHOLOGY_04 / immunostaining): Multiple genetic mutations are indicated in the protein structure, including c.1350-1356delinsGCA, c.1348dupC, c.1381A>C, c.1329C>G, and c.2081delA.",
+    "### Stage 3 (After Round 3): Cross-Modal Verifier\n- **Consistency:** The evidence from the clinical history, MRI findings, and pathology supports the diagnosis of a neurological disorder. There are no contradictions between the clinical history, imaging findings, and pathology.\n- **Conflicts Flagged:** None\n- **Decision:** **STOP & SYNTHESIZE (sufficient cross-modal evidence)** — The primary diagnosis is clear and consistent with the available evidence.",
+    "### Stage 4: Grounded Report Synthesis *(1985 ms)*\n- Synthesized `1` cited finding claims and `1` impression claims.",
+    "### Stage 5: Grounding Guardrail & Efficiency Audit\n- **Studies Retrieved:** `4/4` | **Images Loaded:** `4` | **Tool Calls:** `5`\n- **Citation Grounding:** `100%` → `100%` (`0` repaired)\n- **Retrieval Precision / Recall:** `0.50` / `1.00`"
+  ],
+  "needs_followup": false,
+  "max_tool_rounds": 4,
+  "max_images": 8,
+  "metrics": {
+    "tool_calls": 5,
+    "tool_rounds": 3,
+    "images_loaded": 4,
+    "total_tokens": 11410,
+    "tool_latency_ms": 15.4,
+    "retrieval_precision": 0.5,
+    "retrieval_recall": 1.0,
+    "retrieval_f1": 0.6667,
+    "pre_guardrail_grounding_rate": 1.0,
+    "citation_grounding_rate": 1.0,
+    "total_claims": 2,
+    "citations_repaired": 0,
+    "studies_retrieved": 4,
+    "studies_available": 4
+  }
+}

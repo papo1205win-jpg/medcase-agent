@@ -1,0 +1,40 @@
+{
+  "case_id": "iuxray_002",
+  "dataset_source": "IU-XRay (OpenI uid=2)",
+  "clinical_context": {
+    "age": null,
+    "sex": null,
+    "chief_complaint": "Preop bariatric surgery.",
+    "history": "Clinical indication: Preop bariatric surgery.. Prior comparison noted: None.",
+    "symptoms": [
+      "Preop bariatric surgery."
+    ],
+    "labs_and_vitals": {}
+  },
+  "studies": [
+    {
+      "study_id": "CXR_FRONTAL",
+      "modality": "CXR",
+      "view_or_phase": "frontal",
+      "exam_date": "2020-01-01",
+      "file_path": "cxr_frontal.png",
+      "num_slices": null,
+      "description": "Frontal chest radiograph (PA/AP view)"
+    },
+    {
+      "study_id": "CXR_LATERAL",
+      "modality": "CXR",
+      "view_or_phase": "lateral",
+      "exam_date": "2020-01-01",
+      "file_path": "cxr_lateral.png",
+      "num_slices": null,
+      "description": "Lateral chest radiograph"
+    }
+  ],
+  "ground_truth_diagnosis": "Cardiomegaly;Pulmonary Artery",
+  "reference_report": "FINDINGS: Borderline cardiomegaly. Midline sternotomy XXXX. Enlarged pulmonary arteries. Clear lungs. Inferior XXXX XXXX XXXX.\nIMPRESSION: No acute pulmonary findings.",
+  "required_evidence_ids": [
+    "CXR_FRONTAL",
+    "CXR_LATERAL"
+  ]
+}

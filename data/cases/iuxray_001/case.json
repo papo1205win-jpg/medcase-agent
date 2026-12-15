@@ -1,0 +1,39 @@
+{
+  "case_id": "iuxray_001",
+  "dataset_source": "IU-XRay (OpenI uid=1)",
+  "clinical_context": {
+    "age": null,
+    "sex": null,
+    "chief_complaint": "Positive TB test",
+    "history": "Clinical indication: Positive TB test. Prior comparison noted: None.",
+    "symptoms": [
+      "Positive TB test"
+    ],
+    "labs_and_vitals": {}
+  },
+  "studies": [
+    {
+      "study_id": "CXR_FRONTAL",
+      "modality": "CXR",
+      "view_or_phase": "frontal",
+      "exam_date": "2020-01-01",
+      "file_path": "cxr_frontal.png",
+      "num_slices": null,
+      "description": "Frontal chest radiograph (PA/AP view)"
+    },
+    {
+      "study_id": "CXR_LATERAL",
+      "modality": "CXR",
+      "view_or_phase": "lateral",
+      "exam_date": "2020-01-01",
+      "file_path": "cxr_lateral.png",
+      "num_slices": null,
+      "description": "Lateral chest radiograph"
+    }
+  ],
+  "ground_truth_diagnosis": "normal",
+  "reference_report": "FINDINGS: The cardiac silhouette and mediastinum size are within normal limits. There is no pulmonary edema. There is no focal consolidation. There are no XXXX of a pleural effusion. There is no evidence of pneumothorax.\nIMPRESSION: Normal chest x-XXXX.",
+  "required_evidence_ids": [
+    "CXR_FRONTAL"
+  ]
+}
