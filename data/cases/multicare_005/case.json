@@ -1,0 +1,38 @@
+{
+  "case_id": "multicare_005",
+  "dataset_source": "MultiCaRe (PMC patient=PMC10228719_01)",
+  "clinical_context": {
+    "age": null,
+    "sex": null,
+    "chief_complaint": "The therapy options, disease response, and PFS for each treatment line are summarized in Figure 2 .",
+    "history": "The therapy options, disease response, and PFS for each treatment line are summarized in Figure 2 . This location was the site of the biopsy, which revealed lung squamous cell carcinoma ( Figure 1A ). TTF-1 (-) ( Figures 1B-F ) in immunohistochemistry. The patient ceased chemotherapy because he could not endure the adverse effects of nausea and vomiting after one cycle of perfusion chemotherapy (40 mg nedaplatin via bronchial artery infusion administration) and paclitaxel systemic intravenous treatment.",
+    "symptoms": [],
+    "labs_and_vitals": {}
+  },
+  "studies": [
+    {
+      "study_id": "CT_01",
+      "modality": "CT",
+      "view_or_phase": "ct_view",
+      "exam_date": "2024-01-01",
+      "file_path": "img_01_ct.png",
+      "num_slices": null,
+      "description": "CT (primary view)"
+    },
+    {
+      "study_id": "PATHOLOGY_02",
+      "modality": "Pathology",
+      "view_or_phase": "histopathology",
+      "exam_date": "2024-01-01",
+      "file_path": "img_02_pathology.png",
+      "num_slices": null,
+      "description": "Pathology (histopathology)"
+    }
+  ],
+  "ground_truth_diagnosis": "[CT_01] The clinical course schedule of this patient includes the treatment plan received by the patient and the chest CT of the disease response on each treatment route.; [PATHOLOGY_02] (A) Fiberoptic bronchoscopy shows cauliflower-like new organisms blocking the left main bronchus and oozing blood",
+  "reference_report": "[CT_01] The clinical course schedule of this patient includes the treatment plan received by the patient and the chest CT of the disease response on each treatment route.\n[PATHOLOGY_02] (A) Fiberoptic bronchoscopy shows cauliflower-like new organisms blocking the left main bronchus and oozing blood on the surface of the new organisms. The pathological classification of lung squamous cell carcinoma was confirmed by multi-biomarker immunohistochemistry. (B) HEx100, (C) HEx400, (D) ki-67, (E) P40, (F) TTF-1.",
+  "required_evidence_ids": [
+    "CT_01",
+    "PATHOLOGY_02"
+  ]
+}

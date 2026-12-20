@@ -1,0 +1,38 @@
+{
+  "case_id": "multicare_006",
+  "dataset_source": "MultiCaRe (PMC patient=PMC3884199_01)",
+  "clinical_context": {
+    "age": null,
+    "sex": null,
+    "chief_complaint": "EGD revealed an ulcerated polypoid mass in the descending portion of the duodenum; the mass was adjacent to the oral side, but did not involve the papilla of Vater (fig. 1a). Endos",
+    "history": "EGD revealed an ulcerated polypoid mass in the descending portion of the duodenum; the mass was adjacent to the oral side, but did not involve the papilla of Vater (fig. 1a). Endoscopic ultrasonography showed the tumor to be partially invading the head of the pancreas (fig. 1b). Duodenography revealed a protruding lesion at the wall of the pancreatic side of the descending portion of the duodenum (fig. 1c). Abdominal enhanced computed tomography depicted a well-contrasted, hypervascular mass (fig. 1d). Magnifying endoscopy showed a diminished mucosal surface pattern of the gastrointestinal epithelium across the surface of the tumor (fig. 1e).",
+    "symptoms": [],
+    "labs_and_vitals": {}
+  },
+  "studies": [
+    {
+      "study_id": "CT_01",
+      "modality": "CT",
+      "view_or_phase": "ct_view",
+      "exam_date": "2024-01-01",
+      "file_path": "img_01_ct.png",
+      "num_slices": null,
+      "description": "CT (primary view)"
+    },
+    {
+      "study_id": "PATHOLOGY_02",
+      "modality": "Pathology",
+      "view_or_phase": "histopathology",
+      "exam_date": "2024-01-01",
+      "file_path": "img_02_pathology.png",
+      "num_slices": null,
+      "description": "Pathology (histopathology)"
+    }
+  ],
+  "ground_truth_diagnosis": "[CT_01] a Endoscopic image depicting a 3-cm mass in the descending portion of the duodenum that is adjacent to the oral side but does not involve the papilla of Vater. The papilla of Vater is indicated by an arrow. b Endoscopic ultrasonography image showing the tumor partially invading the head of t",
+  "reference_report": "[CT_01] a Endoscopic image depicting a 3-cm mass in the descending portion of the duodenum that is adjacent to the oral side but does not involve the papilla of Vater. The papilla of Vater is indicated by an arrow. b Endoscopic ultrasonography image showing the tumor partially invading the head of the pancreas (arrow). c Duodenography showing a protruding lesion in the descending portion of the duodenum (arrow). d Computed tomography image showing an ill-defined hypervascular mass (arrow). The tail of the pancreas had been minimally resected during a previous surgery. e Magnifying endoscopy depicting a diminished surface pattern of the gastrointestinal epithelium across the entire surface of the tumor. f Magnifying endoscopy combined with NBI depicting a diminished capillary network pattern.\n[PATHOLOGY_02] a Macroscopic findings of the resected specimen reveal a polypoid mass in the descending portion of the duodenum that appears ulcerative and friable. The papilla of Vater is indicated by an arrow. b Histologic findings show that the surface of the tumor was coated by granulation tissue consisting of inflammatory cells, fibrosis and edematous stroma. c Histologic image shows dysplastic clear cells containing glycogen and arranged in an alveolar pattern. d-f Immunohistochemical staining demonstrates that the clear cells are positive for vimentin (d) and CD10 (e) and negative for CK7 (f), confirming the diagnosis of RCC with clear cell histology.",
+  "required_evidence_ids": [
+    "CT_01",
+    "PATHOLOGY_02"
+  ]
+}

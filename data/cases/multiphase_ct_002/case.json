@@ -1,0 +1,40 @@
+{
+  "case_id": "multiphase_ct_002",
+  "dataset_source": "MultiCaRe Multi-Phase CT (PMC patient=PMC5107662_01)",
+  "clinical_context": {
+    "age": null,
+    "sex": null,
+    "chief_complaint": "An abdominal and pelvis CT scan revealed severe right-sided hydroureteronephrosis, marked renal cortical thinning, and a 2.5 mm distal ureteral calculus (Fig. 1A, B).",
+    "history": "An abdominal and pelvis CT scan revealed severe right-sided hydroureteronephrosis, marked renal cortical thinning, and a 2.5 mm distal ureteral calculus (Fig. 1A, B). At 3 months of follow-up, she was doing well with lymphadenopathy reduction of 50% (Fig. 4B) and no evidence of disease progression.",
+    "symptoms": [
+      "multi-phase contrast CT assessment"
+    ],
+    "labs_and_vitals": {}
+  },
+  "studies": [
+    {
+      "study_id": "CT_NON_CONTRAST",
+      "modality": "CT",
+      "view_or_phase": "non_contrast",
+      "exam_date": "2024-06-01",
+      "file_path": "ct_01_non_contrast.png",
+      "num_slices": null,
+      "description": "Multi-phase CT (non contrast)"
+    },
+    {
+      "study_id": "CT_CONTRAST_ENHANCED",
+      "modality": "CT",
+      "view_or_phase": "contrast_enhanced",
+      "exam_date": "2024-06-01",
+      "file_path": "ct_02_contrast_enhanced.png",
+      "num_slices": null,
+      "description": "Multi-phase CT (contrast enhanced)"
+    }
+  ],
+  "ground_truth_diagnosis": "[CT_NON_CONTRAST] Noncontrast CT scan at initial presentation, demonstrating (A) severe hydroureteronephrosis and (B) a 2.5 mm distal ureteral stone.; [CT_CONTRAST_ENHANCED] Metastatic work-up after the diagnosis of small cell carcinoma with contrast-enhanced CT of the abdomen-pelvis showing extensi",
+  "reference_report": "[CT_NON_CONTRAST] Noncontrast CT scan at initial presentation, demonstrating (A) severe hydroureteronephrosis and (B) a 2.5 mm distal ureteral stone.\n[CT_CONTRAST_ENHANCED] Metastatic work-up after the diagnosis of small cell carcinoma with contrast-enhanced CT of the abdomen-pelvis showing extensive retroperitoneal adenopathy (A), response to chemotherapy demonstrating ~50% reduction in the lymph nodal burden (B).",
+  "required_evidence_ids": [
+    "CT_NON_CONTRAST",
+    "CT_CONTRAST_ENHANCED"
+  ]
+}

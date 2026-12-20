@@ -1,0 +1,40 @@
+{
+  "case_id": "longitudinal_002",
+  "dataset_source": "MultiCaRe Same-Patient Longitudinal (PMC patient=PMC8492411_01)",
+  "clinical_context": {
+    "age": null,
+    "sex": null,
+    "chief_complaint": "Postoperative imaging demonstrated a reduction in the amount of ventricular dilatation [Figure 2].",
+    "history": "Postoperative imaging demonstrated a reduction in the amount of ventricular dilatation [Figure 2]. Computed tomography (CT) and magnetic resonance imaging were performed which demonstrated prominent lateral ventricles out of proportion to the degree of cortical sulcal markings [Figure 1].",
+    "symptoms": [
+      "longitudinal follow-up assessment"
+    ],
+    "labs_and_vitals": {}
+  },
+  "studies": [
+    {
+      "study_id": "CT_CURRENT_FOLLOWUP",
+      "modality": "CT",
+      "view_or_phase": "followup_exam",
+      "exam_date": "2024-09-15",
+      "file_path": "current_ct.png",
+      "num_slices": null,
+      "description": "Same-patient CT (followup exam, 2024-09-15)"
+    },
+    {
+      "study_id": "CT_PRIOR_BASELINE",
+      "modality": "CT",
+      "view_or_phase": "baseline_exam",
+      "exam_date": "2024-03-15",
+      "file_path": "prior_ct.png",
+      "num_slices": null,
+      "description": "Same-patient CT (baseline exam, 2024-03-15)"
+    }
+  ],
+  "ground_truth_diagnosis": "[CT_CURRENT_FOLLOWUP] Postoperative non-contrast axial computed tomography demonstrating the placement of a right parietal approach ventriculoperitoneal shunt with a reduction in hydrocephalus as compared to prior scan.; [CT_PRIOR_BASELINE] Preoperative T1-weighted non-contrast axial magnetic resona",
+  "reference_report": "[CT_CURRENT_FOLLOWUP] Postoperative non-contrast axial computed tomography demonstrating the placement of a right parietal approach ventriculoperitoneal shunt with a reduction in hydrocephalus as compared to prior scan.\n[CT_PRIOR_BASELINE] Preoperative T1-weighted non-contrast axial magnetic resonance imaging (a) and non-contrast axial computed tomography (b) demonstrating prominent lateral ventricles out of proportion to degree of cortical sulcal markings suggestive of hydrocephalus.",
+  "required_evidence_ids": [
+    "CT_CURRENT_FOLLOWUP",
+    "CT_PRIOR_BASELINE"
+  ]
+}

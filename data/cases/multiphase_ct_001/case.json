@@ -1,0 +1,40 @@
+{
+  "case_id": "multiphase_ct_001",
+  "dataset_source": "MultiCaRe Multi-Phase CT (PMC patient=PMC8449560_01)",
+  "clinical_context": {
+    "age": null,
+    "sex": null,
+    "chief_complaint": "A contrast-enhanced CT scan revealed the presence of 2 huge pseudocysts, and, into the major one, localized close to pancreatic tail, the presence of a giant pseudoaneurysm of the ",
+    "history": "A contrast-enhanced CT scan revealed the presence of 2 huge pseudocysts, and, into the major one, localized close to pancreatic tail, the presence of a giant pseudoaneurysm of the splenic artery, with a maximum diameter of 80 mm, with associated spleen invasion and concomitant arterio-venous fistulas (Figures 1 and 2A-B). A contrast-enhanced CT scan revealed the presence of 2 huge pseudocysts, and, into the major one, localized close to pancreatic tail, the presence of a giant pseudoaneurysm of the splenic artery, with a maximum diameter of 80 mm, with associated spleen invasion and concomitant arterio-venous fistulas (Figures 1 and 2A-B). Mo",
+    "symptoms": [
+      "multi-phase contrast CT assessment"
+    ],
+    "labs_and_vitals": {}
+  },
+  "studies": [
+    {
+      "study_id": "CT_ARTERIAL_PHASE",
+      "modality": "CT",
+      "view_or_phase": "arterial_phase",
+      "exam_date": "2024-06-01",
+      "file_path": "ct_01_arterial_phase.png",
+      "num_slices": null,
+      "description": "Multi-phase CT (arterial phase)"
+    },
+    {
+      "study_id": "CT_PORTAL_VENOUS_PHASE",
+      "modality": "CT",
+      "view_or_phase": "portal_venous_phase",
+      "exam_date": "2024-06-01",
+      "file_path": "ct_02_portal_venous_phase.png",
+      "num_slices": null,
+      "description": "Multi-phase CT (portal venous phase)"
+    }
+  ],
+  "ground_truth_diagnosis": "[CT_ARTERIAL_PHASE] Computed tomography (CT) scan showing, in arterial phase, a giant pseudoaneurysm of the splenic artery (A, B) secondary to a huge pseudocyst (C) with concomitant invasion of upper pole spleen parenchyma and arterio-venous fistulas (D) (red arrows); [CT_PORTAL_VENOUS_PHASE] Comput",
+  "reference_report": "[CT_ARTERIAL_PHASE] Computed tomography (CT) scan showing, in arterial phase, a giant pseudoaneurysm of the splenic artery (A, B) secondary to a huge pseudocyst (C) with concomitant invasion of upper pole spleen parenchyma and arterio-venous fistulas (D) (red arrows)\n[CT_PORTAL_VENOUS_PHASE] Computed tomography (CT) scan 3D-VR (A) and MIP sagittal (B) reconstructions showing a huge pseudoaneurysm of the splenic artery secondary to pancreatic pseudocyst and concomitant invasion of spleen (yellow arrow) and arterio-venous fistulas (red arrows); CT coronal (C) and axial (D) scan in portal venous phase showing chronic occlusion of splenic vein (C) (red circle) and concomitant development of many mesenteric and omental venous collaterals (D) (red oval)",
+  "required_evidence_ids": [
+    "CT_ARTERIAL_PHASE",
+    "CT_PORTAL_VENOUS_PHASE"
+  ]
+}

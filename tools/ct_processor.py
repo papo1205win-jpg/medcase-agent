@@ -155,8 +155,8 @@ def detect_3d_lung_nodule_candidates(
         body = ndimage.binary_fill_holes(sl > -350.0)
         lung_air = body & (sl < -350.0) & (sl > -980.0)
         lung_filled = ndimage.binary_fill_holes(lung_air)
-        # Erode inward so pleural wall / vessels at hilum aren't mistaken for isolated nodules
-        lung_interior = ndimage.binary_erosion(lung_filled, iterations=5)
+        # Mild 2-px erosion strips chest-wall gradient while preserving pleural-adjacent nodules
+        lung_interior = ndimage.binary_erosion(lung_filled, iterations=2)
         if int(lung_interior.sum()) < 400:
             continue
 

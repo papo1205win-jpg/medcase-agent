@@ -59,6 +59,15 @@ def infer_scenario(manifest: CaseManifest) -> str:
         return "Imaging+Pathology"
     if any(s.modality == "CT" and (s.num_slices or 0) > 1 for s in manifest.studies):
         return "3D-CT"
+    ct_phases = {
+        s.view_or_phase.lower()
+        for s in manifest.studies
+        if s.modality == "CT" and s.view_or_phase
+    }
+    if len(ct_phases) >= 2 and any(
+        k in ph for ph in ct_phases for k in ("arterial", "venous", "portal", "contrast", "delayed", "phase")
+    ):
+        return "Multi-Phase-CT"
     if "CXR" in mods:
         return "Multi-View-CXR"
     return "Multi-Modal"

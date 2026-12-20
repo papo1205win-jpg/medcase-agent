@@ -1,0 +1,355 @@
+{
+  "case_dir": "data/cases/multiphase_ct_001",
+  "artifacts_dir": "demo/precomputed_traces/multiphase_ct_001_artifacts",
+  "manifest": {
+    "case_id": "multiphase_ct_001",
+    "dataset_source": "MultiCaRe Multi-Phase CT (PMC patient=PMC8449560_01)",
+    "clinical_context": {
+      "age": null,
+      "sex": null,
+      "chief_complaint": "A contrast-enhanced CT scan revealed the presence of 2 huge pseudocysts, and, into the major one, localized close to pancreatic tail, the presence of a giant pseudoaneurysm of the ",
+      "history": "A contrast-enhanced CT scan revealed the presence of 2 huge pseudocysts, and, into the major one, localized close to pancreatic tail, the presence of a giant pseudoaneurysm of the splenic artery, with a maximum diameter of 80 mm, with associated spleen invasion and concomitant arterio-venous fistulas (Figures 1 and 2A-B). A contrast-enhanced CT scan revealed the presence of 2 huge pseudocysts, and, into the major one, localized close to pancreatic tail, the presence of a giant pseudoaneurysm of the splenic artery, with a maximum diameter of 80 mm, with associated spleen invasion and concomitant arterio-venous fistulas (Figures 1 and 2A-B). Mo",
+      "symptoms": [
+        "multi-phase contrast CT assessment"
+      ],
+      "labs_and_vitals": {}
+    },
+    "studies": [
+      {
+        "study_id": "CT_ARTERIAL_PHASE",
+        "modality": "CT",
+        "view_or_phase": "arterial_phase",
+        "exam_date": "2024-06-01",
+        "file_path": "ct_01_arterial_phase.png",
+        "num_slices": null,
+        "description": "Multi-phase CT (arterial phase)"
+      },
+      {
+        "study_id": "CT_PORTAL_VENOUS_PHASE",
+        "modality": "CT",
+        "view_or_phase": "portal_venous_phase",
+        "exam_date": "2024-06-01",
+        "file_path": "ct_02_portal_venous_phase.png",
+        "num_slices": null,
+        "description": "Multi-phase CT (portal venous phase)"
+      }
+    ],
+    "ground_truth_diagnosis": "[CT_ARTERIAL_PHASE] Computed tomography (CT) scan showing, in arterial phase, a giant pseudoaneurysm of the splenic artery (A, B) secondary to a huge pseudocyst (C) with concomitant invasion of upper pole spleen parenchyma and arterio-venous fistulas (D) (red arrows); [CT_PORTAL_VENOUS_PHASE] Comput",
+    "reference_report": "[CT_ARTERIAL_PHASE] Computed tomography (CT) scan showing, in arterial phase, a giant pseudoaneurysm of the splenic artery (A, B) secondary to a huge pseudocyst (C) with concomitant invasion of upper pole spleen parenchyma and arterio-venous fistulas (D) (red arrows)\n[CT_PORTAL_VENOUS_PHASE] Computed tomography (CT) scan 3D-VR (A) and MIP sagittal (B) reconstructions showing a huge pseudoaneurysm of the splenic artery secondary to pancreatic pseudocyst and concomitant invasion of spleen (yellow arrow) and arterio-venous fistulas (red arrows); CT coronal (C) and axial (D) scan in portal venous phase showing chronic occlusion of splenic vein (C) (red circle) and concomitant development of many mesenteric and omental venous collaterals (D) (red oval)",
+    "required_evidence_ids": [
+      "CT_ARTERIAL_PHASE",
+      "CT_PORTAL_VENOUS_PHASE"
+    ]
+  },
+  "case_state": {
+    "case_id": "multiphase_ct_001",
+    "differentials": [
+      {
+        "diagnosis": "Pancreatic Pseudocyst with Splenic Artery Aneurysm and Spleen Invasion",
+        "rationale": "The patient has a large pseudocyst near the pancreatic tail with a giant pseudoaneurysm of the splenic artery, which is a significant finding.",
+        "priority": "high",
+        "needed_evidence": [
+          "CT_ARTERIAL_PHASE",
+          "CT_PORTAL_VENOUS_PHASE"
+        ]
+      }
+    ],
+    "retrieved_study_ids": [
+      "CT_ARTERIAL_PHASE",
+      "CT_PORTAL_VENOUS_PHASE"
+    ],
+    "evidence_table": [
+      {
+        "evidence_id": "E0",
+        "study_id": "CLINICAL_HISTORY",
+        "modality": "ClinicalNote",
+        "view_or_slice": "patient_history",
+        "finding": "A contrast-enhanced CT scan revealed the presence of 2 huge pseudocysts, and, into the major one, localized close to pancreatic tail, the presence of a giant pseudoaneurysm of the splenic artery, with a maximum diameter of 80 mm, with associated spleen invasion and concomitant arterio-venous fistula",
+        "supports": [],
+        "contradicts": [],
+        "confidence": 1.0
+      },
+      {
+        "evidence_id": "E1",
+        "study_id": "CT_ARTERIAL_PHASE",
+        "modality": "CT",
+        "view_or_slice": "arterial_phase",
+        "finding": "Presence of a large, well-defined, hypodense area in the pancreatic tail region with significant enhancement, indicative of a pseudocyst.",
+        "supports": [
+          "Pancreatic Pseudocyst with Splenic Artery Aneurysm and Spleen Invasion"
+        ],
+        "contradicts": [],
+        "confidence": 0.93
+      },
+      {
+        "evidence_id": "E2",
+        "study_id": "CT_ARTERIAL_PHASE",
+        "modality": "CT",
+        "view_or_slice": "arterial_phase",
+        "finding": "Giant pseudoaneurysm of the splenic artery with a maximum diameter of 80 mm, showing significant enhancement.",
+        "supports": [
+          "Pancreatic Pseudocyst with Splenic Artery Aneurysm and Spleen Invasion"
+        ],
+        "contradicts": [],
+        "confidence": 0.93
+      },
+      {
+        "evidence_id": "E3",
+        "study_id": "CT_ARTERIAL_PHASE",
+        "modality": "CT",
+        "view_or_slice": "arterial_phase",
+        "finding": "Evidence of splenic artery invasion by the pseudocyst and associated arterio-venous fistulas.",
+        "supports": [
+          "Pancreatic Pseudocyst with Splenic Artery Aneurysm and Spleen Invasion"
+        ],
+        "contradicts": [],
+        "confidence": 0.93
+      },
+      {
+        "evidence_id": "E4",
+        "study_id": "CT_PORTAL_VENOUS_PHASE",
+        "modality": "CT",
+        "view_or_slice": "portal_venous_phase",
+        "finding": "Presence of a giant pseudoaneurysm of the splenic artery with a maximum diameter of 80 mm",
+        "supports": [
+          "BiomedCLIP"
+        ],
+        "contradicts": [],
+        "confidence": 0.91
+      },
+      {
+        "evidence_id": "E5",
+        "study_id": "CT_PORTAL_VENOUS_PHASE",
+        "modality": "CT",
+        "view_or_slice": "portal_venous_phase",
+        "finding": "Associated spleen invasion",
+        "supports": [
+          "BiomedCLIP"
+        ],
+        "contradicts": [],
+        "confidence": 0.91
+      },
+      {
+        "evidence_id": "E6",
+        "study_id": "CT_PORTAL_VENOUS_PHASE",
+        "modality": "CT",
+        "view_or_slice": "portal_venous_phase",
+        "finding": "Presence of arterio-venous fistulas",
+        "supports": [
+          "BiomedCLIP"
+        ],
+        "contradicts": [],
+        "confidence": 0.91
+      }
+    ],
+    "tool_logs": [
+      {
+        "step": 1,
+        "tool_name": "list_patient_studies",
+        "arguments": {},
+        "images_loaded": 0,
+        "latency_ms": 0.0,
+        "summary": "Listed 2 studies"
+      },
+      {
+        "step": 2,
+        "tool_name": "fetch_image_view",
+        "arguments": {
+          "study_id": "CT_ARTERIAL_PHASE"
+        },
+        "images_loaded": 1,
+        "latency_ms": 6.1,
+        "summary": "Loaded CT (arterial_phase)"
+      },
+      {
+        "step": 3,
+        "tool_name": "run_multimodal_specialist",
+        "arguments": {
+          "study_id": "CT_ARTERIAL_PHASE",
+          "candidates": 1
+        },
+        "images_loaded": 0,
+        "latency_ms": 4495.2,
+        "summary": "BiomedCLIP differential match: Pancreatic Pseudocyst with Splenic Artery Aneurysm and Spleen Invasion=0.93, Normal / No Abnormality=0.07"
+      },
+      {
+        "step": 4,
+        "tool_name": "fetch_image_view",
+        "arguments": {
+          "study_id": "CT_PORTAL_VENOUS_PHASE"
+        },
+        "images_loaded": 1,
+        "latency_ms": 12.4,
+        "summary": "Loaded CT (portal_venous_phase)"
+      },
+      {
+        "step": 5,
+        "tool_name": "run_multimodal_specialist",
+        "arguments": {
+          "study_id": "CT_PORTAL_VENOUS_PHASE",
+          "candidates": 1
+        },
+        "images_loaded": 0,
+        "latency_ms": 4471.5,
+        "summary": "BiomedCLIP differential match: Pancreatic Pseudocyst with Splenic Artery Aneurysm and Spleen Invasion=0.91, Normal / No Abnormality=0.09"
+      }
+    ],
+    "unresolved_conflicts": [],
+    "tool_rounds_used": 2,
+    "total_images_loaded": 2,
+    "total_prompt_tokens": 7764,
+    "total_completion_tokens": 1540,
+    "final_report": {
+      "primary_diagnosis": "Pancreatic Pseudocyst with Splenic Artery Aneurysm and Spleen Invasion",
+      "differential_diagnoses": [
+        "Normal / No Abnormality"
+      ],
+      "clinical_indication": "Contrast-enhanced CT scan revealed the presence of 2 huge pseudocysts, a giant pseudoaneurysm of the splenic artery, and associated spleen invasion and arterio-venous fistulas.",
+      "comparison": "The findings are consistent across the arterial and portal venous phases of the contrast-enhanced CT scan.",
+      "findings": [
+        {
+          "statement": "Presence of a large, well-defined, hypodense area in the pancreatic tail region with significant enhancement, indicative of a pseudocyst.",
+          "evidence_ids": [
+            "E1"
+          ]
+        },
+        {
+          "statement": "Giant pseudoaneurysm of the splenic artery with a maximum diameter of 80 mm, showing significant enhancement.",
+          "evidence_ids": [
+            "E2"
+          ]
+        },
+        {
+          "statement": "Evidence of splenic artery invasion by the pseudocyst and associated arterio-venous fistulas.",
+          "evidence_ids": [
+            "E3"
+          ]
+        },
+        {
+          "statement": "Presence of a giant pseudoaneurysm of the splenic artery with a maximum diameter of 80 mm.",
+          "evidence_ids": [
+            "E4"
+          ]
+        },
+        {
+          "statement": "Associated spleen invasion.",
+          "evidence_ids": [
+            "E5"
+          ]
+        },
+        {
+          "statement": "Presence of arterio-venous fistulas.",
+          "evidence_ids": [
+            "E6"
+          ]
+        }
+      ],
+      "impression": [
+        {
+          "statement": "The findings are consistent with a pancreatic pseudocyst with a giant pseudoaneurysm of the splenic artery, associated splenic artery invasion, and arterio-venous fistulas.",
+          "evidence_ids": [
+            "E1",
+            "E2"
+          ]
+        }
+      ],
+      "cross_modal_consistency_notes": "The findings are consistent across the arterial and portal venous phases of the contrast-enhanced CT scan.",
+      "confidence": 0.82
+    }
+  },
+  "catalog": [
+    {
+      "study_id": "CT_ARTERIAL_PHASE",
+      "modality": "CT",
+      "view_or_phase": "arterial_phase",
+      "exam_date": "2024-06-01",
+      "num_slices": null,
+      "description": "Multi-phase CT (arterial phase)"
+    },
+    {
+      "study_id": "CT_PORTAL_VENOUS_PHASE",
+      "modality": "CT",
+      "view_or_phase": "portal_venous_phase",
+      "exam_date": "2024-06-01",
+      "num_slices": null,
+      "description": "Multi-phase CT (portal venous phase)"
+    }
+  ],
+  "planned_actions": [],
+  "retrieved_visuals": [
+    {
+      "path": "demo/precomputed_traces/multiphase_ct_001_artifacts/r1_CT_ARTERIAL_PHASE.png",
+      "caption": "R1 | CT_ARTERIAL_PHASE (CT: arterial_phase)",
+      "study_id": "CT_ARTERIAL_PHASE"
+    },
+    {
+      "path": "demo/precomputed_traces/multiphase_ct_001_artifacts/r2_CT_PORTAL_VENOUS_PHASE.png",
+      "caption": "R2 | CT_PORTAL_VENOUS_PHASE (CT: portal_venous_phase)",
+      "study_id": "CT_PORTAL_VENOUS_PHASE"
+    }
+  ],
+  "specialist_outputs": [
+    {
+      "round": 1,
+      "tool": "BiomedCLIP-Differential",
+      "study_id": "CT_ARTERIAL_PHASE",
+      "results": [
+        {
+          "diagnosis": "Pancreatic Pseudocyst with Splenic Artery Aneurysm and Spleen Invasion",
+          "probability": 0.9254,
+          "similarity": 0.4596
+        },
+        {
+          "diagnosis": "Normal / No Abnormality",
+          "probability": 0.0746,
+          "similarity": 0.2917
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "tool": "BiomedCLIP-Differential",
+      "study_id": "CT_PORTAL_VENOUS_PHASE",
+      "results": [
+        {
+          "diagnosis": "Pancreatic Pseudocyst with Splenic Artery Aneurysm and Spleen Invasion",
+          "probability": 0.9093,
+          "similarity": 0.3204
+        },
+        {
+          "diagnosis": "Normal / No Abnormality",
+          "probability": 0.0907,
+          "similarity": 0.1667
+        }
+      ]
+    }
+  ],
+  "trace_steps": [
+    "### Stage 1: Triage & Differential Planning *(0 images loaded, 2577 ms)*\n**Initial Differentials:**\n  - **Pancreatic Pseudocyst with Splenic Artery Aneurysm and Spleen Invasion** (*high*): The patient has a large pseudocyst near the pancreatic tail with a giant pseudoaneurysm of the splenic artery, which is a significant finding.\n\n**Planned Round 1 Actions:** `fetch_image_view(CT_ARTERIAL_PHASE)`",
+    "### Stage 2 (Round 1): On-Demand Retrieval & Evidence Extraction\n**Tools Invoked:**\n- `fetch_image_view(CT_ARTERIAL_PHASE)` → loaded CT (arterial_phase)\n- `run_multimodal_specialist(CT_ARTERIAL_PHASE)` → Pancreatic Pseudocyst with Splenic Artery Aneurysm and Spleen Invasion: 0.93, Normal / No Abnormality: 0.07\n\n**Structured Evidence Logged:**\n  - **`[E1]`** (CT_ARTERIAL_PHASE / arterial_phase): Presence of a large, well-defined, hypodense area in the pancreatic tail region with significant enhancement, indicative of a pseudocyst.\n  - **`[E2]`** (CT_ARTERIAL_PHASE / arterial_phase): Giant pseudoaneurysm of the splenic artery with a maximum diameter of 80 mm, showing significant enhancement.\n  - **`[E3]`** (CT_ARTERIAL_PHASE / arterial_phase): Evidence of splenic artery invasion by the pseudocyst and associated arterio-venous fistulas.",
+    "### Stage 3 (After Round 1): Cross-Modal Verifier\n- **Consistency:** The symptoms, imaging findings, and specialist probabilities are consistent with the presence of a pancreatic pseudocyst with splenic artery aneurysm and spleen invasion. The evidence supports the diagnosis.\n- **Conflicts Flagged:** None\n- **Decision:** **ESCALATE → `fetch_image_view(CT_PORTAL_VENOUS_PHASE)`** — Escalating to `CT_PORTAL_VENOUS_PHASE` (portal_venous_phase) for multi-phase CT cross-verification.",
+    "### Stage 2 (Round 2): On-Demand Retrieval & Evidence Extraction\n**Tools Invoked:**\n- `fetch_image_view(CT_PORTAL_VENOUS_PHASE)` → loaded CT (portal_venous_phase)\n- `run_multimodal_specialist(CT_PORTAL_VENOUS_PHASE)` → Pancreatic Pseudocyst with Splenic Artery Aneurysm and Spleen Invasion: 0.91, Normal / No Abnormality: 0.09\n\n**Structured Evidence Logged:**\n  - **`[E4]`** (CT_PORTAL_VENOUS_PHASE / portal_venous_phase): Presence of a giant pseudoaneurysm of the splenic artery with a maximum diameter of 80 mm\n  - **`[E5]`** (CT_PORTAL_VENOUS_PHASE / portal_venous_phase): Associated spleen invasion\n  - **`[E6]`** (CT_PORTAL_VENOUS_PHASE / portal_venous_phase): Presence of arterio-venous fistulas",
+    "### Stage 3 (After Round 2): Cross-Modal Verifier\n- **Consistency:** The symptoms, imaging findings, and specialist probabilities are consistent with the presence of a large pseudocyst with splenic artery aneurysm and spleen invasion. The pathology supports the findings.\n- **Conflicts Flagged:** None\n- **Decision:** **STOP & SYNTHESIZE (sufficient cross-modal evidence)** — The primary diagnosis is clear and consistent with the evidence gathered so far. No new modality or orthogonal view is needed.",
+    "### Stage 4: Grounded Report Synthesis *(4144 ms)*\n- Synthesized `6` cited finding claims and `1` impression claims.",
+    "### Stage 5: Grounding Guardrail & Efficiency Audit\n- **Studies Retrieved:** `2/2` | **Images Loaded:** `2` | **Tool Calls:** `5`\n- **Citation Grounding:** `100%` → `100%` (`0` repaired)\n- **Retrieval Precision / Recall:** `1.00` / `1.00`"
+  ],
+  "needs_followup": false,
+  "max_tool_rounds": 4,
+  "max_images": 8,
+  "metrics": {
+    "tool_calls": 5,
+    "tool_rounds": 2,
+    "images_loaded": 2,
+    "total_tokens": 9304,
+    "tool_latency_ms": 8985.2,
+    "retrieval_precision": 1.0,
+    "retrieval_recall": 1.0,
+    "retrieval_f1": 1.0,
+    "pre_guardrail_grounding_rate": 1.0,
+    "citation_grounding_rate": 1.0,
+    "total_claims": 7,
+    "citations_repaired": 0,
+    "studies_retrieved": 2,
+    "studies_available": 2
+  }
+}

@@ -54,24 +54,25 @@ Patient History + Study Metadata (0 images loaded)
 
 ---
 
-## Track (9) 6-Metric Ablation Study (17 Real Open-Access Cases, 4 Scenarios)
+## Track (9) 6-Metric Ablation Study (25 Real Open-Access Cases, 5 Scenarios)
 
-Evaluated across **17 real cases** covering all four Track (9) scenarios (`8 Multi-View CXR`, `4 Combined Imaging+Pathology`, `3 Volumetric 3D Chest CT`, `2 Longitudinal Temporal CXR`) using a blind clinical judge (`qwen2.5-coder:14b`) + deterministic retrieval, grounding, and efficiency metrics ([outputs/ablation_summary.md](outputs/ablation_summary.md)):
+Evaluated across **25 real cases** covering all five Track (9) scenarios (`8 Multi-View CXR`, `6 Combined Imaging+Pathology`, `3 Volumetric 3D Chest CT`, `3 Multi-Phase Contrast CT`, `5 Longitudinal Multi-Time Exams`) using a blind clinical judge (`qwen2.5-coder:14b`) + deterministic retrieval, grounding, and efficiency metrics ([outputs/ablation_summary.md](outputs/ablation_summary.md)):
 
 | Method | Diag. Acc. | Report Qual. | Retr. Prec. / Rec. | Retr. F1 | Cross-Modal Consist. | Evidence Grounding | Avg Images | Eff. Score |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Baseline 1: Dump-All VLM** | 49.4% | 64.7% | 89.2% / 100.0% | 92.9% | 94.1% | 64.7% | 3.00 | 50.0% |
-| **Baseline 2: Vanilla ReAct** | 43.5% | 54.1% | 97.1% / 72.5% | 80.0% | 80.0% | 88.2% | 1.71 | 74.3% |
-| **Ours: MedCase-Agent (5-Stage)** | **69.4%** | **76.5%** | **94.1% / 95.1%** | **92.9%** | **89.4%** | **100.0%** | **2.06** | **66.9%** |
+| **Baseline 1: Dump-All VLM** | 59.2% | 70.4% | 92.7% / 100.0% | 95.2% | 96.0% | 72.0% | 2.68 | 50.0% |
+| **Baseline 2: Vanilla ReAct** | 55.2% | 63.2% | 98.0% / 73.3% | 81.1% | 86.4% | 92.0% | 1.80 | 66.5% |
+| **Ours: MedCase-Agent Pro (5-Stage)** | **74.4%** | **79.2%** | **100.0% / 96.0%** | **97.3%** | **97.6%** | **100.0%** | **1.96** | **65.0%** |
 
 ### Breakdown by Modality & Clinical Scenario ([outputs/ablation_by_modality.md](outputs/ablation_by_modality.md))
 
-| Scenario (Cases) | Dump-All / ReAct / **Ours** — Diag. Acc. | Report Qual. (Ours) | Retr. F1 (Ours) | Grounding (Ours) | Avg Images (Dump-All → **Ours**) |
+| Scenario (Cases) | Dump-All / ReAct / **Ours** — Diag. Acc. | Report Qual. (Ours) | Retr. F1 (Ours) | Consist. / Grounding (Ours) | Avg Images (Dump-All → **Ours**) |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| **3D Chest CT (3)** | 66.7% / 40.0% / **73.3%** | **80.0%** | **100.0%** | **100.0%** | 6.00 → **3.00** *(out of 438–528 slices)* |
-| **Multi-View CXR (8)** | 25.0% / 27.5% / **67.5%** | **77.5%** | **87.5%** | **100.0%** | 2.00 → **1.88** |
-| **Imaging + Pathology (4)** | 70.0% / 60.0% / **65.0%** | **70.0%** | **100.0%** | **100.0%** | 2.75 → **2.00** |
-| **Temporal-Longitudinal (2)** | 80.0% / 80.0% / **80.0%** | **80.0%** | **90.0%** | **100.0%** | 3.00 → **1.50** *(2× fewer images)* |
+| **3D Chest CT (3)** | 66.7% / 40.0% / **73.3%** | **80.0%** | **100.0%** | **100.0% / 100.0%** | 6.00 → **3.00** *(out of 438–528 slices)* |
+| **Multi-Phase Contrast CT (3)** | 86.7% / 86.7% / **80.0%** | **80.0%** | **100.0%** | **100.0% / 100.0%** | 2.00 → **2.00** |
+| **Multi-View CXR (8)** | 25.0% / 27.5% / **72.5%** | **80.0%** | **91.7%** | **97.5% / 100.0%** | 2.00 → **1.50** *(early-stops normals)* |
+| **Imaging + Pathology (6)** | 73.3% / 66.7% / **76.7%** | **76.7%** | **100.0%** | **93.3% / 100.0%** | 2.50 → **2.00** |
+| **Temporal-Longitudinal (5)** | 76.0% / 76.0% / **72.0%** | **80.0%** | **100.0%** | **100.0% / 100.0%** | 2.40 → **2.00** |
 
 ---
 
@@ -96,12 +97,13 @@ ollama pull qwen2.5vl:7b
 python demo\app.py
 ```
 Open `http://127.0.0.1:7860`:
-- Pre-cached **3D CT meshes** and **Instant Replay** traces for 7 hero cases (`ct3d_002`, `iuxray_002`, `iuxray_005`, `multicare_002`, `multicare_003`, `temporal_001`, `temporal_002`) work immediately out of the box.
+- Pre-cached **3D CT meshes** and **Instant Replay** traces for 9 hero cases (`ct3d_002`, `iuxray_002`, `iuxray_005`, `multicare_002`, `multicare_003`, `multiphase_ct_001`, `longitudinal_001`, `temporal_001`, `temporal_002`) work immediately out of the box.
 - To also download the full raw `.nii.gz` 3D CT volumes (excluded from Git due to GitHub's 100 MB limit) for live 2D CT slice scrubbing and full benchmark re-runs:
   ```bash
   python data\scripts\build_benchmark.py --cxr 8 --multicare 5 --ct 2
   python data\scripts\add_multimodal_cases.py
   python data\scripts\build_temporal_cases.py
+  python data\scripts\add_multiphase_and_longitudinal.py
   ```
 
 ### 4. Reproduce the 3-Way Ablation Benchmark
@@ -130,12 +132,12 @@ medcase-agent-pro/
 │   └── report_exporter.py    # Printable clinical HTML & FHIR-style JSON exporter
 ├── eval/
 │   ├── metrics.py            # 6-metric evaluator + blind LLM-as-a-Judge
-│   └── run_benchmark.py      # Resumable 3-way ablation runner (4 Track (9) scenarios)
+│   └── run_benchmark.py      # Resumable 3-way ablation runner (5 Track (9) scenarios)
 ├── demo/
-│   ├── app.py                # Gradio 6 workstation UI (MPR, 3D Viewer, Evidence Graph, Q&A)
-│   └── precomputed_traces/   # 7 verified real Instant Replay traces & visual artifacts
+│   ├── app.py                # Gradio 6 workstation UI (MPR + +/- stepper, 3D Viewer, Evidence Graph, Q&A)
+│   └── precomputed_traces/   # 9 verified real Instant Replay traces & visual artifacts
 ├── data/
-│   ├── cases/                # 17 standardized multi-modal cases + cached 3D CT meshes
-│   └── scripts/              # Open-access dataset builders (IU X-Ray, MultiCaRe, ReXGroundingCT, Temporal)
-└── outputs/                  # 17-case 6-metric ablation tables & granular CSV
+│   ├── cases/                # 25 standardized multi-modal cases + cached 3D CT meshes
+│   └── scripts/              # Open-access dataset builders (IU X-Ray, MultiCaRe, ReXGroundingCT, Multi-Phase & Longitudinal)
+└── outputs/                  # 25-case 6-metric ablation tables & granular CSV
 ```

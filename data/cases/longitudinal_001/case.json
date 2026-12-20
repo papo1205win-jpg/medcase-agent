@@ -1,0 +1,40 @@
+{
+  "case_id": "longitudinal_001",
+  "dataset_source": "MultiCaRe Same-Patient Longitudinal (PMC patient=PMC4755470_01)",
+  "clinical_context": {
+    "age": null,
+    "sex": null,
+    "chief_complaint": "Clinical (ENT, ophthalmology, medical) and radiological (computed tomography, chest X-ray, ultrasound) examinations performed every 3 months were unremarkable (Figure 5).",
+    "history": "Clinical (ENT, ophthalmology, medical) and radiological (computed tomography, chest X-ray, ultrasound) examinations performed every 3 months were unremarkable (Figure 5). The computed tomography scan found thickening tissue of the right nasal cavity remaining confined without any suspicious abnormality (Figure 1).",
+    "symptoms": [
+      "longitudinal follow-up assessment"
+    ],
+    "labs_and_vitals": {}
+  },
+  "studies": [
+    {
+      "study_id": "CT_CURRENT_FOLLOWUP",
+      "modality": "CT",
+      "view_or_phase": "followup_exam",
+      "exam_date": "2024-09-15",
+      "file_path": "current_ct.png",
+      "num_slices": null,
+      "description": "Same-patient CT (followup exam, 2024-09-15)"
+    },
+    {
+      "study_id": "CT_PRIOR_BASELINE",
+      "modality": "CT",
+      "view_or_phase": "baseline_exam",
+      "exam_date": "2024-03-15",
+      "file_path": "prior_ct.png",
+      "num_slices": null,
+      "description": "Same-patient CT (baseline exam, 2024-03-15)"
+    }
+  ],
+  "ground_truth_diagnosis": "[CT_CURRENT_FOLLOWUP] Postoperative computed tomography showing empty nasal cavities.; [CT_PRIOR_BASELINE] Preoperative CT scan showing the nasal tumor.. Notes: (A) Axial computed tomography scan of sinus with a parenchymal opening; (B) coronal bone with an opening showing a thickening tissue of the",
+  "reference_report": "[CT_CURRENT_FOLLOWUP] Postoperative computed tomography showing empty nasal cavities.\n[CT_PRIOR_BASELINE] Preoperative CT scan showing the nasal tumor.. Notes: (A) Axial computed tomography scan of sinus with a parenchymal opening; (B) coronal bone with an opening showing a thickening tissue of the right nasal cavity.",
+  "required_evidence_ids": [
+    "CT_CURRENT_FOLLOWUP",
+    "CT_PRIOR_BASELINE"
+  ]
+}

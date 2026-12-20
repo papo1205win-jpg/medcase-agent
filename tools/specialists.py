@@ -10,6 +10,30 @@ import torch
 from PIL import Image
 
 
+# Per-pathology operating-point calibration thresholds for TorchXRayVision densenet121-res224-all.
+# Low-prevalence chronic classes (Fibrosis, Fracture, Hernia, Pleural_Thickening) have higher baseline
+# scores (~0.50) on normal radiographs and require a stricter specificity threshold (0.58).
+CXR_CALIBRATED_THRESHOLDS: dict[str, float] = {
+    "Fibrosis": 0.58,
+    "Fracture": 0.58,
+    "Hernia": 0.58,
+    "Pleural_Thickening": 0.58,
+}
+DEFAULT_CXR_THRESHOLD = 0.50
+
+
+def filter_calibrated_cxr_positives(preds: list[dict]) -> list[dict]:
+    """Return CXR pathology predictions exceeding their per-pathology calibrated threshold."""
+    out: list[dict] = []
+    for p in preds:
+        name = str(p.get("pathology", ""))
+        prob = float(p.get("probability", 0.0))
+        thresh = CXR_CALIBRATED_THRESHOLDS.get(name, DEFAULT_CXR_THRESHOLD)
+        if prob >= thresh:
+            out.append(p)
+    return out
+
+
 class CXRSpecialist:
     """Lazy-loaded TorchXRayVision DenseNet classifier (18 chest pathologies)."""
 
@@ -107,15 +131,17 @@ class CXRSpecialist:
             blended = (1.0 - alpha[:, :, None]) * base_rgb + alpha[:, :, None] * heat_rgb
             cam_overlay = Image.fromarray(np.clip(blended * 255.0, 0, 255).astype(np.uint8))
 
-            # Clean clinical header banner
+            # Clean clinical header banner using per-pathology calibrated thresholds
             draw = ImageDraw.Draw(cam_overlay)
             draw.rectangle([0, 0, 512, 34], fill=(11, 18, 32))
-            status = "POSITIVE" if top_entry["probability"] >= 0.50 else "LOW / SCREEN"
-            draw.text(
-                (10, 10),
-                f"Grad-CAM Saliency: {top_entry['pathology']} (p={top_entry['probability']:.2f} | {status})",
-                fill=(254, 240, 138) if top_entry["probability"] >= 0.50 else (148, 163, 184),
-            )
+            cal_positives = filter_calibrated_cxr_positives(clean_scored)
+            if cal_positives:
+                banner_txt = f"Grad-CAM Saliency: {cal_positives[0]['pathology']} (p={cal_positives[0]['probability']:.2f} | POSITIVE)"
+                banner_col = (254, 240, 138)
+            else:
+                banner_txt = f"Grad-CAM Screen: NEGATIVE (all 18 pathologies below threshold; max={top_entry['probability']:.2f})"
+                banner_col = (148, 163, 184)
+            draw.text((10, 10), banner_txt, fill=banner_col)
 
         return clean_scored, cam_overlay
 

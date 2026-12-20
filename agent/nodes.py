@@ -25,6 +25,7 @@ from eval.metrics import (
     compute_retrieval_metrics,
 )
 from tools.registry import MedicalToolRegistry
+from tools.specialists import filter_calibrated_cxr_positives
 
 
 class AgentGraphState(TypedDict):
@@ -477,34 +478,53 @@ class MedCaseNodes:
                     specialist_outputs.append(
                         {"round": round_num, "tool": "TorchXRayVision", "study_id": sid, "results": preds}
                     )
+                    positives = filter_calibrated_cxr_positives(preds)
                     if cam_img is not None and preds:
                         cam_path = artifacts_dir / f"r{round_num}_{sid}_gradcam.png"
                         cam_img.save(cam_path)
-                        top_p = preds[0]
+                        if positives:
+                            cap_txt = f"R{round_num} | {sid} Grad-CAM: {positives[0]['pathology']} (p={positives[0]['probability']:.2f})"
+                        else:
+                            cap_txt = f"R{round_num} | {sid} Grad-CAM: NEGATIVE screen (below calibrated threshold)"
                         retrieved_visuals.append(
                             {
                                 "path": str(cam_path),
-                                "caption": f"R{round_num} | {sid} Grad-CAM: {top_p['pathology']} (p={top_p['probability']:.2f})",
+                                "caption": cap_txt,
                                 "study_id": sid,
                             }
                         )
                     top_fmt = ", ".join(f"{p['pathology']}: {p['probability']:.2f}" for p in preds)
-                    round_specialist_notes.append(f"TorchXRayVision ({sid}): {top_fmt}")
-                    round_log_lines.append(f"- `run_cxr_specialist({sid})` → {top_fmt} *(+ Grad-CAM heatmap saved)*")
-                    # Record calibrated specialist positive findings (>=0.50) directly as verified evidence
-                    positives = [p for p in preds if float(p["probability"]) >= 0.50]
+                    spec_eid = f"E{max([int(e.evidence_id[1:]) for e in case_state.evidence_table if e.evidence_id.startswith('E') and e.evidence_id[1:].isdigit()] or [0]) + 1}"
                     if positives:
                         pos_str = ", ".join(f"{p['pathology']} (p={p['probability']:.2f})" for p in positives[:4])
-                        spec_eid = f"E{len(case_state.evidence_table) + 1}"
+                        round_specialist_notes.append(f"TorchXRayVision ({sid}) POSITIVE: {pos_str}")
+                        round_log_lines.append(f"- `run_cxr_specialist({sid})` → POSITIVE: {pos_str} *(+ Grad-CAM saved)*")
                         case_state.evidence_table.append(
                             EvidenceItem(
                                 evidence_id=spec_eid,
                                 study_id=sid,
                                 modality="CXR",
                                 view_or_slice="TorchXRayVision_DenseNet",
-                                finding=f"Calibrated CXR specialist flagged elevated probabilities: {pos_str}.",
+                                finding=f"Calibrated CXR specialist flagged positive probabilities: {pos_str}.",
                                 supports=[p["pathology"] for p in positives[:3]],
                                 confidence=round(float(positives[0]["probability"]), 2),
+                            )
+                        )
+                    else:
+                        max_p = float(preds[0]["probability"]) if preds else 0.0
+                        round_specialist_notes.append(
+                            f"TorchXRayVision ({sid}): NEGATIVE SCREEN — all 18 chest pathologies are below calibrated positive thresholds (max={max_p:.2f}). Consistent with a NORMAL chest radiograph unless a clear focal abnormality is visually apparent."
+                        )
+                        round_log_lines.append(f"- `run_cxr_specialist({sid})` → NEGATIVE screen ({top_fmt[:60]}...)")
+                        case_state.evidence_table.append(
+                            EvidenceItem(
+                                evidence_id=spec_eid,
+                                study_id=sid,
+                                modality="CXR",
+                                view_or_slice="TorchXRayVision_DenseNet",
+                                finding=f"Calibrated CXR specialist screen negative across all 18 chest pathologies (all below positive operating thresholds; max={max_p:.2f}).",
+                                supports=["Normal / No acute cardiopulmonary abnormality"],
+                                confidence=0.80,
                             )
                         )
 
@@ -785,19 +805,24 @@ class MedCaseNodes:
                 }:
                     next_actions.append({**act, "tool": tool, "study_id": sid})
 
-        # Check calibrated TorchXRayVision confidence for adaptive CXR early-stop vs. 2-view escalation
+        # Check calibrated TorchXRayVision confidence (per-pathology operating points) for adaptive CXR early-stop vs. escalation
         cxr_scores: list[dict[str, Any]] = []
         for so in specialist_outputs:
             if so.get("tool") == "TorchXRayVision" and so.get("results"):
                 cxr_scores.extend(so["results"])
-        max_cxr_prob = max((float(p.get("probability", 0.0)) for p in cxr_scores), default=0.0)
-        count_cxr_pos = sum(1 for p in cxr_scores if float(p.get("probability", 0.0)) >= 0.50)
-        top_cxr_finding = (
-            max(cxr_scores, key=lambda p: float(p.get("probability", 0.0)))["pathology"] if cxr_scores else ""
-        )
+        cxr_positives = filter_calibrated_cxr_positives(cxr_scores)
+        max_cxr_pos_prob = max((float(p.get("probability", 0.0)) for p in cxr_positives), default=0.0)
+        top_cxr_finding = cxr_positives[0]["pathology"] if cxr_positives else ""
+        # Highest non-chronic score for borderline check
+        acute_scores = [
+            float(p.get("probability", 0.0))
+            for p in cxr_scores
+            if p.get("pathology") not in {"Fibrosis", "Fracture", "Hernia", "Pleural_Thickening"}
+        ]
+        max_acute_prob = max(acute_scores, default=0.0)
 
-        # Smart early-stop guard: if CXR frontal has uniformly low specialist scores (<0.35), no conflicts,
-        # AND no unretrieved prior exam for temporal comparison, avoid wasting a lateral CXR call.
+        # Smart early-stop guard: if CXR specialist screen is NEGATIVE (no calibrated positives, max acute <0.45),
+        # no conflicts, AND no unretrieved prior exam for temporal comparison, stop early without wasting lateral view.
         has_unretrieved_prior = any(
             str(u.get("exam_date", "")) < str(catalog_by_id[r]["exam_date"])
             for r in retrieved_set
@@ -805,10 +830,17 @@ class MedCaseNodes:
             for u in unretrieved
             if u["modality"] == catalog_by_id[r]["modality"]
         )
-        if cxr_scores and max_cxr_prob < 0.35 and not conflicts and not has_unretrieved_prior:
+        if (
+            cxr_scores
+            and not cxr_positives
+            and max_acute_prob < 0.45
+            and (not conflicts or max_acute_prob < 0.20)
+            and not has_unretrieved_prior
+        ):
             next_actions = []
             needs_followup = False
-            reason = f"Frontal CXR clear and TorchXRayVision uniformly low (max={max_cxr_prob:.2f}) — stopping early."
+            case_state.unresolved_conflicts = []
+            reason = f"Frontal CXR clear and calibrated TorchXRayVision screen negative (max acute={max_acute_prob:.2f}) — stopping early."
 
         # Smart early-stop guard for Radiology+Pathology: once BOTH a radiology view AND a pathology slide
         # have been visually inspected, do NOT waste calls fetching duplicate same-plane radiology slices.
@@ -891,23 +923,45 @@ class MedCaseNodes:
                 needs_followup = True
                 reason = f"Escalating to `{sid}` (Pathology) for cross-modal histological confirmation."
 
-        # 3) Adaptive 2-view CXR check: escalate abnormal frontal CXRs (max>=0.52 or >=2 findings>=0.50) to lateral view;
+        # 2b) Multi-Phase CT cross-verification: if another distinct contrast phase (e.g. arterial vs. portal venous / non-contrast)
+        #     is unretrieved after Round 1, escalate to evaluate enhancement kinetics and vascularity!
+        if budget_remaining and not next_actions and case_state.tool_rounds_used == 1:
+            phase_kws = ("arterial", "venous", "portal", "contrast", "delayed", "phase")
+            unretrieved_ct_phase = [
+                s for s in unretrieved
+                if s["modality"] == "CT"
+                and any(k in str(s.get("view_or_phase", "")).lower() for k in phase_kws)
+                and (s["modality"], s["view_or_phase"]) not in retrieved_mod_views
+            ]
+            if unretrieved_ct_phase:
+                sid = unretrieved_ct_phase[0]["study_id"]
+                next_actions.append(
+                    {
+                        "tool": "fetch_image_view",
+                        "study_id": sid,
+                        "reason": f"Cross-verify contrast enhancement kinetics on complementary phase `{unretrieved_ct_phase[0]['view_or_phase']}`",
+                    }
+                )
+                needs_followup = True
+                reason = f"Escalating to `{sid}` ({unretrieved_ct_phase[0]['view_or_phase']}) for multi-phase CT cross-verification."
+
+        # 3) Adaptive 2-view CXR check: escalate abnormal frontal CXRs with calibrated positive detections to lateral view;
         #    clearly normal controls stay early-stopped!
         if budget_remaining and not next_actions and case_state.tool_rounds_used == 1:
             unretrieved_lat = [
                 s for s in unretrieved if s["modality"] == "CXR" and "lat" in s["view_or_phase"].lower()
             ]
-            if unretrieved_lat and (max_cxr_prob >= 0.52 or count_cxr_pos >= 2):
+            if unretrieved_lat and cxr_positives:
                 sid = unretrieved_lat[0]["study_id"]
                 next_actions.append(
                     {
                         "tool": "fetch_image_view",
                         "study_id": sid,
-                        "reason": f"Confirm & localize suspected {top_cxr_finding} (p={max_cxr_prob:.2f}) on orthogonal lateral view",
+                        "reason": f"Confirm & localize suspected {top_cxr_finding} (p={max_cxr_pos_prob:.2f}) on orthogonal lateral view",
                     }
                 )
                 needs_followup = True
-                reason = f"TorchXRayVision flagged {top_cxr_finding} (p={max_cxr_prob:.2f}) — escalating to `{sid}` for 2-view cross-verification."
+                reason = f"Calibrated TorchXRayVision flagged {top_cxr_finding} (p={max_cxr_pos_prob:.2f}) — escalating to `{sid}` for 2-view cross-verification."
 
         # Keep follow-up rounds focused (allow 2 actions when pairing 3D CT MPR or longitudinal temporal comparison)
         allow_pair = any(a.get("tool") in {"fetch_ct_mpr_crosshair", "compare_temporal_exam"} for a in next_actions)
@@ -951,16 +1005,32 @@ class MedCaseNodes:
             for e in case_state.evidence_table
         )
 
+        case_mods = {s.modality for s in manifest.studies}
+        has_3d_ct = any((s.num_slices or 0) > 1 for s in manifest.studies)
+        modality_rule = (
+            "2. Integrate ALL verified evidence across modalities and clinical history (matching the exact organ system in the case). "
+        )
+        if "CXR" in case_mods:
+            modality_rule += (
+                "If calibrated CXR specialist flagged POSITIVE detections, integrate them rather than dismissing them as normal; "
+                "conversely, if calibrated CXR specialist returned a NEGATIVE screen AND visual findings are clear, conclude 'Normal / No acute cardiopulmonary abnormality'.\n"
+            )
+        elif has_3d_ct:
+            modality_rule += (
+                "Integrate localized 3D CT nodule/lesion measurements (mm, HU, lobe) and MPR observations rather than dismissing subtle focal findings.\n"
+            )
+        else:
+            modality_rule += (
+                "Focus strictly on the anatomical region, imaging phase/modality, and histopathology shown in this case — NEVER invent unrelated chest/lung findings.\n"
+            )
+
         synth_sys = (
             "You are Stage 4 (Clinical Report Synthesizer) of a medical imaging diagnostic agent. "
             "Write a rigorous, concise, case-level radiology/pathology report strictly grounded in the Evidence Table.\n"
             f"CRITICAL RULES:\n"
             f"1. Every claim in `findings` and `impression` MUST cite at least one valid evidence_id from {valid_eids}.\n"
-            "2. Integrate ALL verified evidence including calibrated specialist detections (TorchXRayVision p>=0.50) and subtle CT nodule findings — "
-            "do NOT dismiss positive specialist findings (e.g. Cardiomegaly, Lung Opacity, Atelectasis, Emphysema, Fibrosis, Nodule, Effusion) as 'normal' unless definitively disproven.\n"
-            "3. Always state a concrete, specific clinical primary_diagnosis matching the anatomical organ system and "
-            "supported by the retrieved evidence and clinical context (only conclude 'Normal / No acute abnormality' "
-            "if all visual evidence and any applicable specialist scores are normal).\n"
+            f"{modality_rule}"
+            "3. State a concrete, specific clinical primary_diagnosis matching the organ system and supported by the retrieved evidence and clinical history.\n"
             "4. Include pertinent negatives when supported by the evidence.\n\n"
             "Return STRICT JSON ONLY:\n"
             '{"primary_diagnosis": "...", "differential_diagnoses": ["..."], "clinical_indication": "...", '

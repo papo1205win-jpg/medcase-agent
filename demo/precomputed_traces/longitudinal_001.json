@@ -1,0 +1,315 @@
+{
+  "case_dir": "data/cases/longitudinal_001",
+  "artifacts_dir": "demo/precomputed_traces/longitudinal_001_artifacts",
+  "manifest": {
+    "case_id": "longitudinal_001",
+    "dataset_source": "MultiCaRe Same-Patient Longitudinal (PMC patient=PMC4755470_01)",
+    "clinical_context": {
+      "age": null,
+      "sex": null,
+      "chief_complaint": "Clinical (ENT, ophthalmology, medical) and radiological (computed tomography, chest X-ray, ultrasound) examinations performed every 3 months were unremarkable (Figure 5).",
+      "history": "Clinical (ENT, ophthalmology, medical) and radiological (computed tomography, chest X-ray, ultrasound) examinations performed every 3 months were unremarkable (Figure 5). The computed tomography scan found thickening tissue of the right nasal cavity remaining confined without any suspicious abnormality (Figure 1).",
+      "symptoms": [
+        "longitudinal follow-up assessment"
+      ],
+      "labs_and_vitals": {}
+    },
+    "studies": [
+      {
+        "study_id": "CT_CURRENT_FOLLOWUP",
+        "modality": "CT",
+        "view_or_phase": "followup_exam",
+        "exam_date": "2024-09-15",
+        "file_path": "current_ct.png",
+        "num_slices": null,
+        "description": "Same-patient CT (followup exam, 2024-09-15)"
+      },
+      {
+        "study_id": "CT_PRIOR_BASELINE",
+        "modality": "CT",
+        "view_or_phase": "baseline_exam",
+        "exam_date": "2024-03-15",
+        "file_path": "prior_ct.png",
+        "num_slices": null,
+        "description": "Same-patient CT (baseline exam, 2024-03-15)"
+      }
+    ],
+    "ground_truth_diagnosis": "[CT_CURRENT_FOLLOWUP] Postoperative computed tomography showing empty nasal cavities.; [CT_PRIOR_BASELINE] Preoperative CT scan showing the nasal tumor.. Notes: (A) Axial computed tomography scan of sinus with a parenchymal opening; (B) coronal bone with an opening showing a thickening tissue of the",
+    "reference_report": "[CT_CURRENT_FOLLOWUP] Postoperative computed tomography showing empty nasal cavities.\n[CT_PRIOR_BASELINE] Preoperative CT scan showing the nasal tumor.. Notes: (A) Axial computed tomography scan of sinus with a parenchymal opening; (B) coronal bone with an opening showing a thickening tissue of the right nasal cavity.",
+    "required_evidence_ids": [
+      "CT_CURRENT_FOLLOWUP",
+      "CT_PRIOR_BASELINE"
+    ]
+  },
+  "case_state": {
+    "case_id": "longitudinal_001",
+    "differentials": [
+      {
+        "diagnosis": "Right Nasal Cavity Thickening",
+        "rationale": "The CT scan shows thickening tissue in the right nasal cavity, which is a potential concern.",
+        "priority": "high",
+        "needed_evidence": [
+          "CT_CURRENT_FOLLOWUP"
+        ]
+      }
+    ],
+    "retrieved_study_ids": [
+      "CT_CURRENT_FOLLOWUP",
+      "CT_PRIOR_BASELINE"
+    ],
+    "evidence_table": [
+      {
+        "evidence_id": "E0",
+        "study_id": "CLINICAL_HISTORY",
+        "modality": "ClinicalNote",
+        "view_or_slice": "patient_history",
+        "finding": "Clinical (ENT, ophthalmology, medical) and radiological (computed tomography, chest X-ray, ultrasound) examinations performed every 3 months were unremarkable (Figure 5). The computed tomography scan found thickening tissue of the right nasal cavity remaining confined without any suspicious abnormal",
+        "supports": [],
+        "contradicts": [],
+        "confidence": 1.0
+      },
+      {
+        "evidence_id": "E1",
+        "study_id": "CT_CURRENT_FOLLOWUP",
+        "modality": "CT",
+        "view_or_slice": "followup_exam",
+        "finding": "Thickening tissue in the right nasal cavity",
+        "supports": [
+          "Right Nasal Cavity Thickening"
+        ],
+        "contradicts": [],
+        "confidence": 0.75
+      },
+      {
+        "evidence_id": "E2",
+        "study_id": "CT_CURRENT_FOLLOWUP",
+        "modality": "CT",
+        "view_or_slice": "followup_exam",
+        "finding": "No suspicious abnormality in the nasal cavity",
+        "supports": [
+          "Normal / No Abnormality"
+        ],
+        "contradicts": [],
+        "confidence": 0.25
+      },
+      {
+        "evidence_id": "E3",
+        "study_id": "CT_PRIOR_BASELINE",
+        "modality": "CT",
+        "view_or_slice": "temporal_2024-03-15_to_2024-09-15",
+        "finding": "Longitudinal comparison (2024-03-15 -> 2024-09-15): Visual interval comparison.",
+        "supports": [],
+        "contradicts": [],
+        "confidence": 0.85
+      },
+      {
+        "evidence_id": "E4",
+        "study_id": "CT_CURRENT_FOLLOWUP",
+        "modality": "CT",
+        "view_or_slice": "temporal_CT_PRIOR_BASELINE_to_CT_CURRENT_FOLLOWUP",
+        "finding": "No focal subcentimeter/small pulmonary nodules, ground-glass opacities, consolidation, masses, emphysema, pleural effusion, or mediastinal lymphadenopathy observed.",
+        "supports": [
+          "dx"
+        ],
+        "contradicts": [
+          "dx"
+        ],
+        "confidence": 0.8
+      },
+      {
+        "evidence_id": "E5",
+        "study_id": "CT_CURRENT_FOLLOWUP",
+        "modality": "CT",
+        "view_or_slice": "temporal_CT_PRIOR_BASELINE_to_CT_CURRENT_FOLLOWUP",
+        "finding": "No significant change in the thickening tissue of the right nasal cavity.",
+        "supports": [
+          "dx"
+        ],
+        "contradicts": [
+          "dx"
+        ],
+        "confidence": 0.8
+      },
+      {
+        "evidence_id": "E6",
+        "study_id": "CT_CURRENT_FOLLOWUP",
+        "modality": "CT",
+        "view_or_slice": "temporal_CT_PRIOR_BASELINE_to_CT_CURRENT_FOLLOWUP",
+        "finding": "No new or worsening signs of nasal cavity thickening.",
+        "supports": [
+          "dx"
+        ],
+        "contradicts": [
+          "dx"
+        ],
+        "confidence": 0.8
+      }
+    ],
+    "tool_logs": [
+      {
+        "step": 1,
+        "tool_name": "list_patient_studies",
+        "arguments": {},
+        "images_loaded": 0,
+        "latency_ms": 0.0,
+        "summary": "Listed 2 studies"
+      },
+      {
+        "step": 2,
+        "tool_name": "fetch_image_view",
+        "arguments": {
+          "study_id": "CT_CURRENT_FOLLOWUP"
+        },
+        "images_loaded": 1,
+        "latency_ms": 11.5,
+        "summary": "Loaded CT (followup_exam)"
+      },
+      {
+        "step": 3,
+        "tool_name": "run_multimodal_specialist",
+        "arguments": {
+          "study_id": "CT_CURRENT_FOLLOWUP",
+          "candidates": 1
+        },
+        "images_loaded": 0,
+        "latency_ms": 4717.3,
+        "summary": "BiomedCLIP differential match: Right Nasal Cavity Thickening=0.75, Normal / No Abnormality=0.25"
+      },
+      {
+        "step": 4,
+        "tool_name": "compare_temporal_exam",
+        "arguments": {
+          "current_study_id": "CT_CURRENT_FOLLOWUP",
+          "prior_study_id": "CT_PRIOR_BASELINE"
+        },
+        "images_loaded": 1,
+        "latency_ms": 36.5,
+        "summary": "Temporal (2024-03-15->2024-09-15): Visual interval comparison"
+      }
+    ],
+    "unresolved_conflicts": [
+      "CT scan findings indicate 'No suspicious abnormality in the nasal cavity' (E2) while BiomedCLIP-Differential tool suggests 'Right Nasal Cavity Thickening' (E1)"
+    ],
+    "tool_rounds_used": 2,
+    "total_images_loaded": 2,
+    "total_prompt_tokens": 6773,
+    "total_completion_tokens": 1368,
+    "final_report": {
+      "primary_diagnosis": "Right Nasal Cavity Thickening",
+      "differential_diagnoses": [
+        "Normal / No Abnormality"
+      ],
+      "clinical_indication": "Longitudinal follow-up assessment",
+      "comparison": "Visual interval comparison (2024-03-15 -> 2024-09-15)",
+      "findings": [
+        {
+          "statement": "Thickening tissue in the right nasal cavity",
+          "evidence_ids": [
+            "E1"
+          ]
+        }
+      ],
+      "impression": [
+        {
+          "statement": "No suspicious abnormality in the nasal cavity",
+          "evidence_ids": [
+            "E2"
+          ]
+        },
+        {
+          "statement": "No focal subcentimeter/small pulmonary nodules, ground-glass opacities, consolidation, masses, emphysema, pleural effusion, or mediastinal lymphadenopathy observed",
+          "evidence_ids": [
+            "E4"
+          ]
+        }
+      ],
+      "cross_modal_consistency_notes": "The CT scan findings indicate 'No suspicious abnormality in the nasal cavity' (E2), while the BiomedCLIP-Differential tool suggests 'Right Nasal Cavity Thickening' (E1). This discrepancy requires further clinical evaluation.",
+      "confidence": 0.82
+    }
+  },
+  "catalog": [
+    {
+      "study_id": "CT_CURRENT_FOLLOWUP",
+      "modality": "CT",
+      "view_or_phase": "followup_exam",
+      "exam_date": "2024-09-15",
+      "num_slices": null,
+      "description": "Same-patient CT (followup exam, 2024-09-15)"
+    },
+    {
+      "study_id": "CT_PRIOR_BASELINE",
+      "modality": "CT",
+      "view_or_phase": "baseline_exam",
+      "exam_date": "2024-03-15",
+      "num_slices": null,
+      "description": "Same-patient CT (baseline exam, 2024-03-15)"
+    }
+  ],
+  "planned_actions": [],
+  "retrieved_visuals": [
+    {
+      "path": "demo/precomputed_traces/longitudinal_001_artifacts/r1_CT_CURRENT_FOLLOWUP.png",
+      "caption": "R1 | CT_CURRENT_FOLLOWUP (CT: followup_exam)",
+      "study_id": "CT_CURRENT_FOLLOWUP"
+    },
+    {
+      "path": "demo/precomputed_traces/longitudinal_001_artifacts/r2_temporal_CT_PRIOR_BASELINE_vs_CT_CURRENT_FOLLOWUP.png",
+      "caption": "R2 | Temporal Comparison: CT_PRIOR_BASELINE (2024-03-15) -> CT_CURRENT_FOLLOWUP (2024-09-15)",
+      "study_id": "CT_PRIOR_BASELINE"
+    }
+  ],
+  "specialist_outputs": [
+    {
+      "round": 1,
+      "tool": "BiomedCLIP-Differential",
+      "study_id": "CT_CURRENT_FOLLOWUP",
+      "results": [
+        {
+          "diagnosis": "Right Nasal Cavity Thickening",
+          "probability": 0.7543,
+          "similarity": 0.3921
+        },
+        {
+          "diagnosis": "Normal / No Abnormality",
+          "probability": 0.2457,
+          "similarity": 0.3173
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "tool": "TemporalDelta",
+      "study_id": "CT_PRIOR_BASELINE->CT_CURRENT_FOLLOWUP",
+      "results": [],
+      "summary": "Visual interval comparison"
+    }
+  ],
+  "trace_steps": [
+    "### Stage 1: Triage & Differential Planning *(0 images loaded, 1336 ms)*\n**Initial Differentials:**\n  - **Right Nasal Cavity Thickening** (*high*): The CT scan shows thickening tissue in the right nasal cavity, which is a potential concern.\n\n**Planned Round 1 Actions:** `fetch_image_view(CT_CURRENT_FOLLOWUP)`",
+    "### Stage 2 (Round 1): On-Demand Retrieval & Evidence Extraction\n**Tools Invoked:**\n- `fetch_image_view(CT_CURRENT_FOLLOWUP)` → loaded CT (followup_exam)\n- `run_multimodal_specialist(CT_CURRENT_FOLLOWUP)` → Right Nasal Cavity Thickening: 0.75, Normal / No Abnormality: 0.25\n\n**Structured Evidence Logged:**\n  - **`[E1]`** (CT_CURRENT_FOLLOWUP / followup_exam): Thickening tissue in the right nasal cavity\n  - **`[E2]`** (CT_CURRENT_FOLLOWUP / followup_exam): No suspicious abnormality in the nasal cavity",
+    "### Stage 3 (After Round 1): Cross-Modal Verifier\n- **Consistency:** The evidence and specialist outputs are partially consistent. The CT scan shows thickening tissue in the right nasal cavity, but the clinical history and other imaging findings indicate no suspicious abnormality. The BiomedCLIP-Differential tool supports both diagnoses with probabilities of 0.7543 and 0.2457, respectively.\n- **Conflicts Flagged:** The CT scan shows thickening tissue in the right nasal cavity, but the clinical history and other imaging findings indicate no suspicious abnormality.\n- **Decision:** **ESCALATE → `compare_temporal_exam(CT_CURRENT_FOLLOWUP)`** — There is a contradiction between the clinical history, visual findings, and specialist outputs. The CT scan shows thickening tissue in the right nasal cavity, but the clinical history and other imaging findings indicate no suspicious abnormality. This contradiction requires further investigation.",
+    "### Stage 2 (Round 2): On-Demand Retrieval & Evidence Extraction\n**Tools Invoked:**\n- `compare_temporal_exam(CT_CURRENT_FOLLOWUP, CT_PRIOR_BASELINE)` → Visual interval comparison\n\n**Structured Evidence Logged:**\n  - **`[E4]`** (CT_CURRENT_FOLLOWUP / temporal_CT_PRIOR_BASELINE_to_CT_CURRENT_FOLLOWUP): No focal subcentimeter/small pulmonary nodules, ground-glass opacities, consolidation, masses, emphysema, pleural effusion, or mediastinal lymphadenopathy observed.\n  - **`[E5]`** (CT_CURRENT_FOLLOWUP / temporal_CT_PRIOR_BASELINE_to_CT_CURRENT_FOLLOWUP): No significant change in the thickening tissue of the right nasal cavity.\n  - **`[E6]`** (CT_CURRENT_FOLLOWUP / temporal_CT_PRIOR_BASELINE_to_CT_CURRENT_FOLLOWUP): No new or worsening signs of nasal cavity thickening.",
+    "### Stage 3 (After Round 2): Cross-Modal Verifier\n- **Consistency:** The evidence and specialist outputs are inconsistent. The CT scan findings indicate 'No suspicious abnormality in the nasal cavity' (E2), while the BiomedCLIP-Differential tool suggests 'Right Nasal Cavity Thickening' (E1). The TemporalDelta tool confirms the visual interval comparison (E3).\n- **Conflicts Flagged:** CT scan findings indicate 'No suspicious abnormality in the nasal cavity' (E2) while BiomedCLIP-Differential tool suggests 'Right Nasal Cavity Thickening' (E1)\n- **Decision:** **STOP & SYNTHESIZE (sufficient cross-modal evidence)** — There is a contradiction between the CT scan findings and the BiomedCLIP-Differential tool's output, indicating the need for further investigation.",
+    "### Stage 4: Grounded Report Synthesis *(2571 ms)*\n- Synthesized `1` cited finding claims and `2` impression claims.",
+    "### Stage 5: Grounding Guardrail & Efficiency Audit\n- **Studies Retrieved:** `2/2` | **Images Loaded:** `2` | **Tool Calls:** `4`\n- **Citation Grounding:** `100%` → `100%` (`0` repaired)\n- **Retrieval Precision / Recall:** `1.00` / `1.00`"
+  ],
+  "needs_followup": false,
+  "max_tool_rounds": 4,
+  "max_images": 8,
+  "metrics": {
+    "tool_calls": 4,
+    "tool_rounds": 2,
+    "images_loaded": 2,
+    "total_tokens": 8141,
+    "tool_latency_ms": 4765.3,
+    "retrieval_precision": 1.0,
+    "retrieval_recall": 1.0,
+    "retrieval_f1": 1.0,
+    "pre_guardrail_grounding_rate": 1.0,
+    "citation_grounding_rate": 1.0,
+    "total_claims": 3,
+    "citations_repaired": 0,
+    "studies_retrieved": 2,
+    "studies_available": 2
+  }
+}

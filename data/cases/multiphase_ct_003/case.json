@@ -1,0 +1,40 @@
+{
+  "case_id": "multiphase_ct_003",
+  "dataset_source": "MultiCaRe Multi-Phase CT (PMC patient=PMC6837780_01)",
+  "clinical_context": {
+    "age": null,
+    "sex": null,
+    "chief_complaint": "AAA with a partially thrombosed periphery. Active extra luminal extravasation of contrast was seen from the right lateral wall, into the peritoneal cavity (Figures 1 and 3a). There",
+    "history": "AAA with a partially thrombosed periphery. Active extra luminal extravasation of contrast was seen from the right lateral wall, into the peritoneal cavity (Figures 1 and 3a). There was a fistulous communication on the right posterolateral wall of aorta with the inferior vena cava (IVC), with a flap displaced into the IVC about 4.5 cm distal to the origin of the renal arteries (Figure 1). The lower abdominal IVC and iliac veins were opacified on the arterial phase with contrast medium density similar to that of the aorta (HU 350) (Figure 2).",
+    "symptoms": [
+      "multi-phase contrast CT assessment"
+    ],
+    "labs_and_vitals": {}
+  },
+  "studies": [
+    {
+      "study_id": "CT_CONTRAST_ENHANCED",
+      "modality": "CT",
+      "view_or_phase": "contrast_enhanced",
+      "exam_date": "2024-06-01",
+      "file_path": "ct_01_contrast_enhanced.png",
+      "num_slices": null,
+      "description": "Multi-phase CT (contrast enhanced)"
+    },
+    {
+      "study_id": "CT_ARTERIAL_PHASE",
+      "modality": "CT",
+      "view_or_phase": "arterial_phase",
+      "exam_date": "2024-06-01",
+      "file_path": "ct_02_arterial_phase.png",
+      "num_slices": null,
+      "description": "Multi-phase CT (arterial phase)"
+    }
+  ],
+  "ground_truth_diagnosis": "[CT_CONTRAST_ENHANCED] Axial contrast-enhanced computed tomography showing a large infrarenal aneurysm (star) having a fistulous communication (white diagonal arrow) on its right posterolateral wall with inferior vena cava (black arrow).; [CT_ARTERIAL_PHASE] Axial contrast-enhanced computed tomograp",
+  "reference_report": "[CT_CONTRAST_ENHANCED] Axial contrast-enhanced computed tomography showing a large infrarenal aneurysm (star) having a fistulous communication (white diagonal arrow) on its right posterolateral wall with inferior vena cava (black arrow).\n[CT_ARTERIAL_PHASE] Axial contrast-enhanced computed tomography scan during the arterial phase showing opacification of the common iliac arteries and veins bilaterally, with similar attenuation (white arrows); layering of contrast was observed in the iliac veins (black arrow).",
+  "required_evidence_ids": [
+    "CT_CONTRAST_ENHANCED",
+    "CT_ARTERIAL_PHASE"
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "case_id": "longitudinal_003",
+  "dataset_source": "MultiCaRe Same-Patient Longitudinal (PMC patient=PMC8492411_02)",
+  "clinical_context": {
+    "age": null,
+    "sex": null,
+    "chief_complaint": "The patient underwent an uncomplicated right VP shunt placement with a Strata valve set to 2.0 and tolerated the procedure well [Figure 5].",
+    "history": "The patient underwent an uncomplicated right VP shunt placement with a Strata valve set to 2.0 and tolerated the procedure well [Figure 5]. After clinical evaluation and CT imaging, he was found to have INPH and was referred for right VP shunt placement [Figure 4].",
+    "symptoms": [
+      "longitudinal follow-up assessment"
+    ],
+    "labs_and_vitals": {}
+  },
+  "studies": [
+    {
+      "study_id": "CT_CURRENT_FOLLOWUP",
+      "modality": "CT",
+      "view_or_phase": "followup_exam",
+      "exam_date": "2024-09-15",
+      "file_path": "current_ct.png",
+      "num_slices": null,
+      "description": "Same-patient CT (followup exam, 2024-09-15)"
+    },
+    {
+      "study_id": "CT_PRIOR_BASELINE",
+      "modality": "CT",
+      "view_or_phase": "baseline_exam",
+      "exam_date": "2024-03-15",
+      "file_path": "prior_ct.png",
+      "num_slices": null,
+      "description": "Same-patient CT (baseline exam, 2024-03-15)"
+    }
+  ],
+  "ground_truth_diagnosis": "[CT_CURRENT_FOLLOWUP] Postoperative non-contrast axial computed tomography demonstrating a right parietal ventriculoperitoneal shunt placement and a mild decrease in the dilatation of the temporal horns as well as the lateral ventricles.; [CT_PRIOR_BASELINE] Preoperative non-contrast axial computed ",
+  "reference_report": "[CT_CURRENT_FOLLOWUP] Postoperative non-contrast axial computed tomography demonstrating a right parietal ventriculoperitoneal shunt placement and a mild decrease in the dilatation of the temporal horns as well as the lateral ventricles.\n[CT_PRIOR_BASELINE] Preoperative non-contrast axial computed tomography demonstrating enlargement of the ventricles out of proportion to the sulcal prominence. There is crowding of the sulci near the vertex as well as an acute callosal angle.",
+  "required_evidence_ids": [
+    "CT_CURRENT_FOLLOWUP",
+    "CT_PRIOR_BASELINE"
+  ]
+}
