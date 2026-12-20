@@ -54,25 +54,27 @@ Patient History + Study Metadata (0 images loaded)
 
 ---
 
-## Track (9) 6-Metric Ablation Study (25 Real Open-Access Cases, 5 Scenarios)
+## Track (9) 6-Metric Ablation Study (25 Real Open-Access Cases, 5 Scenarios + PACS Distractor Stress-Test)
 
-Evaluated across **25 real cases** covering all five Track (9) scenarios (`8 Multi-View CXR`, `6 Combined Imaging+Pathology`, `3 Volumetric 3D Chest CT`, `3 Multi-Phase Contrast CT`, `5 Longitudinal Multi-Time Exams`) using a blind clinical judge (`qwen2.5-coder:14b`) + deterministic retrieval, grounding, and efficiency metrics ([outputs/ablation_summary.md](outputs/ablation_summary.md)):
+Evaluated across **25 real cases** spanning all five Track (9) scenarios (`8 Multi-View CXR`, `6 Combined Imaging+Pathology`, `3 Volumetric 3D Chest CT`, `3 Multi-Phase Contrast CT`, `5 Longitudinal Multi-Time Exams`) — including **10 multi-exam hospital PACS charts** containing realistic unrelated historical scans (e.g., prior 2021–2022 brain MRI, lumbar spine CT, or sinus CT from other complaints) to stress-test proactive retrieval selectivity. Graded by a strict 4-dimension blind clinical judge (`qwen2.5-coder:14b`) measuring Diagnosis Accuracy, Report Quality, Cross-Modal Consistency, and **Semantic Evidence Support** alongside deterministic retrieval, citation validity, and efficiency metrics ([outputs/ablation_summary.md](outputs/ablation_summary.md)):
 
-| Method | Diag. Acc. | Report Qual. | Retr. Prec. / Rec. | Retr. F1 | Cross-Modal Consist. | Evidence Grounding | Avg Images | Eff. Score |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Baseline 1: Dump-All VLM** | 59.2% | 70.4% | 92.7% / 100.0% | 95.2% | 96.0% | 72.0% | 2.68 | 50.0% |
-| **Baseline 2: Vanilla ReAct** | 55.2% | 63.2% | 98.0% / 73.3% | 81.1% | 86.4% | 92.0% | 1.80 | 66.5% |
-| **Ours: MedCase-Agent Pro (5-Stage)** | **74.4%** | **79.2%** | **100.0% / 96.0%** | **97.3%** | **97.6%** | **100.0%** | **1.96** | **65.0%** |
+| Method | Diag. Acc. | Report Qual. | Retr. Prec. / Rec. | Retr. F1 | Cross-Modal Consist. | Sem. Evidence Support | Cite Valid. (Guardrail) | Avg Images | Eff. Score |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Baseline 1: Dump-All VLM** | 57.6% | 67.2% | 76.0% / 100.0% | 84.4% | 71.2% | 67.2% | 68.0% | 3.20 | 50.0% |
+| **Baseline 2: Vanilla ReAct** | 54.4% | 60.8% | 92.0% / 69.3% | 76.4% | 60.8% | 59.2% | 88.0% | 1.80 | 74.5% |
+| **Ours: MedCase-Agent Pro (5-Stage)** | **72.0%** | **77.6%** | **95.3% / 94.0%** | **93.7%** | **76.8%** | **78.4%** | **100.0%** | **2.04** | **72.6%** |
+
+> *Note on Evidence Support metrics:* **Sem. Evidence Support** (`78.4%` vs `67.2%`/`59.2%`) is graded blindly by `qwen2.5-coder:14b` checking whether every claim is strictly proven by its cited `[E#]` entry; **Cite Valid. (Guardrail)** (`100.0%`) measures deterministic structural citation traceability enforced by Stage 5 (zero missing or fabricated `[E#]` IDs).
 
 ### Breakdown by Modality & Clinical Scenario ([outputs/ablation_by_modality.md](outputs/ablation_by_modality.md))
 
-| Scenario (Cases) | Dump-All / ReAct / **Ours** — Diag. Acc. | Report Qual. (Ours) | Retr. F1 (Ours) | Consist. / Grounding (Ours) | Avg Images (Dump-All → **Ours**) |
+| Scenario (Cases) | Dump-All / ReAct / **Ours** — Diag. Acc. | Retr. Prec. (Dump-All → **Ours**) | Retr. F1 (Ours) | Consist. / Sem. Support (Ours) | Avg Images (Dump-All → **Ours**) |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| **3D Chest CT (3)** | 66.7% / 40.0% / **73.3%** | **80.0%** | **100.0%** | **100.0% / 100.0%** | 6.00 → **3.00** *(out of 438–528 slices)* |
-| **Multi-Phase Contrast CT (3)** | 86.7% / 86.7% / **80.0%** | **80.0%** | **100.0%** | **100.0% / 100.0%** | 2.00 → **2.00** |
-| **Multi-View CXR (8)** | 25.0% / 27.5% / **72.5%** | **80.0%** | **91.7%** | **97.5% / 100.0%** | 2.00 → **1.50** *(early-stops normals)* |
-| **Imaging + Pathology (6)** | 73.3% / 66.7% / **76.7%** | **76.7%** | **100.0%** | **93.3% / 100.0%** | 2.50 → **2.00** |
-| **Temporal-Longitudinal (5)** | 76.0% / 76.0% / **72.0%** | **80.0%** | **100.0%** | **100.0% / 100.0%** | 2.40 → **2.00** |
+| **3D Chest CT (3)** | 66.7% / 33.3% / **53.3%** | 61.1% → **100.0%** | **100.0%** | **73.3% / 73.3%** | 7.00 → **3.00** *(out of 438–528 slices)* |
+| **Multi-Phase Contrast CT (3)** | 86.7% / 80.0% / **80.0%** | 72.2% → **83.3%** | **83.3%** | **80.0% / 80.0%** | 3.00 → **2.00** |
+| **Multi-View CXR (8)** | 25.0% / 32.5% / **70.0%** | 68.8% → **91.7%** | **86.7%** | **72.5% / 77.5%** | 2.62 → **1.75** *(early-stops normals)* |
+| **Imaging + Pathology (6)** | 76.7% / 70.0% / **80.0%** | 75.0% → **100.0%** | **100.0%** | **80.0% / 80.0%** | 2.83 → **2.00** |
+| **Temporal-Longitudinal (5)** | 64.0% / 68.0% / **72.0%** | 100.0% → **100.0%** | **100.0%** | **80.0% / 80.0%** | 2.40 → **2.00** |
 
 ---
 

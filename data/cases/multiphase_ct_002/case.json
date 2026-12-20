@@ -29,6 +29,15 @@
       "file_path": "ct_02_contrast_enhanced.png",
       "num_slices": null,
       "description": "Multi-phase CT (contrast enhanced)"
+    },
+    {
+      "study_id": "CXR_ROUTINE_2021",
+      "modality": "CXR",
+      "view_or_phase": "frontal_screening",
+      "exam_date": "2021-08-30",
+      "file_path": "pacs_prior_cxr_2021.png",
+      "num_slices": null,
+      "description": "Historical occupational health chest radiograph (2021-08-30, routine)"
     }
   ],
   "ground_truth_diagnosis": "[CT_NON_CONTRAST] Noncontrast CT scan at initial presentation, demonstrating (A) severe hydroureteronephrosis and (B) a 2.5 mm distal ureteral stone.; [CT_CONTRAST_ENHANCED] Metastatic work-up after the diagnosis of small cell carcinoma with contrast-enhanced CT of the abdomen-pelvis showing extensi",

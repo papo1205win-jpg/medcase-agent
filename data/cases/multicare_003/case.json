@@ -27,6 +27,15 @@
       "file_path": "img_02_pathology.png",
       "num_slices": null,
       "description": "Pathology (histopathology)"
+    },
+    {
+      "study_id": "MRI_BRAIN_2021",
+      "modality": "MRI",
+      "view_or_phase": "brain_axial",
+      "exam_date": "2021-03-27",
+      "file_path": "pacs_prior_brain_mri_2021.png",
+      "num_slices": null,
+      "description": "Historical brain MRI (2021-03-27, benign vertigo evaluation)"
     }
   ],
   "ground_truth_diagnosis": "[CT_01] Contrast-enhanced computed tomography abdomen showing recurrence in abdominal wall scar.; [PATHOLOGY_02] Histology of metastatic adrenocortical carcinoma.",

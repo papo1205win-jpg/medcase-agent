@@ -51,17 +51,19 @@ def discover_benchmark_cases(limit: int | None = None) -> list[Path]:
 
 
 def infer_scenario(manifest: CaseManifest) -> str:
-    dates = {s.exam_date for s in manifest.studies if s.exam_date}
+    req_set = set(manifest.required_evidence_ids)
+    core_studies = [s for s in manifest.studies if not req_set or s.study_id in req_set]
+    dates = {s.exam_date for s in core_studies if s.exam_date}
     if len(dates) >= 2:
         return "Temporal-Longitudinal"
-    mods = {s.modality for s in manifest.studies}
+    mods = {s.modality for s in core_studies}
     if "Pathology" in mods:
         return "Imaging+Pathology"
-    if any(s.modality == "CT" and (s.num_slices or 0) > 1 for s in manifest.studies):
+    if any(s.modality == "CT" and (s.num_slices or 0) > 1 for s in core_studies):
         return "3D-CT"
     ct_phases = {
         s.view_or_phase.lower()
-        for s in manifest.studies
+        for s in core_studies
         if s.modality == "CT" and s.view_or_phase
     }
     if len(ct_phases) >= 2 and any(
@@ -127,6 +129,7 @@ def write_summary_tables(
         "retrieval_recall",
         "retrieval_f1",
         "cross_modal_consistency",
+        "semantic_evidence_support",
         "citation_grounding_rate",
         "efficiency_score",
         "images_loaded",
@@ -152,8 +155,8 @@ def write_summary_tables(
     lines = [
         f"# Track (9) 6-Metric Ablation Study ({len(unique_cases)} Real Open-Access Cases)",
         "",
-        "| Method | Diag. Acc. | Report Qual. | Retr. Prec. | Retr. Rec. | Retr. F1 | Cross-Modal Consist. | Evidence Grounding | Avg Images | Avg Tools | Avg Tokens | Eff. Score |",
-        "| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |",
+        "| Method | Diag. Acc. | Report Qual. | Retr. Prec. | Retr. Rec. | Retr. F1 | Cross-Modal Consist. | Sem. Evidence Support | Cite Valid. (Guardrail) | Avg Images | Avg Tools | Avg Tokens | Eff. Score |",
+        "| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |",
     ]
     for m in METHODS:
         rows = by_method.get(m, [])
@@ -167,6 +170,7 @@ def write_summary_tables(
             f"| {_mean([r['retrieval_recall'] for r in rows])*100:.1f}% "
             f"| {_mean([r['retrieval_f1'] for r in rows])*100:.1f}% "
             f"| {_mean([r['cross_modal_consistency'] for r in rows])*100:.1f}% "
+            f"| {_mean([r.get('semantic_evidence_support', 0.0) for r in rows])*100:.1f}% "
             f"| {_mean([r['citation_grounding_rate'] for r in rows])*100:.1f}% "
             f"| {_mean([r['images_loaded'] for r in rows]):.2f} "
             f"| {_mean([r['tool_calls'] for r in rows]):.2f} "
@@ -186,8 +190,8 @@ def write_summary_tables(
     s_lines = [
         f"# Track (9) Breakdown by Modality Scenario ({len(unique_cases)} Cases)",
         "",
-        "| Scenario | Method | Cases | Diag. Acc. | Report Qual. | Retr. F1 | Consistency | Grounding | Avg Images |",
-        "| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |",
+        "| Scenario | Method | Cases | Diag. Acc. | Report Qual. | Retr. Prec. | Retr. F1 | Consistency | Sem. Support | Cite Valid. | Avg Images |",
+        "| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |",
     ]
     for sc in scenarios:
         for m in METHODS:
@@ -198,8 +202,10 @@ def write_summary_tables(
                 f"| {sc} | {METHOD_LABELS[m]} | {len(rows)} "
                 f"| {_mean([r['diagnosis_accuracy'] for r in rows])*100:.1f}% "
                 f"| {_mean([r['report_quality'] for r in rows])*100:.1f}% "
+                f"| {_mean([r['retrieval_precision'] for r in rows])*100:.1f}% "
                 f"| {_mean([r['retrieval_f1'] for r in rows])*100:.1f}% "
                 f"| {_mean([r['cross_modal_consistency'] for r in rows])*100:.1f}% "
+                f"| {_mean([r.get('semantic_evidence_support', 0.0) for r in rows])*100:.1f}% "
                 f"| {_mean([r['citation_grounding_rate'] for r in rows])*100:.1f}% "
                 f"| {_mean([r['images_loaded'] for r in rows]):.2f} |"
             )
@@ -276,7 +282,7 @@ def main() -> None:
     target_keys = [(c.name, m) for c in cases for m in METHODS if (c.name, m) in records_map]
     for j_idx, key in enumerate(target_keys, start=1):
         rec = records_map[key]
-        if rec.get("judged"):
+        if rec.get("judged") and "semantic_evidence_support" in rec:
             continue
         manifest = CaseManifest.model_validate(rec["manifest"])
         cs = CaseState.model_validate(rec["case_state"])
@@ -292,7 +298,7 @@ def main() -> None:
         print(
             f"  [{j_idx}/{len(target_keys)}] {key[0]} | {key[1]:<14} -> "
             f"diag={rec['diagnosis_accuracy']*100:.0f}% qual={rec['report_quality']*100:.0f}% "
-            f"consist={rec['cross_modal_consistency']*100:.0f}%",
+            f"consist={rec['cross_modal_consistency']*100:.0f}% sem={rec['semantic_evidence_support']*100:.0f}%",
             flush=True,
         )
 

@@ -20,6 +20,24 @@
       "file_path": "chest_ct.nii.gz",
       "num_slices": 438,
       "description": "3D Chest CT volume (512x512x438 slices)"
+    },
+    {
+      "study_id": "MRI_BRAIN_2021",
+      "modality": "MRI",
+      "view_or_phase": "brain_axial",
+      "exam_date": "2021-06-14",
+      "file_path": "pacs_prior_brain_mri_2021.png",
+      "num_slices": null,
+      "description": "Historical brain MRI (2021-06-14, tension headache screening)"
+    },
+    {
+      "study_id": "CT_LUMBAR_2022",
+      "modality": "CT",
+      "view_or_phase": "lumbar_spine",
+      "exam_date": "2022-02-09",
+      "file_path": "pacs_prior_lumbar_ct_2022.png",
+      "num_slices": null,
+      "description": "Historical lumbar spine CT (2022-02-09, L4-L5 disc check)"
     }
   ],
   "ground_truth_diagnosis": "Subcentimeter nonspecific nodule in the middle lobe of the right lung",

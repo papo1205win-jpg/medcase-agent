@@ -27,6 +27,15 @@
       "file_path": "img_02_pathology.png",
       "num_slices": null,
       "description": "Pathology (histopathology)"
+    },
+    {
+      "study_id": "CT_LUMBAR_2021",
+      "modality": "CT",
+      "view_or_phase": "lumbar_spine",
+      "exam_date": "2021-04-19",
+      "file_path": "pacs_prior_lumbar_ct_2021.png",
+      "num_slices": null,
+      "description": "Historical lumbar spine CT (2021-04-19, mechanical low back pain)"
     }
   ],
   "ground_truth_diagnosis": "[CT_01] The clinical course schedule of this patient includes the treatment plan received by the patient and the chest CT of the disease response on each treatment route.; [PATHOLOGY_02] (A) Fiberoptic bronchoscopy shows cauliflower-like new organisms blocking the left main bronchus and oozing blood",

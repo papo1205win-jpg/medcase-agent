@@ -20,6 +20,15 @@
       "file_path": "chest_ct.nii.gz",
       "num_slices": 528,
       "description": "3D Chest CT volume (512x512x528 slices)"
+    },
+    {
+      "study_id": "CT_SINUS_2021",
+      "modality": "CT",
+      "view_or_phase": "paranasal_sinus",
+      "exam_date": "2021-10-05",
+      "file_path": "pacs_prior_sinus_ct_2021.png",
+      "num_slices": null,
+      "description": "Historical paranasal sinus CT (2021-10-05, sinusitis evaluation)"
     }
   ],
   "ground_truth_diagnosis": "4.5 mm diameter nodule extending to the pleura in the anterior segment of the left upper lobe",

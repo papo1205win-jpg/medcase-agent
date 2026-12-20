@@ -29,6 +29,24 @@
       "file_path": "ct_02_portal_venous_phase.png",
       "num_slices": null,
       "description": "Multi-phase CT (portal venous phase)"
+    },
+    {
+      "study_id": "MRI_BRAIN_2021",
+      "modality": "MRI",
+      "view_or_phase": "brain_axial",
+      "exam_date": "2021-05-20",
+      "file_path": "pacs_prior_brain_mri_2021.png",
+      "num_slices": null,
+      "description": "Historical brain MRI (2021-05-20, routine headache check)"
+    },
+    {
+      "study_id": "CXR_ROUTINE_2022",
+      "modality": "CXR",
+      "view_or_phase": "frontal_screening",
+      "exam_date": "2022-01-11",
+      "file_path": "pacs_prior_cxr_2022.png",
+      "num_slices": null,
+      "description": "Historical pre-employment chest radiograph (2022-01-11, normal screening)"
     }
   ],
   "ground_truth_diagnosis": "[CT_ARTERIAL_PHASE] Computed tomography (CT) scan showing, in arterial phase, a giant pseudoaneurysm of the splenic artery (A, B) secondary to a huge pseudocyst (C) with concomitant invasion of upper pole spleen parenchyma and arterio-venous fistulas (D) (red arrows); [CT_PORTAL_VENOUS_PHASE] Comput",

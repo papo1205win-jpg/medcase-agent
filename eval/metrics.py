@@ -85,6 +85,7 @@ def judge_clinical_quality(
             "diagnosis_accuracy": 0.0,
             "report_quality": 0.0,
             "cross_modal_consistency": 0.0,
+            "semantic_evidence_support": 0.0,
             "judge_rationale": "No report produced.",
         }
 
@@ -96,16 +97,22 @@ def judge_clinical_quality(
 
     judge_sys = (
         "You are an impartial, strict medical board evaluator grading a blind AI-generated radiology/pathology report "
-        "against the ground-truth case reference. Grade each dimension on an integer scale from 0 to 5:\n"
+        "against the ground-truth case reference. Grade each of the 4 dimensions strictly on an integer scale from 0 to 5 "
+        "(reserve 5 ONLY for truly exemplary, error-free clinical output):\n"
         "1. diagnosis_score (0-5): Clinical match between predicted primary/differential diagnoses and ground truth "
         "(5=exact/clinically equivalent; 4=correct major condition/category; 3=partially right or in top differentials; "
         "2=related organ/syndrome; 1=mostly wrong; 0=completely wrong/normal when severely abnormal or vice versa).\n"
         "2. report_quality_score (0-5): Clinical structure (indication, structured findings, impression), pertinent negatives, "
         "conciseness, alignment with reference findings, and absence of hallucinated claims.\n"
-        "3. cross_modal_consistency_score (0-5): Logical agreement across clinical history, retrieved multi-view/multi-modal "
-        "evidence, findings, and final impression (penalize contradictions or unaddressed conflicts).\n\n"
+        "3. cross_modal_consistency_score (0-5): Rigorous synthesis and logical agreement across clinical history, all retrieved "
+        "views/modalities/timepoints, findings, and impression (deduct points for contradictions, ignoring a retrieved modality, "
+        "or failing to reconcile conflicting evidence).\n"
+        "4. evidence_support_score (0-5): Semantic faithfulness between EVERY claim in Findings/Impression and the exact [E#] "
+        "Retrieved Evidence entry it cites (5=every claim is strictly, directly supported by its cited [E#] with zero overstatement; "
+        "4=nearly all claims strongly supported with minor clinical phrasing extrapolation; 3=partially supported or relies on "
+        "generic/broad citations; 2=weak/indirect link or mismatched [E#]; 1=mostly unsupported; 0=no valid citations, fabricated, or contradicts evidence).\n\n"
         "Return STRICT JSON ONLY:\n"
-        '{"diagnosis_score": 4, "report_quality_score": 4, "cross_modal_consistency_score": 5, "rationale": "1-2 sentences"}'
+        '{"diagnosis_score": 4, "report_quality_score": 4, "cross_modal_consistency_score": 4, "evidence_support_score": 4, "rationale": "1-2 sentences"}'
     )
     judge_user = (
         f"=== GROUND TRUTH REFERENCE ===\n"
@@ -143,5 +150,6 @@ def judge_clinical_quality(
         "diagnosis_accuracy": _norm("diagnosis_score"),
         "report_quality": _norm("report_quality_score"),
         "cross_modal_consistency": _norm("cross_modal_consistency_score"),
+        "semantic_evidence_support": _norm("evidence_support_score"),
         "judge_rationale": str(parsed.get("rationale", ""))[:240],
     }

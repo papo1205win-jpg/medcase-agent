@@ -124,6 +124,40 @@ def _fallback_initial_actions(catalog: list[dict[str, Any]], clinical_text: str)
     return [{"tool": "fetch_image_view", "study_id": catalog[0]["study_id"], "reason": "Primary available study"}]
 
 
+_ORGAN_FAMILIES: dict[str, tuple[str, ...]] = {
+    "chest": ("chest", "thorax", "lung", "cxr", "frontal", "lateral", "cardio"),
+    "brain": ("brain", "cranial", "head", "intracranial", "migraine", "vertigo"),
+    "spine": ("lumbar", "spine", "vertebr", "disc", "back pain"),
+    "abdomen": ("abdom", "pelv", "liver", "pancrea", "renal", "spleen", "adrenal", "flank"),
+    "sinus": ("sinus", "nasal", "rhinitis"),
+}
+
+
+def _infer_organ_families(meta: dict[str, Any]) -> set[str]:
+    txt = f"{meta.get('study_id', '')} {meta.get('view_or_phase', '')} {meta.get('description', '')}".lower()
+    return {org for org, kws in _ORGAN_FAMILIES.items() if any(k in txt for k in kws)}
+
+
+def _is_same_anatomy_prior(cur_meta: dict[str, Any], pri_meta: dict[str, Any]) -> bool:
+    """Return True only when pri_meta is an older exam of the same modality and compatible anatomy."""
+    if cur_meta.get("modality") != pri_meta.get("modality"):
+        return False
+    if not (str(pri_meta.get("exam_date", "")) < str(cur_meta.get("exam_date", ""))):
+        return False
+    if bool(cur_meta.get("num_slices")) != bool(pri_meta.get("num_slices")):
+        return False
+    pri_orgs = _infer_organ_families(pri_meta)
+    cur_orgs = _infer_organ_families(cur_meta)
+    if pri_orgs and cur_orgs and not (pri_orgs & cur_orgs):
+        return False
+    if pri_orgs and not cur_orgs:
+        # Prior explicitly names a distinct region (e.g. lumbar spine / sinus) while current is generic CT_01
+        pri_txt = f"{pri_meta.get('view_or_phase', '')} {pri_meta.get('description', '')}".lower()
+        if "baseline" not in pri_txt and "prior_frontal" not in pri_txt:
+            return False
+    return True
+
+
 def _is_nifti_study(manifest: CaseManifest, study_id: str) -> bool:
     for s in manifest.studies:
         if s.study_id == study_id:
@@ -156,6 +190,8 @@ class MedCaseNodes:
             "You are Stage 1 (Triage & Retrieval Planner) of a clinical medical imaging AI agent. "
             "Read ONLY the patient history and study metadata catalog (no images loaded yet). "
             "Pick the MINIMUM high-yield initial tool call(s) to investigate your top differentials.\n"
+            "IMPORTANT: Hospital PACS charts often contain historical exams from other body regions or older unrelated visits — "
+            "IGNORE studies unrelated to the patient's current clinical presentation and organ system.\n"
             "Available tools:\n"
             "- fetch_image_view(study_id): load a 2D image (CXR, MRI, CT slice, or Pathology). "
             "For CXR, start with frontal view FIRST (do NOT fetch lateral until needed). "
@@ -710,6 +746,7 @@ class MedCaseNodes:
             "1. Check cross-modal consistency: do symptoms, imaging findings, specialist probabilities, and pathology agree? List any contradictions.\n"
             "2. Decide whether ONE targeted follow-up retrieval round is genuinely needed, OR if we should STOP EARLY to preserve tool efficiency:\n"
             "   - STOP EARLY (needs_followup=false) if the primary diagnosis is clear, consistent, and no new modality/orthogonal view is needed.\n"
+            "   - IGNORE historical exams from unrelated body regions (e.g., an old brain MRI or lumbar spine CT during a chest/abdominal workup).\n"
             "   - AVOID redundant same-plane duplicate images (e.g., if one sagittal MRI is already retrieved, do NOT fetch duplicate sagittal MRIs when Pathology is available or evidence is already clear).\n"
             "   - ESCALATE (needs_followup=true) ONLY if:\n"
             "     * A 3D CT montage + BiomedCLIP identified suspicious slices that have NOT yet been zoomed with fetch_ct_slices(study_id, slice_indices, window).\n"
@@ -771,12 +808,11 @@ class MedCaseNodes:
                     continue  # Never redundantly re-fetch the exact same 2D image!
                 if tool == "fetch_image_view":
                     meta = catalog_by_id[sid]
-                    # Auto-upgrade fetching an older prior exam to full compare_temporal_exam (change heatmap + Δp)!
+                    # Auto-upgrade fetching an older same-anatomy prior exam to full compare_temporal_exam (change heatmap + Δp)!
                     newer_same_mod = [
                         r for r in retrieved_set
                         if r in catalog_by_id
-                        and catalog_by_id[r]["modality"] == meta["modality"]
-                        and str(meta.get("exam_date", "")) < str(catalog_by_id[r].get("exam_date", ""))
+                        and _is_same_anatomy_prior(catalog_by_id[r], meta)
                     ]
                     if newer_same_mod:
                         next_actions.append(
@@ -824,11 +860,10 @@ class MedCaseNodes:
         # Smart early-stop guard: if CXR specialist screen is NEGATIVE (no calibrated positives, max acute <0.45),
         # no conflicts, AND no unretrieved prior exam for temporal comparison, stop early without wasting lateral view.
         has_unretrieved_prior = any(
-            str(u.get("exam_date", "")) < str(catalog_by_id[r]["exam_date"])
+            _is_same_anatomy_prior(catalog_by_id[r], u)
             for r in retrieved_set
             if r in catalog_by_id
             for u in unretrieved
-            if u["modality"] == catalog_by_id[r]["modality"]
         )
         if (
             cxr_scores
@@ -890,8 +925,7 @@ class MedCaseNodes:
                         continue
                     prior_matches = [
                         u for u in unretrieved
-                        if u["modality"] == cur_meta["modality"]
-                        and str(u.get("exam_date", "")) < str(cur_meta.get("exam_date", ""))
+                        if _is_same_anatomy_prior(cur_meta, u)
                     ]
                     if prior_matches:
                         prior_meta = sorted(prior_matches, key=lambda x: str(x.get("exam_date", "")), reverse=True)[0]

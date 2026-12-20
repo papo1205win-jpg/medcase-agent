@@ -29,6 +29,15 @@
       "file_path": "cxr_lateral.png",
       "num_slices": null,
       "description": "Lateral chest radiograph"
+    },
+    {
+      "study_id": "CT_ABDOMEN_2022",
+      "modality": "CT",
+      "view_or_phase": "abdominal_pelvic",
+      "exam_date": "2022-07-22",
+      "file_path": "pacs_prior_abdomen_ct_2022.png",
+      "num_slices": null,
+      "description": "Historical abdominal CT (2022-07-22, renal colic / flank pain check)"
     }
   ],
   "ground_truth_diagnosis": "Pulmonary Atelectasis;Spondylosis;Arthritis",

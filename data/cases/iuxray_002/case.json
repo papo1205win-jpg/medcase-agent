@@ -29,6 +29,24 @@
       "file_path": "cxr_lateral.png",
       "num_slices": null,
       "description": "Lateral chest radiograph"
+    },
+    {
+      "study_id": "MRI_BRAIN_2022",
+      "modality": "MRI",
+      "view_or_phase": "brain_axial",
+      "exam_date": "2022-04-12",
+      "file_path": "pacs_prior_brain_mri_2022.png",
+      "num_slices": null,
+      "description": "Historical brain MRI (2022-04-12, outpatient migraine headache screening)"
+    },
+    {
+      "study_id": "CT_LUMBAR_2021",
+      "modality": "CT",
+      "view_or_phase": "lumbar_spine",
+      "exam_date": "2021-09-18",
+      "file_path": "pacs_prior_lumbar_ct_2021.png",
+      "num_slices": null,
+      "description": "Historical lumbar spine CT (2021-09-18, chronic lower back pain workup)"
     }
   ],
   "ground_truth_diagnosis": "Cardiomegaly;Pulmonary Artery",
