@@ -218,6 +218,23 @@ def update_ct_slice_view(
     return img
 
 
+def step_ct_slice(
+    nifti_path_str: str,
+    slice_idx: int,
+    delta: int,
+    window: WindowPreset,
+    view_mode: str,
+    final_state: dict[str, Any] | None = None,
+):
+    safe_p = _safe_nifti_path(nifti_path_str)
+    if safe_p is None:
+        return gr.update(), None
+    max_z = max(0, int(load_nifti_volume(safe_p).shape[2]) - 1)
+    new_z = max(0, min(max_z, int(slice_idx) + int(delta)))
+    img = update_ct_slice_view(str(safe_p), new_z, window, view_mode, final_state)
+    return gr.update(value=new_z), img
+
+
 def jump_to_agent_slice(
     nifti_path_str: str,
     agent_slices: list[int],
@@ -599,9 +616,12 @@ def build_demo() -> gr.Blocks:
                                     scale=2,
                                 )
                             with gr.Row():
+                                ct_prev_btn = gr.Button("-", size="sm", scale=0, min_width=48)
                                 ct_slice_slider = gr.Slider(
-                                    minimum=0, maximum=400, step=1, value=200, label="Axial CT Slice Index", scale=3
+                                    minimum=0, maximum=400, step=1, value=200, label="Axial CT Slice Index", scale=4
                                 )
+                                ct_next_btn = gr.Button("+", size="sm", scale=0, min_width=48)
+                            with gr.Row():
                                 jump_s1_btn = gr.Button("Jump to Nodule / Slice #1", size="sm", scale=1)
                                 jump_s2_btn = gr.Button("Slice #2", size="sm", scale=1)
                             ct_slice_img = gr.Image(
@@ -707,6 +727,16 @@ def build_demo() -> gr.Blocks:
                         inputs=[active_nifti_state, ct_slice_slider, ct_window_radio, ct_view_radio, active_final_state],
                         outputs=ct_slice_img,
                     )
+                ct_prev_btn.click(
+                    fn=lambda p, z, w, vm, st: step_ct_slice(p, z, -1, w, vm, st),
+                    inputs=[active_nifti_state, ct_slice_slider, ct_window_radio, ct_view_radio, active_final_state],
+                    outputs=[ct_slice_slider, ct_slice_img],
+                )
+                ct_next_btn.click(
+                    fn=lambda p, z, w, vm, st: step_ct_slice(p, z, +1, w, vm, st),
+                    inputs=[active_nifti_state, ct_slice_slider, ct_window_radio, ct_view_radio, active_final_state],
+                    outputs=[ct_slice_slider, ct_slice_img],
+                )
                 jump_s1_btn.click(
                     fn=lambda p, sl, w, vm, st: jump_to_agent_slice(p, sl, 0, w, vm, st),
                     inputs=[active_nifti_state, agent_ct_slices_state, ct_window_radio, ct_view_radio, active_final_state],
