@@ -1,0 +1,51 @@
+{
+  "case_id": "temporal_001",
+  "dataset_source": "IU-XRay Longitudinal Pair (iuxray_001 -> iuxray_005)",
+  "clinical_context": {
+    "age": null,
+    "sex": null,
+    "chief_complaint": "Worsening dyspnea and chest discomfort; compare against April 2025 baseline CXR",
+    "history": "Follow-up chest radiograph to evaluate new-onset shortness of breath and suspected interval pulmonary abnormality compared with prior normal baseline study (2025-04-10).",
+    "symptoms": [
+      "dyspnea",
+      "interval progression assessment"
+    ],
+    "labs_and_vitals": {}
+  },
+  "studies": [
+    {
+      "study_id": "CXR_CURRENT_FRONTAL",
+      "modality": "CXR",
+      "view_or_phase": "frontal_current",
+      "exam_date": "2026-12-10",
+      "file_path": "cxr_current_frontal.png",
+      "num_slices": null,
+      "description": "Current frontal chest radiograph (2026-12-10)"
+    },
+    {
+      "study_id": "CXR_CURRENT_LATERAL",
+      "modality": "CXR",
+      "view_or_phase": "lateral_current",
+      "exam_date": "2026-12-10",
+      "file_path": "cxr_current_lateral.png",
+      "num_slices": null,
+      "description": "Current lateral chest radiograph (2026-12-10)"
+    },
+    {
+      "study_id": "CXR_PRIOR_FRONTAL",
+      "modality": "CXR",
+      "view_or_phase": "frontal_prior",
+      "exam_date": "2025-04-10",
+      "file_path": "cxr_prior_frontal.png",
+      "num_slices": null,
+      "description": "Prior baseline frontal chest radiograph (2025-04-10)"
+    }
+  ],
+  "ground_truth_diagnosis": "New interval pulmonary atelectasis and lung opacity compared to normal prior baseline",
+  "reference_report": "COMPARISON: 2025-04-10 baseline normal chest radiograph.\nFINDINGS: Interval development of pulmonary atelectasis and opacity compared to clear prior baseline. No pneumothorax.\nIMPRESSION: New pulmonary atelectasis/opacity since prior exam.",
+  "required_evidence_ids": [
+    "CXR_CURRENT_FRONTAL",
+    "CXR_PRIOR_FRONTAL",
+    "CXR_CURRENT_LATERAL"
+  ]
+}

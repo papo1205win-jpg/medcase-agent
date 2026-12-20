@@ -1,0 +1,342 @@
+{
+  "case_dir": "data/cases/multicare_002",
+  "artifacts_dir": "demo/precomputed_traces/multicare_002_artifacts",
+  "manifest": {
+    "case_id": "multicare_002",
+    "dataset_source": "MultiCaRe (PMC patient=PMC5769854_01)",
+    "clinical_context": {
+      "age": null,
+      "sex": null,
+      "chief_complaint": "CT (Fig. 1A, B) revealed an iso- to hyperdense lesion in the right basal ganglion extending to superasellar cistern, 4.0x4.4 cm in size with peripheral calcification. No hyperostos...",
+      "history": "CT (Fig. 1A, B) revealed an iso- to hyperdense lesion in the right basal ganglion extending to superasellar cistern, 4.0x4.4 cm in size with peripheral calcification. No hyperostosis of sellaturcica was noticed (Fig. 1C). Magnetic resonance imaging (MRI) demonstrated most of the mass lesion was iso-intense on T1-weighted, T2-weighted and fluid-attenuated inversion recovery images with inhomogeneous enhancement (Fig. 2A-E). Postoperative MRI revealed that most of the tumor had been resected and the residual part has been detached from dorsumsellae (Fig. 2F). Histopathological examination revealed features of atypical meningioma with Ki-67 labe",
+      "symptoms": [],
+      "labs_and_vitals": {}
+    },
+    "studies": [
+      {
+        "study_id": "CT_01",
+        "modality": "CT",
+        "view_or_phase": "ct_view",
+        "exam_date": "2023-01-01",
+        "file_path": "img_01_ct.png",
+        "num_slices": null,
+        "description": "CT (ct view)"
+      },
+      {
+        "study_id": "MRI_02",
+        "modality": "MRI",
+        "view_or_phase": "mri_view",
+        "exam_date": "2023-01-01",
+        "file_path": "img_02_mri.png",
+        "num_slices": null,
+        "description": "MRI (mri view)"
+      },
+      {
+        "study_id": "PATHOLOGY_03",
+        "modality": "Pathology",
+        "view_or_phase": "histopathology",
+        "exam_date": "2023-01-01",
+        "file_path": "img_03_pathology.png",
+        "num_slices": null,
+        "description": "Pathology (histopathology)"
+      }
+    ],
+    "ground_truth_diagnosis": "[CT_01] CT revealing calcification, necrosis, cystic formation of the mass lesion (A and B). No hyperostosis or bone absorbtion was observed (C).; [MRI_02] MRI showing a mass lesion in the right basal ganglia consisted of solid and cystic parts. The solid part manifesting isointense signal on T1-wei",
+    "reference_report": "[CT_01] CT revealing calcification, necrosis, cystic formation of the mass lesion (A and B). No hyperostosis or bone absorbtion was observed (C).\n[MRI_02] MRI showing a mass lesion in the right basal ganglia consisted of solid and cystic parts. The solid part manifesting isointense signal on T1-weighted (A), T2-weighted (B), and FLAIR (C) with heterogeneous enhancement (D and E); the cystic part showing hypointense signal on both T1-weighted (A) and FLAIR (C) and hyperintensity on T2-weighted images (B) without enhancement of the wall (D and E). Although the lower margin of the tumor touched the dorsum sellae dura, 'dura tail' sign was not noted (E). Postoperative MRI revealing that most of the tumor has been resected and the residual part detached from the dorsum sellae (F). Subdural fluid accumulation in the surgical region was also detected (F). FLAIR: fluid at tenuation inversion recovery, MRI: magetic resonance imaging.\n[PATHOLOGY_03] Hematoxylin-eosin staining exhibiting sheetlike growth, foci of spontaneous, increased cellularity, small cells with a high nucleus-to-cytoplasm ratio and prominent nucleoli (A: original magnification, x100; B: original magnification, x400). Immunohistochemical staining showing positive for epitheliod membrane antigen (D: original magnification, x400), but negative for glial fibrillary acidic protein (E: original magnification, x400) and S-100 protein (F: original magnification, x400). Ki-67 labeling index being approximately 10% (C: original magnification, x400).",
+    "required_evidence_ids": [
+      "CT_01",
+      "PATHOLOGY_03"
+    ]
+  },
+  "case_state": {
+    "case_id": "multicare_002",
+    "differentials": [
+      {
+        "diagnosis": "Atypical meningioma",
+        "rationale": "The lesion's location in the right basal ganglion, size, and enhancement pattern are consistent with atypical meningioma.",
+        "priority": "high",
+        "needed_evidence": [
+          "CT_01",
+          "MRI_02",
+          "PATHOLOGY_03"
+        ]
+      }
+    ],
+    "retrieved_study_ids": [
+      "CT_01",
+      "PATHOLOGY_03"
+    ],
+    "evidence_table": [
+      {
+        "evidence_id": "E0",
+        "study_id": "CLINICAL_HISTORY",
+        "modality": "ClinicalNote",
+        "view_or_slice": "patient_history",
+        "finding": "CT (Fig. 1A, B) revealed an iso- to hyperdense lesion in the right basal ganglion extending to superasellar cistern, 4.0x4.4 cm in size with peripheral calcification. No hyperostosis of sellaturcica was noticed (Fig. 1C). Magnetic resonance imaging (MRI) demonstrated most of the mass lesion was iso-",
+        "supports": [],
+        "contradicts": [],
+        "confidence": 1.0
+      },
+      {
+        "evidence_id": "E1",
+        "study_id": "CT_01",
+        "modality": "CT",
+        "view_or_slice": "ct_view",
+        "finding": "Iso- to hyperdense lesion in the right basal ganglion extending to the superasellar cistern, 4.0x4.4 cm in size with peripheral calcification.",
+        "supports": [
+          "Atypical meningioma"
+        ],
+        "contradicts": [],
+        "confidence": 0.68
+      },
+      {
+        "evidence_id": "E2",
+        "study_id": "CT_01",
+        "modality": "CT",
+        "view_or_slice": "ct_view",
+        "finding": "No hyperostosis of the sella turcica.",
+        "supports": [
+          "Atypical meningioma"
+        ],
+        "contradicts": [],
+        "confidence": 0.68
+      },
+      {
+        "evidence_id": "E3",
+        "study_id": "CT_01",
+        "modality": "CT",
+        "view_or_slice": "ct_view",
+        "finding": "Lesion is iso-intense on T1-weighted, T2-weighted, and fluid-attenuated inversion recovery images with inhomogeneous enhancement.",
+        "supports": [
+          "Atypical meningioma"
+        ],
+        "contradicts": [],
+        "confidence": 0.68
+      },
+      {
+        "evidence_id": "E4",
+        "study_id": "PATHOLOGY_03",
+        "modality": "Pathology",
+        "view_or_slice": "histopathology",
+        "finding": "Atypical meningioma with Ki-67 labeling index",
+        "supports": [
+          "Atypical meningioma"
+        ],
+        "contradicts": [],
+        "confidence": 0.84
+      },
+      {
+        "evidence_id": "E5",
+        "study_id": "PATHOLOGY_03",
+        "modality": "Pathology",
+        "view_or_slice": "histopathology",
+        "finding": "Irregular tumor cell nuclei",
+        "supports": [
+          "Atypical meningioma"
+        ],
+        "contradicts": [],
+        "confidence": 0.84
+      },
+      {
+        "evidence_id": "E6",
+        "study_id": "PATHOLOGY_03",
+        "modality": "Pathology",
+        "view_or_slice": "histopathology",
+        "finding": "Proliferation of tumor cells with mitotic figures",
+        "supports": [
+          "Atypical meningioma"
+        ],
+        "contradicts": [],
+        "confidence": 0.84
+      }
+    ],
+    "tool_logs": [
+      {
+        "step": 1,
+        "tool_name": "list_patient_studies",
+        "arguments": {},
+        "images_loaded": 0,
+        "latency_ms": 0.0,
+        "summary": "Listed 3 studies"
+      },
+      {
+        "step": 2,
+        "tool_name": "fetch_image_view",
+        "arguments": {
+          "study_id": "CT_01"
+        },
+        "images_loaded": 1,
+        "latency_ms": 2.4,
+        "summary": "Loaded CT (ct_view)"
+      },
+      {
+        "step": 3,
+        "tool_name": "run_multimodal_specialist",
+        "arguments": {
+          "study_id": "CT_01",
+          "candidates": 1
+        },
+        "images_loaded": 0,
+        "latency_ms": 4054.1,
+        "summary": "BiomedCLIP differential match: Atypical meningioma=0.68, Normal / No Abnormality=0.32"
+      },
+      {
+        "step": 4,
+        "tool_name": "fetch_image_view",
+        "arguments": {
+          "study_id": "PATHOLOGY_03"
+        },
+        "images_loaded": 1,
+        "latency_ms": 2.9,
+        "summary": "Loaded Pathology (histopathology)"
+      },
+      {
+        "step": 5,
+        "tool_name": "run_multimodal_specialist",
+        "arguments": {
+          "study_id": "PATHOLOGY_03",
+          "candidates": 1
+        },
+        "images_loaded": 0,
+        "latency_ms": 3738.2,
+        "summary": "BiomedCLIP differential match: Atypical meningioma=0.84, Normal / No Abnormality=0.16"
+      }
+    ],
+    "unresolved_conflicts": [],
+    "tool_rounds_used": 2,
+    "total_images_loaded": 2,
+    "total_prompt_tokens": 7689,
+    "total_completion_tokens": 1144,
+    "final_report": {
+      "primary_diagnosis": "Atypical meningioma",
+      "differential_diagnoses": [
+        "Normal / No acute abnormality"
+      ],
+      "clinical_indication": "CT and MRI findings",
+      "comparison": "Pre- and postoperative imaging",
+      "findings": [
+        {
+          "statement": "Iso- to hyperdense lesion in the right basal ganglion extending to the superasellar cistern, 4.0x4.4 cm in size with peripheral calcification.",
+          "evidence_ids": [
+            "E1"
+          ]
+        }
+      ],
+      "impression": [
+        {
+          "statement": "Atypical meningioma with Ki-67 labeling index, irregular tumor cell nuclei, and proliferation of tumor cells with mitotic figures.",
+          "evidence_ids": [
+            "E4",
+            "E5",
+            "E6"
+          ]
+        }
+      ],
+      "cross_modal_consistency_notes": "The lesion is consistent with the findings of atypical meningioma on both CT and MRI, with the postoperative MRI showing the resection of most of the tumor.",
+      "confidence": 0.82
+    }
+  },
+  "catalog": [
+    {
+      "study_id": "CT_01",
+      "modality": "CT",
+      "view_or_phase": "ct_view",
+      "exam_date": "2023-01-01",
+      "num_slices": null,
+      "description": "CT (ct view)"
+    },
+    {
+      "study_id": "MRI_02",
+      "modality": "MRI",
+      "view_or_phase": "mri_view",
+      "exam_date": "2023-01-01",
+      "num_slices": null,
+      "description": "MRI (mri view)"
+    },
+    {
+      "study_id": "PATHOLOGY_03",
+      "modality": "Pathology",
+      "view_or_phase": "histopathology",
+      "exam_date": "2023-01-01",
+      "num_slices": null,
+      "description": "Pathology (histopathology)"
+    }
+  ],
+  "planned_actions": [],
+  "retrieved_visuals": [
+    {
+      "path": "demo/precomputed_traces/multicare_002_artifacts/r1_CT_01.png",
+      "caption": "R1 | CT_01 (CT: ct_view)",
+      "study_id": "CT_01"
+    },
+    {
+      "path": "demo/precomputed_traces/multicare_002_artifacts/r2_PATHOLOGY_03.png",
+      "caption": "R2 | PATHOLOGY_03 (Pathology: histopathology)",
+      "study_id": "PATHOLOGY_03"
+    }
+  ],
+  "specialist_outputs": [
+    {
+      "round": 1,
+      "tool": "BiomedCLIP-Differential",
+      "study_id": "CT_01",
+      "results": [
+        {
+          "diagnosis": "Atypical meningioma",
+          "probability": 0.6811,
+          "similarity": 0.2646
+        },
+        {
+          "diagnosis": "Normal / No Abnormality",
+          "probability": 0.3189,
+          "similarity": 0.214
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "tool": "BiomedCLIP-Differential",
+      "study_id": "PATHOLOGY_03",
+      "results": [
+        {
+          "diagnosis": "Atypical meningioma",
+          "probability": 0.8372,
+          "similarity": 0.3508
+        },
+        {
+          "diagnosis": "Normal / No Abnormality",
+          "probability": 0.1628,
+          "similarity": 0.2416
+        }
+      ]
+    }
+  ],
+  "trace_steps": [
+    "### Stage 1: Triage & Differential Planning *(0 images loaded, 1919 ms)*\n**Initial Differentials:**\n  - **Atypical meningioma** (*high*): The lesion's location in the right basal ganglion, size, and enhancement pattern are consistent with atypical meningioma.\n\n**Planned Round 1 Actions:** `fetch_image_view(CT_01)`",
+    "### Stage 2 (Round 1): On-Demand Retrieval & Evidence Extraction\n**Tools Invoked:**\n- `fetch_image_view(CT_01)` → loaded CT (ct_view)\n- `run_multimodal_specialist(CT_01)` → Atypical meningioma: 0.68, Normal / No Abnormality: 0.32\n\n**Structured Evidence Logged:**\n  - **`[E1]`** (CT_01 / ct_view): Iso- to hyperdense lesion in the right basal ganglion extending to the superasellar cistern, 4.0x4.4 cm in size with peripheral calcification.\n  - **`[E2]`** (CT_01 / ct_view): No hyperostosis of the sella turcica.\n  - **`[E3]`** (CT_01 / ct_view): Lesion is iso-intense on T1-weighted, T2-weighted, and fluid-attenuated inversion recovery images with inhomogeneous enhancement.",
+    "### Stage 3 (After Round 1): Cross-Modal Verifier\n- **Consistency:** The clinical history, CT findings, MRI findings, and specialist outputs are consistent with the diagnosis of atypical meningioma. The lesion is described as iso-intense on T1-weighted, T2-weighted, and fluid-attenuated inversion recovery images with inhomogeneous enhancement, which is supported by the specialist output.\n- **Conflicts Flagged:** None\n- **Decision:** **ESCALATE → `fetch_image_view(PATHOLOGY_03)`** — Escalating to `PATHOLOGY_03` (Pathology) for cross-modal histological confirmation.",
+    "### Stage 2 (Round 2): On-Demand Retrieval & Evidence Extraction\n**Tools Invoked:**\n- `fetch_image_view(PATHOLOGY_03)` → loaded Pathology (histopathology)\n- `run_multimodal_specialist(PATHOLOGY_03)` → Atypical meningioma: 0.84, Normal / No Abnormality: 0.16\n\n**Structured Evidence Logged:**\n  - **`[E4]`** (PATHOLOGY_03 / histopathology): Atypical meningioma with Ki-67 labeling index\n  - **`[E5]`** (PATHOLOGY_03 / histopathology): Irregular tumor cell nuclei\n  - **`[E6]`** (PATHOLOGY_03 / histopathology): Proliferation of tumor cells with mitotic figures",
+    "### Stage 3 (After Round 2): Cross-Modal Verifier\n- **Consistency:** The symptoms, imaging findings, specialist probabilities, and pathology agree with the diagnosis of atypical meningioma. The CT and MRI findings are consistent with the pathology report and specialist outputs.\n- **Conflicts Flagged:** None\n- **Decision:** **STOP & SYNTHESIZE (sufficient cross-modal evidence)** — The primary diagnosis is clear, consistent, and no new modality/orthogonal view is needed.",
+    "### Stage 4: Grounded Report Synthesis *(3034 ms)*\n- Synthesized `1` cited finding claims and `1` impression claims.",
+    "### Stage 5: Grounding Guardrail & Efficiency Audit\n- **Studies Retrieved:** `2/3` | **Images Loaded:** `2` | **Tool Calls:** `5`\n- **Citation Grounding:** `100%` → `100%` (`0` repaired)\n- **Retrieval Precision / Recall:** `1.00` / `1.00`"
+  ],
+  "needs_followup": false,
+  "max_tool_rounds": 4,
+  "max_images": 8,
+  "metrics": {
+    "tool_calls": 5,
+    "tool_rounds": 2,
+    "images_loaded": 2,
+    "total_tokens": 8833,
+    "tool_latency_ms": 7797.6,
+    "retrieval_precision": 1.0,
+    "retrieval_recall": 1.0,
+    "retrieval_f1": 1.0,
+    "pre_guardrail_grounding_rate": 1.0,
+    "citation_grounding_rate": 1.0,
+    "total_claims": 2,
+    "citations_repaired": 0,
+    "studies_retrieved": 2,
+    "studies_available": 3
+  }
+}

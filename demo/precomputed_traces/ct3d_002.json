@@ -1,0 +1,383 @@
+{
+  "case_dir": "data/cases/ct3d_002",
+  "artifacts_dir": "demo/precomputed_traces/ct3d_002_artifacts",
+  "manifest": {
+    "case_id": "ct3d_002",
+    "dataset_source": "ReXGroundingCT (case_00001_0000.nii.gz)",
+    "clinical_context": {
+      "age": null,
+      "sex": null,
+      "chief_complaint": "Thoracic CT evaluation for suspected pulmonary or mediastinal abnormality",
+      "history": "3D non-contrast volumetric chest CT scan for diagnostic localization and reporting.",
+      "symptoms": [
+        "thoracic CT evaluation"
+      ],
+      "labs_and_vitals": {}
+    },
+    "studies": [
+      {
+        "study_id": "CT_CHEST_3D",
+        "modality": "CT",
+        "view_or_phase": "axial_3d_volume",
+        "exam_date": "2024-01-01",
+        "file_path": "chest_ct.nii.gz",
+        "num_slices": 487,
+        "description": "3D Chest CT volume (512x512x487 slices)"
+      }
+    ],
+    "ground_truth_diagnosis": "6.2 mm nodule in both lungs, largest located in the right lung near the horizontal fissure",
+    "reference_report": "ReXGroundingCT finding: 6.2 mm nodule in both lungs, largest located in the right lung near the horizontal fissure (487 axial slices).",
+    "required_evidence_ids": [
+      "CT_CHEST_3D"
+    ]
+  },
+  "case_state": {
+    "case_id": "ct3d_002",
+    "differentials": [
+      {
+        "diagnosis": "Pulmonary nodule",
+        "rationale": "Thoracic CT is the primary modality for evaluating pulmonary abnormalities.",
+        "priority": "high",
+        "needed_evidence": [
+          "CT_CHEST_3D"
+        ]
+      },
+      {
+        "diagnosis": "Mediastinal mass",
+        "rationale": "Thoracic CT is also used to evaluate mediastinal structures.",
+        "priority": "high",
+        "needed_evidence": [
+          "CT_CHEST_3D"
+        ]
+      }
+    ],
+    "retrieved_study_ids": [
+      "CT_CHEST_3D"
+    ],
+    "evidence_table": [
+      {
+        "evidence_id": "E0",
+        "study_id": "CLINICAL_HISTORY",
+        "modality": "ClinicalNote",
+        "view_or_slice": "patient_history",
+        "finding": "3D non-contrast volumetric chest CT scan for diagnostic localization and reporting.",
+        "supports": [],
+        "contradicts": [],
+        "confidence": 1.0
+      },
+      {
+        "evidence_id": "E1",
+        "study_id": "CT_CHEST_3D",
+        "modality": "CT",
+        "view_or_slice": "3D non-contrast volumetric",
+        "finding": "No clear evidence of a pulmonary nodule or mediastinal mass on the provided slices.",
+        "supports": [
+          "Pulmonary nodule",
+          "Mediastinal mass"
+        ],
+        "contradicts": [
+          "Pulmonary nodule",
+          "Mediastinal mass"
+        ],
+        "confidence": 0.8
+      },
+      {
+        "evidence_id": "E2",
+        "study_id": "CT_CHEST_3D",
+        "modality": "CT",
+        "view_or_slice": "3D_MPR_Z174",
+        "finding": "3D HU localization identified focal pulmonary density (6.7 mm, -101.2 HU) in Right (RML) at slice Z=174.",
+        "supports": [
+          "Pulmonary nodule"
+        ],
+        "contradicts": [],
+        "confidence": 0.8
+      },
+      {
+        "evidence_id": "E3",
+        "study_id": "CT_CHEST_3D",
+        "modality": "CT",
+        "view_or_slice": "3plane_mpr_lung",
+        "finding": "Subtle focal nodular density in the right lower lobe (RLL) at (x=189,y=335,z=174, HU=-101.2)",
+        "supports": [
+          "3D HU Nodule Detector"
+        ],
+        "contradicts": [],
+        "confidence": 0.8
+      },
+      {
+        "evidence_id": "E4",
+        "study_id": "CT_CHEST_3D",
+        "modality": "CT",
+        "view_or_slice": "slice_301_lung_window",
+        "finding": "No focal subcentimeter pulmonary nodules identified in the left upper lobe (LUL)",
+        "supports": [
+          "3D HU Nodule Detector"
+        ],
+        "contradicts": [],
+        "confidence": 0.8
+      },
+      {
+        "evidence_id": "E5",
+        "study_id": "CT_CHEST_3D",
+        "modality": "CT",
+        "view_or_slice": "slice_343_lung_window",
+        "finding": "No focal subcentimeter pulmonary nodules identified in the left lower lobe (LLL)",
+        "supports": [
+          "3D HU Nodule Detector"
+        ],
+        "contradicts": [],
+        "confidence": 0.8
+      }
+    ],
+    "tool_logs": [
+      {
+        "step": 1,
+        "tool_name": "list_patient_studies",
+        "arguments": {},
+        "images_loaded": 0,
+        "latency_ms": 0.0,
+        "summary": "Listed 1 studies"
+      },
+      {
+        "step": 2,
+        "tool_name": "rank_ct_slices_biomedclip",
+        "arguments": {
+          "study_id": "CT_CHEST_3D",
+          "query": "pulmonary nodule",
+          "window": "lung",
+          "top_k": 3
+        },
+        "images_loaded": 0,
+        "latency_ms": 27839.2,
+        "summary": "Top spaced slices for 'pulmonary nodule': [301, 343, 174]"
+      },
+      {
+        "step": 3,
+        "tool_name": "rank_ct_slices_biomedclip",
+        "arguments": {
+          "study_id": "CT_CHEST_3D",
+          "query": "mediastinal mass",
+          "window": "mediastinum",
+          "top_k": 3
+        },
+        "images_loaded": 0,
+        "latency_ms": 711.4,
+        "summary": "Top spaced slices for 'mediastinal mass': [269, 385, 332]"
+      },
+      {
+        "step": 4,
+        "tool_name": "fetch_ct_mpr_crosshair",
+        "arguments": {
+          "study_id": "CT_CHEST_3D",
+          "target_z_slices": [
+            301,
+            343,
+            174
+          ],
+          "window": "lung"
+        },
+        "images_loaded": 1,
+        "latency_ms": 158.7,
+        "summary": "3-plane lung MPR centered at (189,335,174) [Right (RML), ~6.7mm]"
+      },
+      {
+        "step": 5,
+        "tool_name": "fetch_ct_slices",
+        "arguments": {
+          "study_id": "CT_CHEST_3D",
+          "slice_indices": [
+            301,
+            343
+          ],
+          "window": "lung"
+        },
+        "images_loaded": 2,
+        "latency_ms": 5.4,
+        "summary": "Fetched 2 full-res CT slices (lung window)"
+      }
+    ],
+    "unresolved_conflicts": [],
+    "tool_rounds_used": 2,
+    "total_images_loaded": 3,
+    "total_prompt_tokens": 7874,
+    "total_completion_tokens": 1243,
+    "final_report": {
+      "primary_diagnosis": "Subtle focal pulmonary density in the right lower lobe",
+      "differential_diagnoses": [
+        "Pulmonary nodule",
+        "Fibrosis"
+      ],
+      "clinical_indication": "Thoracic CT evaluation for suspected pulmonary or mediastinal abnormality",
+      "comparison": "No clear evidence of a pulmonary nodule or mediastinal mass on the provided slices",
+      "findings": [
+        {
+          "statement": "Subtle focal nodular density in the right lower lobe (RLL) at (x=189,y=335,z=174, HU=-101.2)",
+          "evidence_ids": [
+            "E2",
+            "E3"
+          ]
+        }
+      ],
+      "impression": [
+        {
+          "statement": "Subtle focal pulmonary density identified in the right lower lobe",
+          "evidence_ids": [
+            "E2",
+            "E3"
+          ]
+        },
+        {
+          "statement": "No focal subcentimeter pulmonary nodules identified in the left upper lobe (LUL) and left lower lobe (LLL)",
+          "evidence_ids": [
+            "E4",
+            "E5"
+          ]
+        }
+      ],
+      "cross_modal_consistency_notes": "The identified focal pulmonary density in the right lower lobe is consistent with the findings from the 3D MPR and 3plane_mpr_lung.",
+      "confidence": 0.82
+    }
+  },
+  "catalog": [
+    {
+      "study_id": "CT_CHEST_3D",
+      "modality": "CT",
+      "view_or_phase": "axial_3d_volume",
+      "exam_date": "2024-01-01",
+      "num_slices": 487,
+      "description": "3D Chest CT volume (512x512x487 slices)"
+    }
+  ],
+  "planned_actions": [],
+  "retrieved_visuals": [
+    {
+      "path": "demo/precomputed_traces/ct3d_002_artifacts/r2_CT_CHEST_3D_mpr_lung.png",
+      "caption": "R2 | CT_CHEST_3D 3-Plane Orthogonal MPR (lung window)",
+      "study_id": "CT_CHEST_3D"
+    },
+    {
+      "path": "demo/precomputed_traces/ct3d_002_artifacts/r2_CT_CHEST_3D_slice_301_lung.png",
+      "caption": "R2 | CT_CHEST_3D Slice 301 (lung window)",
+      "study_id": "CT_CHEST_3D"
+    },
+    {
+      "path": "demo/precomputed_traces/ct3d_002_artifacts/r2_CT_CHEST_3D_slice_343_lung.png",
+      "caption": "R2 | CT_CHEST_3D Slice 343 (lung window)",
+      "study_id": "CT_CHEST_3D"
+    }
+  ],
+  "specialist_outputs": [
+    {
+      "round": 1,
+      "tool": "BiomedCLIP",
+      "study_id": "CT_CHEST_3D",
+      "query": "pulmonary nodule",
+      "results": [
+        {
+          "slice_index": 301,
+          "score": 0.4379
+        },
+        {
+          "slice_index": 343,
+          "score": 0.4315
+        },
+        {
+          "slice_index": 174,
+          "score": 0.4268
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "tool": "BiomedCLIP",
+      "study_id": "CT_CHEST_3D",
+      "query": "mediastinal mass",
+      "results": [
+        {
+          "slice_index": 269,
+          "score": 0.435
+        },
+        {
+          "slice_index": 385,
+          "score": 0.4349
+        },
+        {
+          "slice_index": 332,
+          "score": 0.4225
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "tool": "Nodule3D_HU",
+      "study_id": "CT_CHEST_3D",
+      "results": [
+        {
+          "x": 189,
+          "y": 335,
+          "z": 174,
+          "x_norm": 0.3692,
+          "y_norm": 0.6553,
+          "z_norm": 0.358,
+          "diameter_mm": 6.7,
+          "mean_hu": -101.2,
+          "lobe": "Right (RML)",
+          "compactness": 0.993
+        },
+        {
+          "x": 325,
+          "y": 279,
+          "z": 343,
+          "x_norm": 0.6365,
+          "y_norm": 0.5457,
+          "z_norm": 0.7058,
+          "diameter_mm": 9.0,
+          "mean_hu": -84.7,
+          "lobe": "Left (LUL)",
+          "compactness": 0.976
+        },
+        {
+          "x": 334,
+          "y": 315,
+          "z": 301,
+          "x_norm": 0.6538,
+          "y_norm": 0.6172,
+          "z_norm": 0.6193,
+          "diameter_mm": 5.6,
+          "mean_hu": -157.5,
+          "lobe": "Left (LUL)",
+          "compactness": 0.735
+        }
+      ]
+    }
+  ],
+  "trace_steps": [
+    "### Stage 1: Triage & Differential Planning *(0 images loaded, 66405 ms)*\n**Initial Differentials:**\n  - **Pulmonary nodule** (*high*): Thoracic CT is the primary modality for evaluating pulmonary abnormalities.\n  - **Mediastinal mass** (*high*): Thoracic CT is also used to evaluate mediastinal structures.\n\n**Planned Round 1 Actions:** `rank_ct_slices_biomedclip(CT_CHEST_3D)`, `rank_ct_slices_biomedclip(CT_CHEST_3D)`",
+    "### Stage 2 (Round 1): On-Demand Retrieval & Evidence Extraction\n**Tools Invoked:**\n- `rank_ct_slices_biomedclip(CT_CHEST_3D, 'pulmonary nodule')` → slice 301 (sim=0.438), slice 343 (sim=0.431), slice 174 (sim=0.427)\n- `rank_ct_slices_biomedclip(CT_CHEST_3D, 'mediastinal mass')` → slice 269 (sim=0.435), slice 385 (sim=0.435), slice 332 (sim=0.422)\n\n**Structured Evidence Logged:**\n  - **`[E1]`** (CT_CHEST_3D / 3D non-contrast volumetric): No clear evidence of a pulmonary nodule or mediastinal mass on the provided slices.",
+    "### Stage 3 (After Round 1): Cross-Modal Verifier\n- **Consistency:** The evidence and specialist outputs are consistent. The CT scan does not show clear evidence of a pulmonary nodule or mediastinal mass, and the BiomedCLIP scores for both queries are low, indicating no strong suspicion.\n- **Conflicts Flagged:** None\n- **Decision:** **ESCALATE → `fetch_ct_mpr_crosshair(CT_CHEST_3D)`, `fetch_ct_slices(CT_CHEST_3D)`** — Running 3-plane MPR + 3D HU nodule localization and high-res zoom on slices [301, 343, 174].",
+    "### Stage 2 (Round 2): On-Demand Retrieval & Evidence Extraction\n**Tools Invoked:**\n- `fetch_ct_mpr_crosshair(CT_CHEST_3D, lung)` → Right (RML) ~6.7mm at (x=189,y=335,z=174, HU=-101.2), Left (LUL) ~9.0mm at (x=325,y=279,z=343, HU=-84.7)\n- `fetch_ct_slices(CT_CHEST_3D, slices=[301, 343], window=lung)` → loaded 2 zoomed slices\n\n**Structured Evidence Logged:**\n  - **`[E3]`** (CT_CHEST_3D / 3plane_mpr_lung): Subtle focal nodular density in the right lower lobe (RLL) at (x=189,y=335,z=174, HU=-101.2)\n  - **`[E4]`** (CT_CHEST_3D / slice_301_lung_window): No focal subcentimeter pulmonary nodules identified in the left upper lobe (LUL)\n  - **`[E5]`** (CT_CHEST_3D / slice_343_lung_window): No focal subcentimeter pulmonary nodules identified in the left lower lobe (LLL)",
+    "### Stage 3 (After Round 2): Cross-Modal Verifier\n- **Consistency:** The evidence and specialist outputs are consistent. The 3D HU localization identified a focal pulmonary density at slice Z=174, which is supported by the BiomedCLIP score of 0.4268. The Nodule3D_HU tool also identified a focal nodule at the same location with a diameter of 6.7 mm and a mean HU of -101.2.\n- **Conflicts Flagged:** None\n- **Decision:** **STOP & SYNTHESIZE (sufficient cross-modal evidence)** — The primary diagnosis is clear and consistent with the evidence and specialist outputs. No new modality or orthogonal view is needed.",
+    "### Stage 4: Grounded Report Synthesis *(3569 ms)*\n- Synthesized `1` cited finding claims and `2` impression claims.",
+    "### Stage 5: Grounding Guardrail & Efficiency Audit\n- **Studies Retrieved:** `1/1` | **Images Loaded:** `3` | **Tool Calls:** `5`\n- **Citation Grounding:** `100%` → `100%` (`0` repaired)\n- **Retrieval Precision / Recall:** `1.00` / `1.00`"
+  ],
+  "needs_followup": false,
+  "max_tool_rounds": 4,
+  "max_images": 8,
+  "metrics": {
+    "tool_calls": 5,
+    "tool_rounds": 2,
+    "images_loaded": 3,
+    "total_tokens": 9117,
+    "tool_latency_ms": 28714.7,
+    "retrieval_precision": 1.0,
+    "retrieval_recall": 1.0,
+    "retrieval_f1": 1.0,
+    "pre_guardrail_grounding_rate": 1.0,
+    "citation_grounding_rate": 1.0,
+    "total_claims": 3,
+    "citations_repaired": 0,
+    "studies_retrieved": 1,
+    "studies_available": 1
+  }
+}

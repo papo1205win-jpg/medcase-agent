@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+data/raw/
+*.nii
+*.nii.gz
+*.dcm
+*.pt
+*.pth
+*.bin
+*.safetensors
+.gradio/
+outputs/benchmark_checkpoint.jsonl
+outputs/exported_reports/

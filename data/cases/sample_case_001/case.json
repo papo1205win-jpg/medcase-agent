@@ -1,0 +1,53 @@
+{
+  "case_id": "sample_case_001",
+  "dataset_source": "TEMPLATE_EXAMPLE",
+  "clinical_context": {
+    "age": 64,
+    "sex": "M",
+    "chief_complaint": "Progressive dyspnea and cough for 5 days",
+    "history": "History of COPD and hypertension. Fever 38.3 C since yesterday.",
+    "symptoms": [
+      "dyspnea",
+      "productive cough",
+      "fever"
+    ],
+    "labs_and_vitals": {
+      "SpO2": "93% on room air",
+      "WBC": "13.8 x10^9/L",
+      "CRP": "84 mg/L"
+    }
+  },
+  "studies": [
+    {
+      "study_id": "CXR_PA_CURRENT",
+      "modality": "CXR",
+      "view_or_phase": "frontal_PA",
+      "exam_date": "2026-12-01",
+      "file_path": "cxr_frontal.png",
+      "description": "Current posteroanterior chest radiograph"
+    },
+    {
+      "study_id": "CXR_LAT_CURRENT",
+      "modality": "CXR",
+      "view_or_phase": "lateral",
+      "exam_date": "2026-12-01",
+      "file_path": "cxr_lateral.png",
+      "description": "Current lateral chest radiograph"
+    },
+    {
+      "study_id": "CXR_PA_PRIOR",
+      "modality": "CXR",
+      "view_or_phase": "frontal_PA",
+      "exam_date": "2025-06-15",
+      "file_path": "cxr_prior.png",
+      "description": "Baseline chest radiograph from 18 months ago"
+    }
+  ],
+  "ground_truth_diagnosis": "Left lower lobe community-acquired pneumonia (retrocardiac consolidation)",
+  "reference_report": "Retrocardiac opacity confirmed on lateral view as left lower lobe consolidation, new compared to prior baseline. No pneumothorax.",
+  "required_evidence_ids": [
+    "CXR_PA_CURRENT",
+    "CXR_LAT_CURRENT",
+    "CXR_PA_PRIOR"
+  ]
+}

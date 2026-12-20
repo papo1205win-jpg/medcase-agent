@@ -1,0 +1,38 @@
+{
+  "case_id": "multicare_003",
+  "dataset_source": "MultiCaRe (PMC patient=PMC3981348_01)",
+  "clinical_context": {
+    "age": null,
+    "sex": null,
+    "chief_complaint": "CECT thorax and abdomen was done which revealed a soft tissue mass lesion in the anterior abdominal wall at umbilical level involving the anterior abdominal wall muscle (B/L rectus...",
+    "history": "CECT thorax and abdomen was done which revealed a soft tissue mass lesion in the anterior abdominal wall at umbilical level involving the anterior abdominal wall muscle (B/L rectus abdominis), subcutaneous tissues and overlying skin with small calcific foci within, measuring 64.7x66x54 mm (Figure 2). Cytological features were consistent with metastatic adrenocortical carcinoma (Figure 3).",
+    "symptoms": [],
+    "labs_and_vitals": {}
+  },
+  "studies": [
+    {
+      "study_id": "CT_01",
+      "modality": "CT",
+      "view_or_phase": "ct_view",
+      "exam_date": "2023-01-01",
+      "file_path": "img_01_ct.png",
+      "num_slices": null,
+      "description": "CT (ct view)"
+    },
+    {
+      "study_id": "PATHOLOGY_02",
+      "modality": "Pathology",
+      "view_or_phase": "histopathology",
+      "exam_date": "2023-01-01",
+      "file_path": "img_02_pathology.png",
+      "num_slices": null,
+      "description": "Pathology (histopathology)"
+    }
+  ],
+  "ground_truth_diagnosis": "[CT_01] Contrast-enhanced computed tomography abdomen showing recurrence in abdominal wall scar.; [PATHOLOGY_02] Histology of metastatic adrenocortical carcinoma.",
+  "reference_report": "[CT_01] Contrast-enhanced computed tomography abdomen showing recurrence in abdominal wall scar.\n[PATHOLOGY_02] Histology of metastatic adrenocortical carcinoma.",
+  "required_evidence_ids": [
+    "CT_01",
+    "PATHOLOGY_02"
+  ]
+}

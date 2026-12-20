@@ -1,0 +1,40 @@
+{
+  "case_id": "iuxray_008",
+  "dataset_source": "IU-XRay (OpenI uid=18)",
+  "clinical_context": {
+    "age": null,
+    "sex": null,
+    "chief_complaint": "XXXX-year-old male, pain",
+    "history": "Clinical indication: XXXX-year-old male, pain. Prior comparison noted: None",
+    "symptoms": [
+      "XXXX-year-old male, pain"
+    ],
+    "labs_and_vitals": {}
+  },
+  "studies": [
+    {
+      "study_id": "CXR_FRONTAL",
+      "modality": "CXR",
+      "view_or_phase": "frontal",
+      "exam_date": "2020-01-01",
+      "file_path": "cxr_frontal.png",
+      "num_slices": null,
+      "description": "Frontal chest radiograph (PA/AP view)"
+    },
+    {
+      "study_id": "CXR_LATERAL",
+      "modality": "CXR",
+      "view_or_phase": "lateral",
+      "exam_date": "2020-01-01",
+      "file_path": "cxr_lateral.png",
+      "num_slices": null,
+      "description": "Lateral chest radiograph"
+    }
+  ],
+  "ground_truth_diagnosis": "Pleural Effusion",
+  "reference_report": "FINDINGS: Heart size within normal limits. No focal alveolar consolidation, no definite pleural effusion seen. No typical findings of pulmonary edema. No pneumothorax.\nIMPRESSION: No acute cardiopulmonary findings",
+  "required_evidence_ids": [
+    "CXR_FRONTAL",
+    "CXR_LATERAL"
+  ]
+}

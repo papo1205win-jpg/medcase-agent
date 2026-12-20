@@ -1,0 +1,436 @@
+{
+  "case_dir": "data/cases/temporal_002",
+  "artifacts_dir": "demo/precomputed_traces/temporal_002_artifacts",
+  "manifest": {
+    "case_id": "temporal_002",
+    "dataset_source": "IU-XRay Longitudinal Pair (iuxray_004 -> iuxray_003)",
+    "clinical_context": {
+      "age": null,
+      "sex": null,
+      "chief_complaint": "Progressive cough and hypoxemia; assess interval change from March 2025 baseline",
+      "history": "Longitudinal thoracic follow-up for progressive dyspnea and chronic cough. Prior baseline chest radiograph from March 2025 is available for temporal comparison.",
+      "symptoms": [
+        "dyspnea",
+        "interval progression assessment"
+      ],
+      "labs_and_vitals": {}
+    },
+    "studies": [
+      {
+        "study_id": "CXR_CURRENT_FRONTAL",
+        "modality": "CXR",
+        "view_or_phase": "frontal_current",
+        "exam_date": "2026-12-12",
+        "file_path": "cxr_current_frontal.png",
+        "num_slices": null,
+        "description": "Current frontal chest radiograph (2026-12-12)"
+      },
+      {
+        "study_id": "CXR_CURRENT_LATERAL",
+        "modality": "CXR",
+        "view_or_phase": "lateral_current",
+        "exam_date": "2026-12-12",
+        "file_path": "cxr_current_lateral.png",
+        "num_slices": null,
+        "description": "Current lateral chest radiograph (2026-12-12)"
+      },
+      {
+        "study_id": "CXR_PRIOR_FRONTAL",
+        "modality": "CXR",
+        "view_or_phase": "frontal_prior",
+        "exam_date": "2025-03-15",
+        "file_path": "cxr_prior_frontal.png",
+        "num_slices": null,
+        "description": "Prior baseline frontal chest radiograph (2025-03-15)"
+      }
+    ],
+    "ground_truth_diagnosis": "New interval pulmonary opacity, consolidation/fibrosis, and COPD/emphysema changes vs. normal prior baseline",
+    "reference_report": "COMPARISON: 2025-03-15 baseline chest radiograph.\nFINDINGS: Marked interval progression with new pulmonary opacity, consolidation/fibrosis, and hyperinflation/emphysematous changes compared to clear baseline.\nIMPRESSION: Significant interval worsening with new parenchymal opacity and chronic obstructive changes.",
+    "required_evidence_ids": [
+      "CXR_CURRENT_FRONTAL",
+      "CXR_PRIOR_FRONTAL",
+      "CXR_CURRENT_LATERAL"
+    ]
+  },
+  "case_state": {
+    "case_id": "temporal_002",
+    "differentials": [
+      {
+        "diagnosis": "Pneumonia",
+        "rationale": "Progressive cough and hypoxemia are common symptoms of pneumonia.",
+        "priority": "high",
+        "needed_evidence": [
+          "CXR_CURRENT_FRONTAL"
+        ]
+      },
+      {
+        "diagnosis": "Pulmonary Edema",
+        "rationale": "Progressive dyspnea and hypoxemia can be indicative of pulmonary edema.",
+        "priority": "high",
+        "needed_evidence": [
+          "CXR_CURRENT_FRONTAL"
+        ]
+      }
+    ],
+    "retrieved_study_ids": [
+      "CXR_CURRENT_FRONTAL",
+      "CXR_CURRENT_LATERAL",
+      "CXR_PRIOR_FRONTAL"
+    ],
+    "evidence_table": [
+      {
+        "evidence_id": "E0",
+        "study_id": "CLINICAL_HISTORY",
+        "modality": "ClinicalNote",
+        "view_or_slice": "patient_history",
+        "finding": "Longitudinal thoracic follow-up for progressive dyspnea and chronic cough. Prior baseline chest radiograph from March 2025 is available for temporal comparison.",
+        "supports": [],
+        "contradicts": [],
+        "confidence": 1.0
+      },
+      {
+        "evidence_id": "E1",
+        "study_id": "CXR_CURRENT_FRONTAL",
+        "modality": "CXR",
+        "view_or_slice": "TorchXRayVision_DenseNet",
+        "finding": "Calibrated CXR specialist flagged elevated probabilities: Lung Opacity (p=0.72), Consolidation (p=0.66), Effusion (p=0.61), Infiltration (p=0.60).",
+        "supports": [
+          "Lung Opacity",
+          "Consolidation",
+          "Effusion"
+        ],
+        "contradicts": [],
+        "confidence": 0.72
+      },
+      {
+        "evidence_id": "E2",
+        "study_id": "CXR_CURRENT_FRONTAL",
+        "modality": "Chest X-ray",
+        "view_or_slice": "Frontal",
+        "finding": "Increased lung opacity with possible consolidation",
+        "supports": [
+          "Pneumonia",
+          "Pulmonary Edema"
+        ],
+        "contradicts": [],
+        "confidence": 0.72
+      },
+      {
+        "evidence_id": "E3",
+        "study_id": "CXR_CURRENT_FRONTAL",
+        "modality": "Chest X-ray",
+        "view_or_slice": "Frontal",
+        "finding": "Potential for pulmonary infiltrates",
+        "supports": [
+          "Pneumonia",
+          "Pulmonary Edema"
+        ],
+        "contradicts": [],
+        "confidence": 0.6
+      },
+      {
+        "evidence_id": "E4",
+        "study_id": "CXR_CURRENT_FRONTAL",
+        "modality": "Chest X-ray",
+        "view_or_slice": "Frontal",
+        "finding": "No significant effusion or pleural thickening observed",
+        "supports": [
+          "Pneumonia",
+          "Pulmonary Edema"
+        ],
+        "contradicts": [],
+        "confidence": 0.61
+      },
+      {
+        "evidence_id": "E5",
+        "study_id": "CXR_PRIOR_FRONTAL",
+        "modality": "CXR",
+        "view_or_slice": "temporal_2025-03-15_to_2026-12-12",
+        "finding": "Longitudinal comparison (2025-03-15 -> 2026-12-12): Effusion: 0.07->0.61 (NEW/WORSENED); Lung Opacity: 0.20->0.72 (NEW/WORSENED); Consolidation: 0.16->0.66 (NEW/WORSENED).",
+        "supports": [],
+        "contradicts": [],
+        "confidence": 0.85
+      },
+      {
+        "evidence_id": "E6",
+        "study_id": "CXR_CURRENT_LATERAL",
+        "modality": "CXR",
+        "view_or_slice": "lateral_current",
+        "finding": "Increased lung opacity in the right lung field",
+        "supports": [
+          "Pulmonary Edema"
+        ],
+        "contradicts": [],
+        "confidence": 0.8
+      },
+      {
+        "evidence_id": "E7",
+        "study_id": "CXR_CURRENT_FRONTAL",
+        "modality": "CXR",
+        "view_or_slice": "temporal_CXR_PRIOR_FRONTAL_to_CXR_CURRENT_FRONTAL",
+        "finding": "New/progressive effusion in the right lung",
+        "supports": [
+          "Pulmonary Edema"
+        ],
+        "contradicts": [],
+        "confidence": 0.8
+      },
+      {
+        "evidence_id": "E8",
+        "study_id": "CXR_CURRENT_FRONTAL",
+        "modality": "CXR",
+        "view_or_slice": "temporal_CXR_PRIOR_FRONTAL_to_CXR_CURRENT_FRONTAL",
+        "finding": "Increased lung opacity in the right lung field",
+        "supports": [
+          "Pulmonary Edema"
+        ],
+        "contradicts": [],
+        "confidence": 0.8
+      }
+    ],
+    "tool_logs": [
+      {
+        "step": 1,
+        "tool_name": "list_patient_studies",
+        "arguments": {},
+        "images_loaded": 0,
+        "latency_ms": 0.0,
+        "summary": "Listed 3 studies"
+      },
+      {
+        "step": 2,
+        "tool_name": "run_cxr_specialist",
+        "arguments": {
+          "study_id": "CXR_CURRENT_FRONTAL",
+          "top_k": 6
+        },
+        "images_loaded": 0,
+        "latency_ms": 478.5,
+        "summary": "TorchXRayVision top3: Lung Opacity=0.72, Consolidation=0.66, Effusion=0.61"
+      },
+      {
+        "step": 3,
+        "tool_name": "fetch_image_view",
+        "arguments": {
+          "study_id": "CXR_CURRENT_LATERAL"
+        },
+        "images_loaded": 1,
+        "latency_ms": 58.5,
+        "summary": "Loaded CXR (lateral_current)"
+      },
+      {
+        "step": 4,
+        "tool_name": "compare_temporal_exam",
+        "arguments": {
+          "current_study_id": "CXR_CURRENT_FRONTAL",
+          "prior_study_id": "CXR_PRIOR_FRONTAL"
+        },
+        "images_loaded": 1,
+        "latency_ms": 838.3,
+        "summary": "Temporal (2025-03-15->2026-12-12): Effusion: 0.07->0.61 (NEW/WORSENED); Lung Opacity: 0.20->0.72 (NEW/WOR"
+      }
+    ],
+    "unresolved_conflicts": [],
+    "tool_rounds_used": 2,
+    "total_images_loaded": 2,
+    "total_prompt_tokens": 7956,
+    "total_completion_tokens": 1376,
+    "final_report": {
+      "primary_diagnosis": "Progressive pulmonary infiltrates with effusion",
+      "differential_diagnoses": [
+        "Pneumonia",
+        "Heart failure",
+        "Pulmonary embolism"
+      ],
+      "clinical_indication": "Progressive dyspnea and chronic cough",
+      "comparison": "Temporal comparison with prior chest radiograph from March 2025",
+      "findings": [
+        {
+          "statement": "Increased lung opacity with possible consolidation",
+          "evidence_ids": [
+            "E2",
+            "E3"
+          ]
+        },
+        {
+          "statement": "Potential for pulmonary infiltrates",
+          "evidence_ids": [
+            "E3"
+          ]
+        },
+        {
+          "statement": "New/progressive effusion in the right lung",
+          "evidence_ids": [
+            "E7"
+          ]
+        }
+      ],
+      "impression": [
+        {
+          "statement": "Progressive pulmonary infiltrates with effusion",
+          "evidence_ids": [
+            "E1",
+            "E5"
+          ]
+        }
+      ],
+      "cross_modal_consistency_notes": "The findings are consistent with the progressive nature of the patient's condition, as evidenced by the increased lung opacity and effusion noted in the current and prior studies.",
+      "confidence": 0.82
+    }
+  },
+  "catalog": [
+    {
+      "study_id": "CXR_CURRENT_FRONTAL",
+      "modality": "CXR",
+      "view_or_phase": "frontal_current",
+      "exam_date": "2026-12-12",
+      "num_slices": null,
+      "description": "Current frontal chest radiograph (2026-12-12)"
+    },
+    {
+      "study_id": "CXR_CURRENT_LATERAL",
+      "modality": "CXR",
+      "view_or_phase": "lateral_current",
+      "exam_date": "2026-12-12",
+      "num_slices": null,
+      "description": "Current lateral chest radiograph (2026-12-12)"
+    },
+    {
+      "study_id": "CXR_PRIOR_FRONTAL",
+      "modality": "CXR",
+      "view_or_phase": "frontal_prior",
+      "exam_date": "2025-03-15",
+      "num_slices": null,
+      "description": "Prior baseline frontal chest radiograph (2025-03-15)"
+    }
+  ],
+  "planned_actions": [],
+  "retrieved_visuals": [
+    {
+      "path": "demo/precomputed_traces/temporal_002_artifacts/r1_CXR_CURRENT_FRONTAL_gradcam.png",
+      "caption": "R1 | CXR_CURRENT_FRONTAL Grad-CAM: Lung Opacity (p=0.72)",
+      "study_id": "CXR_CURRENT_FRONTAL"
+    },
+    {
+      "path": "demo/precomputed_traces/temporal_002_artifacts/r2_CXR_CURRENT_LATERAL.png",
+      "caption": "R2 | CXR_CURRENT_LATERAL (CXR: lateral_current)",
+      "study_id": "CXR_CURRENT_LATERAL"
+    },
+    {
+      "path": "demo/precomputed_traces/temporal_002_artifacts/r2_temporal_CXR_PRIOR_FRONTAL_vs_CXR_CURRENT_FRONTAL.png",
+      "caption": "R2 | Temporal Comparison: CXR_PRIOR_FRONTAL (2025-03-15) -> CXR_CURRENT_FRONTAL (2026-12-12)",
+      "study_id": "CXR_PRIOR_FRONTAL"
+    }
+  ],
+  "specialist_outputs": [
+    {
+      "round": 1,
+      "tool": "TorchXRayVision",
+      "study_id": "CXR_CURRENT_FRONTAL",
+      "results": [
+        {
+          "pathology": "Lung Opacity",
+          "probability": 0.7173
+        },
+        {
+          "pathology": "Consolidation",
+          "probability": 0.6578
+        },
+        {
+          "pathology": "Effusion",
+          "probability": 0.6087
+        },
+        {
+          "pathology": "Infiltration",
+          "probability": 0.597
+        },
+        {
+          "pathology": "Pleural_Thickening",
+          "probability": 0.5619
+        },
+        {
+          "pathology": "Fibrosis",
+          "probability": 0.5542
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "tool": "TemporalDelta",
+      "study_id": "CXR_PRIOR_FRONTAL->CXR_CURRENT_FRONTAL",
+      "results": [
+        {
+          "pathology": "Effusion",
+          "prior": 0.0707,
+          "current": 0.6087,
+          "delta": 0.538,
+          "trend": "NEW/WORSENED"
+        },
+        {
+          "pathology": "Lung Opacity",
+          "prior": 0.2039,
+          "current": 0.7173,
+          "delta": 0.5134,
+          "trend": "NEW/WORSENED"
+        },
+        {
+          "pathology": "Consolidation",
+          "prior": 0.1643,
+          "current": 0.6578,
+          "delta": 0.4935,
+          "trend": "NEW/WORSENED"
+        },
+        {
+          "pathology": "Pneumothorax",
+          "prior": 0.0541,
+          "current": 0.5367,
+          "delta": 0.4826,
+          "trend": "NEW/WORSENED"
+        },
+        {
+          "pathology": "Enlarged Cardiomediastinum",
+          "prior": 0.0447,
+          "current": 0.4804,
+          "delta": 0.4357,
+          "trend": "NEW/WORSENED"
+        },
+        {
+          "pathology": "Fracture",
+          "prior": 0.1105,
+          "current": 0.5215,
+          "delta": 0.411,
+          "trend": "NEW/WORSENED"
+        }
+      ],
+      "summary": "Effusion: 0.07->0.61 (NEW/WORSENED); Lung Opacity: 0.20->0.72 (NEW/WORSENED); Consolidation: 0.16->0.66 (NEW/WORSENED)"
+    }
+  ],
+  "trace_steps": [
+    "### Stage 1: Triage & Differential Planning *(0 images loaded, 3336 ms)*\n**Initial Differentials:**\n  - **Pneumonia** (*high*): Progressive cough and hypoxemia are common symptoms of pneumonia.\n  - **Pulmonary Edema** (*high*): Progressive dyspnea and hypoxemia can be indicative of pulmonary edema.\n\n**Planned Round 1 Actions:** `run_cxr_specialist(CXR_CURRENT_FRONTAL)`",
+    "### Stage 2 (Round 1): On-Demand Retrieval & Evidence Extraction\n**Tools Invoked:**\n- `run_cxr_specialist(CXR_CURRENT_FRONTAL)` → Lung Opacity: 0.72, Consolidation: 0.66, Effusion: 0.61, Infiltration: 0.60, Pleural_Thickening: 0.56, Fibrosis: 0.55 *(+ Grad-CAM heatmap saved)*\n\n**Structured Evidence Logged:**\n  - **`[E2]`** (CXR_CURRENT_FRONTAL / Frontal): Increased lung opacity with possible consolidation\n  - **`[E3]`** (CXR_CURRENT_FRONTAL / Frontal): Potential for pulmonary infiltrates\n  - **`[E4]`** (CXR_CURRENT_FRONTAL / Frontal): No significant effusion or pleural thickening observed",
+    "### Stage 3 (After Round 1): Cross-Modal Verifier\n- **Consistency:** The symptoms, imaging findings, and specialist probabilities are consistent with the presence of lung opacity, consolidation, and potential infiltrates. However, there is a contradiction between the clinical history and the imaging findings, as the clinical history mentions a prior baseline chest radiograph from March 2025, while the current imaging findings suggest a more recent progression.\n- **Conflicts Flagged:** Clinical history mentions a prior baseline chest radiograph from March 2025, while the current imaging findings suggest a more recent progression.\n- **Decision:** **ESCALATE → `fetch_image_view(CXR_CURRENT_LATERAL)`, `compare_temporal_exam(CXR_CURRENT_FRONTAL)`** — Found prior baseline `CXR_PRIOR_FRONTAL` (2025-03-15) — running longitudinal temporal comparison.",
+    "### Stage 2 (Round 2): On-Demand Retrieval & Evidence Extraction\n**Tools Invoked:**\n- `fetch_image_view(CXR_CURRENT_LATERAL)` → loaded CXR (lateral_current)\n- `compare_temporal_exam(CXR_CURRENT_FRONTAL, CXR_PRIOR_FRONTAL)` → Effusion: 0.07->0.61 (NEW/WORSENED); Lung Opacity: 0.20->0.72 (NEW/WORSENED); Consolidation: 0.16->0.66 (NEW/WORSENED)\n\n**Structured Evidence Logged:**\n  - **`[E6]`** (CXR_CURRENT_LATERAL / lateral_current): Increased lung opacity in the right lung field\n  - **`[E7]`** (CXR_CURRENT_FRONTAL / temporal_CXR_PRIOR_FRONTAL_to_CXR_CURRENT_FRONTAL): New/progressive effusion in the right lung\n  - **`[E8]`** (CXR_CURRENT_FRONTAL / temporal_CXR_PRIOR_FRONTAL_to_CXR_CURRENT_FRONTAL): Increased lung opacity in the right lung field",
+    "### Stage 3 (After Round 2): Cross-Modal Verifier\n- **Consistency:** The findings from the CXR images and the specialist outputs are consistent with the clinical history. The increased lung opacity, consolidation, and effusion seen on the CXR images align with the elevated probabilities of lung opacity, consolidation, and effusion from the specialist outputs.\n- **Conflicts Flagged:** None\n- **Decision:** **STOP & SYNTHESIZE (sufficient cross-modal evidence)** — The primary diagnosis is clear, consistent, and no new modality/orthogonal view is needed.",
+    "### Stage 4: Grounded Report Synthesis *(2603 ms)*\n- Synthesized `3` cited finding claims and `1` impression claims.",
+    "### Stage 5: Grounding Guardrail & Efficiency Audit\n- **Studies Retrieved:** `3/3` | **Images Loaded:** `2` | **Tool Calls:** `4`\n- **Citation Grounding:** `100%` → `100%` (`0` repaired)\n- **Retrieval Precision / Recall:** `1.00` / `1.00`"
+  ],
+  "needs_followup": false,
+  "max_tool_rounds": 4,
+  "max_images": 8,
+  "metrics": {
+    "tool_calls": 4,
+    "tool_rounds": 2,
+    "images_loaded": 2,
+    "total_tokens": 9332,
+    "tool_latency_ms": 1375.3,
+    "retrieval_precision": 1.0,
+    "retrieval_recall": 1.0,
+    "retrieval_f1": 1.0,
+    "pre_guardrail_grounding_rate": 1.0,
+    "citation_grounding_rate": 1.0,
+    "total_claims": 4,
+    "citations_repaired": 0,
+    "studies_retrieved": 3,
+    "studies_available": 3
+  }
+}

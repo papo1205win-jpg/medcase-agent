@@ -1,0 +1,38 @@
+{
+  "case_id": "multicare_004",
+  "dataset_source": "MultiCaRe (PMC patient=PMC6834456_01)",
+  "clinical_context": {
+    "age": null,
+    "sex": null,
+    "chief_complaint": "Pedicle screws were inserted into L4 and S1, and an expandable cage packed with autologous bone chips was placed between the vertebral bodies to reconstruct the lumbar spine's ante...",
+    "history": "Pedicle screws were inserted into L4 and S1, and an expandable cage packed with autologous bone chips was placed between the vertebral bodies to reconstruct the lumbar spine's anterior strut (Fig. 4a). At two years follow up, CT and MRI showed no apparent signs of recurrence (Fig. 4b, c). We performed preoperative arterial embolization of the bilateral L4 lumbar arteries and the left iliolumbar artery to prevent intraoperative hemorrhage (Fig. 3a). Using intraoperative navigation to identify tumor margins, a thorough curettage was performed to remove the tumor (Fig. 3b). The final pathological diagnosis of ABC was made by confirming the fibro",
+    "symptoms": [],
+    "labs_and_vitals": {}
+  },
+  "studies": [
+    {
+      "study_id": "CT_01",
+      "modality": "CT",
+      "view_or_phase": "ct_view",
+      "exam_date": "2023-01-01",
+      "file_path": "img_01_ct.png",
+      "num_slices": null,
+      "description": "CT (ct view)"
+    },
+    {
+      "study_id": "PATHOLOGY_02",
+      "modality": "Pathology",
+      "view_or_phase": "histopathology",
+      "exam_date": "2023-01-01",
+      "file_path": "img_02_pathology.png",
+      "num_slices": null,
+      "description": "Pathology (histopathology)"
+    }
+  ],
+  "ground_truth_diagnosis": "[CT_01] Postoperative X-ray and MRI.. (a) Postoperative X-ray of the lumbar spine (b) Postoperative MRI two years after surgery with no signs of recurrence. (c) Postoperative CT two years after surgery showing interbody fusion between L4 and S1 within the expandable cage and by the right posterolate",
+  "reference_report": "[CT_01] Postoperative X-ray and MRI.. (a) Postoperative X-ray of the lumbar spine (b) Postoperative MRI two years after surgery with no signs of recurrence. (c) Postoperative CT two years after surgery showing interbody fusion between L4 and S1 within the expandable cage and by the right posterolateral fusion mass.\n[PATHOLOGY_02] Preoperative embolization and Pathology photograph.. (a) Embolization of the bilateral L4 lumbar arteries and left iliolumbar artery was performed. (b) Intraoperative photograph after resection of the tumor. The left L5 nerve root was preserved, and the cage was inserted cephalad to the L5 root and then expanded. (c) In a low-power view, fibrous connective tissue associated with capillary proliferation (white arrow) and fibrin deposition (black arrow) are observed. These findings are consistent with the diagnosis of an aneurysmal bone cyst. (d) In a high-power view, there is fibrous connective tissue associated with capillary proliferation. No malignancy is observed.",
+  "required_evidence_ids": [
+    "CT_01",
+    "PATHOLOGY_02"
+  ]
+}

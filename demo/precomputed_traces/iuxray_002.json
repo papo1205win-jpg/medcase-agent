@@ -1,0 +1,390 @@
+{
+  "case_dir": "data/cases/iuxray_002",
+  "artifacts_dir": "demo/precomputed_traces/iuxray_002_artifacts",
+  "manifest": {
+    "case_id": "iuxray_002",
+    "dataset_source": "IU-XRay (OpenI uid=2)",
+    "clinical_context": {
+      "age": null,
+      "sex": null,
+      "chief_complaint": "Preop bariatric surgery.",
+      "history": "Clinical indication: Preop bariatric surgery.. Prior comparison noted: None.",
+      "symptoms": [
+        "Preop bariatric surgery."
+      ],
+      "labs_and_vitals": {}
+    },
+    "studies": [
+      {
+        "study_id": "CXR_FRONTAL",
+        "modality": "CXR",
+        "view_or_phase": "frontal",
+        "exam_date": "2020-01-01",
+        "file_path": "cxr_frontal.png",
+        "num_slices": null,
+        "description": "Frontal chest radiograph (PA/AP view)"
+      },
+      {
+        "study_id": "CXR_LATERAL",
+        "modality": "CXR",
+        "view_or_phase": "lateral",
+        "exam_date": "2020-01-01",
+        "file_path": "cxr_lateral.png",
+        "num_slices": null,
+        "description": "Lateral chest radiograph"
+      }
+    ],
+    "ground_truth_diagnosis": "Cardiomegaly;Pulmonary Artery",
+    "reference_report": "FINDINGS: Borderline cardiomegaly. Midline sternotomy XXXX. Enlarged pulmonary arteries. Clear lungs. Inferior XXXX XXXX XXXX.\nIMPRESSION: No acute pulmonary findings.",
+    "required_evidence_ids": [
+      "CXR_FRONTAL",
+      "CXR_LATERAL"
+    ]
+  },
+  "case_state": {
+    "case_id": "iuxray_002",
+    "differentials": [
+      {
+        "diagnosis": "Pneumonia",
+        "rationale": "Pneumonia is a common complication in patients undergoing bariatric surgery and can be identified on a chest radiograph.",
+        "priority": "high",
+        "needed_evidence": [
+          "CXR_FRONTAL"
+        ]
+      },
+      {
+        "diagnosis": "Pulmonary Embolism",
+        "rationale": "Pulmonary embolism is a serious complication and can be identified on a chest radiograph, especially if there are signs of consolidation or pleural effusion.",
+        "priority": "high",
+        "needed_evidence": [
+          "CXR_FRONTAL"
+        ]
+      }
+    ],
+    "retrieved_study_ids": [
+      "CXR_FRONTAL",
+      "CXR_LATERAL"
+    ],
+    "evidence_table": [
+      {
+        "evidence_id": "E0",
+        "study_id": "CLINICAL_HISTORY",
+        "modality": "ClinicalNote",
+        "view_or_slice": "patient_history",
+        "finding": "Clinical indication: Preop bariatric surgery.. Prior comparison noted: None.",
+        "supports": [],
+        "contradicts": [],
+        "confidence": 1.0
+      },
+      {
+        "evidence_id": "E1",
+        "study_id": "CXR_FRONTAL",
+        "modality": "CXR",
+        "view_or_slice": "TorchXRayVision_DenseNet",
+        "finding": "Calibrated CXR specialist flagged elevated probabilities: Cardiomegaly (p=0.55), Fibrosis (p=0.50).",
+        "supports": [
+          "Cardiomegaly",
+          "Fibrosis"
+        ],
+        "contradicts": [],
+        "confidence": 0.55
+      },
+      {
+        "evidence_id": "E2",
+        "study_id": "CXR_FRONTAL",
+        "modality": "CXR",
+        "view_or_slice": "frontal",
+        "finding": "Cardiomegaly observed with a heart-to-lung ratio greater than 0.5",
+        "supports": [
+          "TorchXRayVision: Cardiomegaly: 0.55"
+        ],
+        "contradicts": [],
+        "confidence": 0.8
+      },
+      {
+        "evidence_id": "E3",
+        "study_id": "CXR_FRONTAL",
+        "modality": "CXR",
+        "view_or_slice": "frontal",
+        "finding": "No evidence of pleural effusion",
+        "supports": [
+          "TorchXRayVision: No significant findings in costophrenic angles"
+        ],
+        "contradicts": [],
+        "confidence": 0.8
+      },
+      {
+        "evidence_id": "E4",
+        "study_id": "CXR_FRONTAL",
+        "modality": "CXR",
+        "view_or_slice": "frontal",
+        "finding": "No evidence of pneumothorax",
+        "supports": [
+          "TorchXRayVision: No significant findings in lung fields"
+        ],
+        "contradicts": [],
+        "confidence": 0.8
+      },
+      {
+        "evidence_id": "E5",
+        "study_id": "CXR_LATERAL",
+        "modality": "CXR",
+        "view_or_slice": "lateral",
+        "finding": "No evidence of cardiomegaly or pulmonary vasculature abnormalities.",
+        "supports": [
+          "Pneumonia",
+          "Pulmonary Embolism"
+        ],
+        "contradicts": [
+          "Pneumonia",
+          "Pulmonary Embolism"
+        ],
+        "confidence": 0.8
+      },
+      {
+        "evidence_id": "E6",
+        "study_id": "CXR_LATERAL",
+        "modality": "CXR",
+        "view_or_slice": "lateral",
+        "finding": "No consolidation, atelectasis, or emphysema/hyperinflation noted in the lung fields.",
+        "supports": [
+          "Pneumonia",
+          "Pulmonary Embolism"
+        ],
+        "contradicts": [
+          "Pneumonia",
+          "Pulmonary Embolism"
+        ],
+        "confidence": 0.8
+      },
+      {
+        "evidence_id": "E7",
+        "study_id": "CXR_LATERAL",
+        "modality": "CXR",
+        "view_or_slice": "lateral",
+        "finding": "No pleural effusion observed at the costophrenic angles.",
+        "supports": [
+          "Pneumonia",
+          "Pulmonary Embolism"
+        ],
+        "contradicts": [
+          "Pneumonia",
+          "Pulmonary Embolism"
+        ],
+        "confidence": 0.8
+      }
+    ],
+    "tool_logs": [
+      {
+        "step": 1,
+        "tool_name": "list_patient_studies",
+        "arguments": {},
+        "images_loaded": 0,
+        "latency_ms": 0.0,
+        "summary": "Listed 2 studies"
+      },
+      {
+        "step": 2,
+        "tool_name": "fetch_image_view",
+        "arguments": {
+          "study_id": "CXR_FRONTAL"
+        },
+        "images_loaded": 1,
+        "latency_ms": 54.3,
+        "summary": "Loaded CXR (frontal)"
+      },
+      {
+        "step": 3,
+        "tool_name": "run_cxr_specialist",
+        "arguments": {
+          "study_id": "CXR_FRONTAL",
+          "top_k": 6
+        },
+        "images_loaded": 0,
+        "latency_ms": 3196.8,
+        "summary": "TorchXRayVision top3: Cardiomegaly=0.55, Fibrosis=0.50, Nodule=0.42"
+      },
+      {
+        "step": 4,
+        "tool_name": "fetch_image_view",
+        "arguments": {
+          "study_id": "CXR_LATERAL"
+        },
+        "images_loaded": 1,
+        "latency_ms": 45.7,
+        "summary": "Loaded CXR (lateral)"
+      }
+    ],
+    "unresolved_conflicts": [],
+    "tool_rounds_used": 2,
+    "total_images_loaded": 2,
+    "total_prompt_tokens": 6540,
+    "total_completion_tokens": 1665,
+    "final_report": {
+      "primary_diagnosis": "Cardiomegaly",
+      "differential_diagnoses": [
+        "Fibrosis"
+      ],
+      "clinical_indication": "Preop bariatric surgery",
+      "comparison": "None",
+      "findings": [
+        {
+          "statement": "Calibrated CXR specialist flagged elevated probabilities for Cardiomegaly (p=0.55) and Fibrosis (p=0.50).",
+          "evidence_ids": [
+            "E1"
+          ]
+        },
+        {
+          "statement": "Cardiomegaly observed with a heart-to-lung ratio greater than 0.5.",
+          "evidence_ids": [
+            "E2"
+          ]
+        },
+        {
+          "statement": "No evidence of pleural effusion.",
+          "evidence_ids": [
+            "E3"
+          ]
+        },
+        {
+          "statement": "No evidence of pneumothorax.",
+          "evidence_ids": [
+            "E4"
+          ]
+        },
+        {
+          "statement": "No evidence of cardiomegaly or pulmonary vasculature abnormalities on lateral view.",
+          "evidence_ids": [
+            "E5"
+          ]
+        },
+        {
+          "statement": "No consolidation, atelectasis, or emphysema/hyperinflation noted in the lung fields.",
+          "evidence_ids": [
+            "E6"
+          ]
+        },
+        {
+          "statement": "No pleural effusion observed at the costophrenic angles.",
+          "evidence_ids": [
+            "E7"
+          ]
+        }
+      ],
+      "impression": [
+        {
+          "statement": "Cardiomegaly is present with a heart-to-lung ratio greater than 0.5.",
+          "evidence_ids": [
+            "E1",
+            "E2"
+          ]
+        },
+        {
+          "statement": "Fibrosis is also noted with a probability of 0.50.",
+          "evidence_ids": [
+            "E1"
+          ]
+        }
+      ],
+      "cross_modal_consistency_notes": "The findings are consistent across frontal and lateral views, with no evidence of pleural effusion, pneumothorax, or other significant abnormalities.",
+      "confidence": 0.82
+    }
+  },
+  "catalog": [
+    {
+      "study_id": "CXR_FRONTAL",
+      "modality": "CXR",
+      "view_or_phase": "frontal",
+      "exam_date": "2020-01-01",
+      "num_slices": null,
+      "description": "Frontal chest radiograph (PA/AP view)"
+    },
+    {
+      "study_id": "CXR_LATERAL",
+      "modality": "CXR",
+      "view_or_phase": "lateral",
+      "exam_date": "2020-01-01",
+      "num_slices": null,
+      "description": "Lateral chest radiograph"
+    }
+  ],
+  "planned_actions": [],
+  "retrieved_visuals": [
+    {
+      "path": "demo/precomputed_traces/iuxray_002_artifacts/r1_CXR_FRONTAL.png",
+      "caption": "R1 | CXR_FRONTAL (CXR: frontal)",
+      "study_id": "CXR_FRONTAL"
+    },
+    {
+      "path": "demo/precomputed_traces/iuxray_002_artifacts/r1_CXR_FRONTAL_gradcam.png",
+      "caption": "R1 | CXR_FRONTAL Grad-CAM: Cardiomegaly (p=0.55)",
+      "study_id": "CXR_FRONTAL"
+    },
+    {
+      "path": "demo/precomputed_traces/iuxray_002_artifacts/r2_CXR_LATERAL.png",
+      "caption": "R2 | CXR_LATERAL (CXR: lateral)",
+      "study_id": "CXR_LATERAL"
+    }
+  ],
+  "specialist_outputs": [
+    {
+      "round": 1,
+      "tool": "TorchXRayVision",
+      "study_id": "CXR_FRONTAL",
+      "results": [
+        {
+          "pathology": "Cardiomegaly",
+          "probability": 0.5489
+        },
+        {
+          "pathology": "Fibrosis",
+          "probability": 0.5015
+        },
+        {
+          "pathology": "Nodule",
+          "probability": 0.4157
+        },
+        {
+          "pathology": "Atelectasis",
+          "probability": 0.4003
+        },
+        {
+          "pathology": "Infiltration",
+          "probability": 0.3473
+        },
+        {
+          "pathology": "Lung Opacity",
+          "probability": 0.2652
+        }
+      ]
+    }
+  ],
+  "trace_steps": [
+    "### Stage 1: Triage & Differential Planning *(0 images loaded, 2489 ms)*\n**Initial Differentials:**\n  - **Pneumonia** (*high*): Pneumonia is a common complication in patients undergoing bariatric surgery and can be identified on a chest radiograph.\n  - **Pulmonary Embolism** (*high*): Pulmonary embolism is a serious complication and can be identified on a chest radiograph, especially if there are signs of consolidation or pleural effusion.\n\n**Planned Round 1 Actions:** `fetch_image_view(CXR_FRONTAL)`, `run_cxr_specialist(CXR_FRONTAL)`",
+    "### Stage 2 (Round 1): On-Demand Retrieval & Evidence Extraction\n**Tools Invoked:**\n- `fetch_image_view(CXR_FRONTAL)` → loaded CXR (frontal)\n- `run_cxr_specialist(CXR_FRONTAL)` → Cardiomegaly: 0.55, Fibrosis: 0.50, Nodule: 0.42, Atelectasis: 0.40, Infiltration: 0.35, Lung Opacity: 0.27 *(+ Grad-CAM heatmap saved)*\n\n**Structured Evidence Logged:**\n  - **`[E2]`** (CXR_FRONTAL / frontal): Cardiomegaly observed with a heart-to-lung ratio greater than 0.5\n  - **`[E3]`** (CXR_FRONTAL / frontal): No evidence of pleural effusion\n  - **`[E4]`** (CXR_FRONTAL / frontal): No evidence of pneumothorax",
+    "### Stage 3 (After Round 1): Cross-Modal Verifier\n- **Consistency:** The clinical history and symptoms align with the preoperative bariatric surgery indication. The imaging findings and specialist probabilities support the presence of cardiomegaly and fibrosis, which are consistent with the clinical indication. However, there is a contradiction between the clinical history and the imaging findings, as the patient is undergoing a preoperative bariatric surgery, which typically does not involve imaging findings of cardiomegaly and fibrosis.\n- **Conflicts Flagged:** Clinical history and imaging findings do not align well with the indication for preoperative bariatric surgery.\n- **Decision:** **ESCALATE → `fetch_image_view(CXR_LATERAL)`** — There is a contradiction between the clinical history and the imaging findings, which requires further investigation to resolve the discrepancy.",
+    "### Stage 2 (Round 2): On-Demand Retrieval & Evidence Extraction\n**Tools Invoked:**\n- `fetch_image_view(CXR_LATERAL)` → loaded CXR (lateral)\n\n**Structured Evidence Logged:**\n  - **`[E5]`** (CXR_LATERAL / lateral): No evidence of cardiomegaly or pulmonary vasculature abnormalities.\n  - **`[E6]`** (CXR_LATERAL / lateral): No consolidation, atelectasis, or emphysema/hyperinflation noted in the lung fields.\n  - **`[E7]`** (CXR_LATERAL / lateral): No pleural effusion observed at the costophrenic angles.",
+    "### Stage 3 (After Round 2): Cross-Modal Verifier\n- **Consistency:** The symptoms, imaging findings, and specialist probabilities are consistent. The clinical history supports the indication for preop bariatric surgery. The imaging findings on the frontal and lateral CXR do not show evidence of cardiomegaly or pulmonary vasculature abnormalities, which aligns with the clinical indication.\n- **Conflicts Flagged:** None\n- **Decision:** **STOP & SYNTHESIZE (sufficient cross-modal evidence)** — The primary diagnosis is clear and consistent with the clinical indication for preop bariatric surgery. There are no contradictions or unresolved conflicts that necessitate further retrieval.",
+    "### Stage 4: Grounded Report Synthesis *(3964 ms)*\n- Synthesized `7` cited finding claims and `2` impression claims.",
+    "### Stage 5: Grounding Guardrail & Efficiency Audit\n- **Studies Retrieved:** `2/2` | **Images Loaded:** `2` | **Tool Calls:** `4`\n- **Citation Grounding:** `100%` → `100%` (`0` repaired)\n- **Retrieval Precision / Recall:** `1.00` / `1.00`"
+  ],
+  "needs_followup": false,
+  "max_tool_rounds": 4,
+  "max_images": 8,
+  "metrics": {
+    "tool_calls": 4,
+    "tool_rounds": 2,
+    "images_loaded": 2,
+    "total_tokens": 8205,
+    "tool_latency_ms": 3296.8,
+    "retrieval_precision": 1.0,
+    "retrieval_recall": 1.0,
+    "retrieval_f1": 1.0,
+    "pre_guardrail_grounding_rate": 1.0,
+    "citation_grounding_rate": 1.0,
+    "total_claims": 9,
+    "citations_repaired": 0,
+    "studies_retrieved": 2,
+    "studies_available": 2
+  }
+}

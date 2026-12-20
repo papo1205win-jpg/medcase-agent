@@ -1,0 +1,30 @@
+{
+  "case_id": "ct3d_001",
+  "dataset_source": "ReXGroundingCT (case_00000_0000.nii.gz)",
+  "clinical_context": {
+    "age": null,
+    "sex": null,
+    "chief_complaint": "Thoracic CT evaluation for suspected pulmonary or mediastinal abnormality",
+    "history": "3D non-contrast volumetric chest CT scan for diagnostic localization and reporting.",
+    "symptoms": [
+      "thoracic CT evaluation"
+    ],
+    "labs_and_vitals": {}
+  },
+  "studies": [
+    {
+      "study_id": "CT_CHEST_3D",
+      "modality": "CT",
+      "view_or_phase": "axial_3d_volume",
+      "exam_date": "2024-01-01",
+      "file_path": "chest_ct.nii.gz",
+      "num_slices": 438,
+      "description": "3D Chest CT volume (512x512x438 slices)"
+    }
+  ],
+  "ground_truth_diagnosis": "Subcentimeter nonspecific nodule in the middle lobe of the right lung",
+  "reference_report": "ReXGroundingCT finding: Subcentimeter nonspecific nodule in the middle lobe of the right lung (438 axial slices).",
+  "required_evidence_ids": [
+    "CT_CHEST_3D"
+  ]
+}

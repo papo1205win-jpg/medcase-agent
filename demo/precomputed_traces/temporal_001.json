@@ -1,0 +1,427 @@
+{
+  "case_dir": "data/cases/temporal_001",
+  "artifacts_dir": "demo/precomputed_traces/temporal_001_artifacts",
+  "manifest": {
+    "case_id": "temporal_001",
+    "dataset_source": "IU-XRay Longitudinal Pair (iuxray_001 -> iuxray_005)",
+    "clinical_context": {
+      "age": null,
+      "sex": null,
+      "chief_complaint": "Worsening dyspnea and chest discomfort; compare against April 2025 baseline CXR",
+      "history": "Follow-up chest radiograph to evaluate new-onset shortness of breath and suspected interval pulmonary abnormality compared with prior normal baseline study (2025-04-10).",
+      "symptoms": [
+        "dyspnea",
+        "interval progression assessment"
+      ],
+      "labs_and_vitals": {}
+    },
+    "studies": [
+      {
+        "study_id": "CXR_CURRENT_FRONTAL",
+        "modality": "CXR",
+        "view_or_phase": "frontal_current",
+        "exam_date": "2026-12-10",
+        "file_path": "cxr_current_frontal.png",
+        "num_slices": null,
+        "description": "Current frontal chest radiograph (2026-12-10)"
+      },
+      {
+        "study_id": "CXR_CURRENT_LATERAL",
+        "modality": "CXR",
+        "view_or_phase": "lateral_current",
+        "exam_date": "2026-12-10",
+        "file_path": "cxr_current_lateral.png",
+        "num_slices": null,
+        "description": "Current lateral chest radiograph (2026-12-10)"
+      },
+      {
+        "study_id": "CXR_PRIOR_FRONTAL",
+        "modality": "CXR",
+        "view_or_phase": "frontal_prior",
+        "exam_date": "2025-04-10",
+        "file_path": "cxr_prior_frontal.png",
+        "num_slices": null,
+        "description": "Prior baseline frontal chest radiograph (2025-04-10)"
+      }
+    ],
+    "ground_truth_diagnosis": "New interval pulmonary atelectasis and lung opacity compared to normal prior baseline",
+    "reference_report": "COMPARISON: 2025-04-10 baseline normal chest radiograph.\nFINDINGS: Interval development of pulmonary atelectasis and opacity compared to clear prior baseline. No pneumothorax.\nIMPRESSION: New pulmonary atelectasis/opacity since prior exam.",
+    "required_evidence_ids": [
+      "CXR_CURRENT_FRONTAL",
+      "CXR_PRIOR_FRONTAL",
+      "CXR_CURRENT_LATERAL"
+    ]
+  },
+  "case_state": {
+    "case_id": "temporal_001",
+    "differentials": [
+      {
+        "diagnosis": "Pulmonary Infiltrates",
+        "rationale": "The patient's chief complaint of worsening dyspnea and chest discomfort, along with the need to compare with a prior study, suggests the possibility of pulmonary infiltrates.",
+        "priority": "high",
+        "needed_evidence": [
+          "CXR_CURRENT_FRONTAL",
+          "CXR_PRIOR_FRONTAL"
+        ]
+      }
+    ],
+    "retrieved_study_ids": [
+      "CXR_CURRENT_FRONTAL",
+      "CXR_CURRENT_LATERAL",
+      "CXR_PRIOR_FRONTAL"
+    ],
+    "evidence_table": [
+      {
+        "evidence_id": "E0",
+        "study_id": "CLINICAL_HISTORY",
+        "modality": "ClinicalNote",
+        "view_or_slice": "patient_history",
+        "finding": "Follow-up chest radiograph to evaluate new-onset shortness of breath and suspected interval pulmonary abnormality compared with prior normal baseline study (2025-04-10).",
+        "supports": [],
+        "contradicts": [],
+        "confidence": 1.0
+      },
+      {
+        "evidence_id": "E1",
+        "study_id": "CXR_CURRENT_FRONTAL",
+        "modality": "CXR",
+        "view_or_slice": "TorchXRayVision_DenseNet",
+        "finding": "Calibrated CXR specialist flagged elevated probabilities: Atelectasis (p=0.71), Lung Opacity (p=0.65), Infiltration (p=0.58), Consolidation (p=0.53).",
+        "supports": [
+          "Atelectasis",
+          "Lung Opacity",
+          "Infiltration"
+        ],
+        "contradicts": [],
+        "confidence": 0.71
+      },
+      {
+        "evidence_id": "E2",
+        "study_id": "CXR_CURRENT_FRONTAL",
+        "modality": "Chest Radiograph",
+        "view_or_slice": "Frontal",
+        "finding": "Increased lung opacity suggestive of possible pulmonary infiltrates",
+        "supports": [
+          "Infiltration: 0.58",
+          "Lung Opacity: 0.65"
+        ],
+        "contradicts": [],
+        "confidence": 0.65
+      },
+      {
+        "evidence_id": "E3",
+        "study_id": "CXR_CURRENT_FRONTAL",
+        "modality": "Chest Radiograph",
+        "view_or_slice": "Frontal",
+        "finding": "Potential for atelectasis in the right lower lobe",
+        "supports": [
+          "Atelectasis: 0.71"
+        ],
+        "contradicts": [],
+        "confidence": 0.71
+      },
+      {
+        "evidence_id": "E4",
+        "study_id": "CXR_CURRENT_FRONTAL",
+        "modality": "Chest Radiograph",
+        "view_or_slice": "Frontal",
+        "finding": "No clear evidence of consolidation or fibrosis",
+        "supports": [
+          "Consolidation: 0.53",
+          "Fibrosis: 0.53"
+        ],
+        "contradicts": [],
+        "confidence": 0.53
+      },
+      {
+        "evidence_id": "E5",
+        "study_id": "CXR_PRIOR_FRONTAL",
+        "modality": "CXR",
+        "view_or_slice": "temporal_2025-04-10_to_2026-12-10",
+        "finding": "Longitudinal comparison (2025-04-10 -> 2026-12-10): Atelectasis: 0.01->0.71 (NEW/WORSENED); Lung Opacity: 0.04->0.65 (NEW/WORSENED); Fracture: 0.04->0.53 (NEW/WORSENED).",
+        "supports": [],
+        "contradicts": [],
+        "confidence": 0.85
+      },
+      {
+        "evidence_id": "E6",
+        "study_id": "CXR_CURRENT_LATERAL",
+        "modality": "CXR",
+        "view_or_slice": "lateral_current",
+        "finding": "Increased lung opacity and atelectasis in the right lung field.",
+        "supports": [
+          "Pulmonary Infiltrates"
+        ],
+        "contradicts": [],
+        "confidence": 0.8
+      },
+      {
+        "evidence_id": "E7",
+        "study_id": "CXR_CURRENT_FRONTAL",
+        "modality": "CXR",
+        "view_or_slice": "temporal_CXR_PRIOR_FRONTAL_to_CXR_CURRENT_FRONTAL",
+        "finding": "Progression of lung opacity and atelectasis from April 2025 baseline.",
+        "supports": [
+          "Pulmonary Infiltrates"
+        ],
+        "contradicts": [],
+        "confidence": 0.8
+      },
+      {
+        "evidence_id": "E8",
+        "study_id": "CXR_CURRENT_FRONTAL",
+        "modality": "CXR",
+        "view_or_slice": "temporal_CXR_PRIOR_FRONTAL_to_CXR_CURRENT_FRONTAL",
+        "finding": "No evidence of pneumothorax or pleural effusion.",
+        "supports": [
+          "Pulmonary Infiltrates"
+        ],
+        "contradicts": [],
+        "confidence": 0.8
+      }
+    ],
+    "tool_logs": [
+      {
+        "step": 1,
+        "tool_name": "list_patient_studies",
+        "arguments": {},
+        "images_loaded": 0,
+        "latency_ms": 0.0,
+        "summary": "Listed 3 studies"
+      },
+      {
+        "step": 2,
+        "tool_name": "run_cxr_specialist",
+        "arguments": {
+          "study_id": "CXR_CURRENT_FRONTAL",
+          "top_k": 6
+        },
+        "images_loaded": 0,
+        "latency_ms": 3314.0,
+        "summary": "TorchXRayVision top3: Atelectasis=0.71, Lung Opacity=0.65, Infiltration=0.58"
+      },
+      {
+        "step": 3,
+        "tool_name": "fetch_image_view",
+        "arguments": {
+          "study_id": "CXR_CURRENT_LATERAL"
+        },
+        "images_loaded": 1,
+        "latency_ms": 50.2,
+        "summary": "Loaded CXR (lateral_current)"
+      },
+      {
+        "step": 4,
+        "tool_name": "compare_temporal_exam",
+        "arguments": {
+          "current_study_id": "CXR_CURRENT_FRONTAL",
+          "prior_study_id": "CXR_PRIOR_FRONTAL"
+        },
+        "images_loaded": 1,
+        "latency_ms": 861.2,
+        "summary": "Temporal (2025-04-10->2026-12-10): Atelectasis: 0.01->0.71 (NEW/WORSENED); Lung Opacity: 0.04->0.65 (NEW/"
+      }
+    ],
+    "unresolved_conflicts": [],
+    "tool_rounds_used": 2,
+    "total_images_loaded": 2,
+    "total_prompt_tokens": 8144,
+    "total_completion_tokens": 1402,
+    "final_report": {
+      "primary_diagnosis": "Possible pulmonary infiltrates with progression of atelectasis and lung opacity",
+      "differential_diagnoses": [
+        "Pulmonary infection",
+        "Pneumonia",
+        "Pulmonary edema",
+        "Pulmonary embolism"
+      ],
+      "clinical_indication": "Follow-up chest radiograph to evaluate new-onset shortness of breath and suspected interval pulmonary abnormality compared with prior normal baseline study (2025-04-10)",
+      "comparison": "Longitudinal comparison (2025-04-10 -> 2026-12-10): Atelectasis: 0.01->0.71 (NEW/WORSENED); Lung Opacity: 0.04->0.65 (NEW/WORSENED); Fracture: 0.04->0.53 (NEW/WORSENED)",
+      "findings": [
+        {
+          "statement": "Increased lung opacity suggestive of possible pulmonary infiltrates",
+          "evidence_ids": [
+            "E2"
+          ]
+        },
+        {
+          "statement": "Potential for atelectasis in the right lower lobe",
+          "evidence_ids": [
+            "E3"
+          ]
+        }
+      ],
+      "impression": [
+        {
+          "statement": "Progression of lung opacity and atelectasis from April 2025 baseline",
+          "evidence_ids": [
+            "E7"
+          ]
+        },
+        {
+          "statement": "No evidence of pneumothorax or pleural effusion",
+          "evidence_ids": [
+            "E8"
+          ]
+        }
+      ],
+      "cross_modal_consistency_notes": "The findings from the current frontal CXR are consistent with the specialist detections of atelectasis and lung opacity, and the temporal comparison shows a worsening trend in these findings.",
+      "confidence": 0.82
+    }
+  },
+  "catalog": [
+    {
+      "study_id": "CXR_CURRENT_FRONTAL",
+      "modality": "CXR",
+      "view_or_phase": "frontal_current",
+      "exam_date": "2026-12-10",
+      "num_slices": null,
+      "description": "Current frontal chest radiograph (2026-12-10)"
+    },
+    {
+      "study_id": "CXR_CURRENT_LATERAL",
+      "modality": "CXR",
+      "view_or_phase": "lateral_current",
+      "exam_date": "2026-12-10",
+      "num_slices": null,
+      "description": "Current lateral chest radiograph (2026-12-10)"
+    },
+    {
+      "study_id": "CXR_PRIOR_FRONTAL",
+      "modality": "CXR",
+      "view_or_phase": "frontal_prior",
+      "exam_date": "2025-04-10",
+      "num_slices": null,
+      "description": "Prior baseline frontal chest radiograph (2025-04-10)"
+    }
+  ],
+  "planned_actions": [],
+  "retrieved_visuals": [
+    {
+      "path": "demo/precomputed_traces/temporal_001_artifacts/r1_CXR_CURRENT_FRONTAL_gradcam.png",
+      "caption": "R1 | CXR_CURRENT_FRONTAL Grad-CAM: Atelectasis (p=0.71)",
+      "study_id": "CXR_CURRENT_FRONTAL"
+    },
+    {
+      "path": "demo/precomputed_traces/temporal_001_artifacts/r2_CXR_CURRENT_LATERAL.png",
+      "caption": "R2 | CXR_CURRENT_LATERAL (CXR: lateral_current)",
+      "study_id": "CXR_CURRENT_LATERAL"
+    },
+    {
+      "path": "demo/precomputed_traces/temporal_001_artifacts/r2_temporal_CXR_PRIOR_FRONTAL_vs_CXR_CURRENT_FRONTAL.png",
+      "caption": "R2 | Temporal Comparison: CXR_PRIOR_FRONTAL (2025-04-10) -> CXR_CURRENT_FRONTAL (2026-12-10)",
+      "study_id": "CXR_PRIOR_FRONTAL"
+    }
+  ],
+  "specialist_outputs": [
+    {
+      "round": 1,
+      "tool": "TorchXRayVision",
+      "study_id": "CXR_CURRENT_FRONTAL",
+      "results": [
+        {
+          "pathology": "Atelectasis",
+          "probability": 0.7081
+        },
+        {
+          "pathology": "Lung Opacity",
+          "probability": 0.6526
+        },
+        {
+          "pathology": "Infiltration",
+          "probability": 0.5818
+        },
+        {
+          "pathology": "Consolidation",
+          "probability": 0.5331
+        },
+        {
+          "pathology": "Fibrosis",
+          "probability": 0.5298
+        },
+        {
+          "pathology": "Fracture",
+          "probability": 0.5298
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "tool": "TemporalDelta",
+      "study_id": "CXR_PRIOR_FRONTAL->CXR_CURRENT_FRONTAL",
+      "results": [
+        {
+          "pathology": "Atelectasis",
+          "prior": 0.014,
+          "current": 0.7081,
+          "delta": 0.6941,
+          "trend": "NEW/WORSENED"
+        },
+        {
+          "pathology": "Lung Opacity",
+          "prior": 0.0357,
+          "current": 0.6526,
+          "delta": 0.6169,
+          "trend": "NEW/WORSENED"
+        },
+        {
+          "pathology": "Fracture",
+          "prior": 0.0371,
+          "current": 0.5298,
+          "delta": 0.4927,
+          "trend": "NEW/WORSENED"
+        },
+        {
+          "pathology": "Effusion",
+          "prior": 0.0136,
+          "current": 0.5007,
+          "delta": 0.4871,
+          "trend": "NEW/WORSENED"
+        },
+        {
+          "pathology": "Emphysema",
+          "prior": 0.0181,
+          "current": 0.5,
+          "delta": 0.4819,
+          "trend": "NEW/WORSENED"
+        },
+        {
+          "pathology": "Infiltration",
+          "prior": 0.1189,
+          "current": 0.5818,
+          "delta": 0.4629,
+          "trend": "NEW/WORSENED"
+        }
+      ],
+      "summary": "Atelectasis: 0.01->0.71 (NEW/WORSENED); Lung Opacity: 0.04->0.65 (NEW/WORSENED); Fracture: 0.04->0.53 (NEW/WORSENED)"
+    }
+  ],
+  "trace_steps": [
+    "### Stage 1: Triage & Differential Planning *(0 images loaded, 2218 ms)*\n**Initial Differentials:**\n  - **Pulmonary Infiltrates** (*high*): The patient's chief complaint of worsening dyspnea and chest discomfort, along with the need to compare with a prior study, suggests the possibility of pulmonary infiltrates.\n\n**Planned Round 1 Actions:** `run_cxr_specialist(CXR_CURRENT_FRONTAL)`",
+    "### Stage 2 (Round 1): On-Demand Retrieval & Evidence Extraction\n**Tools Invoked:**\n- `run_cxr_specialist(CXR_CURRENT_FRONTAL)` → Atelectasis: 0.71, Lung Opacity: 0.65, Infiltration: 0.58, Consolidation: 0.53, Fibrosis: 0.53, Fracture: 0.53 *(+ Grad-CAM heatmap saved)*\n\n**Structured Evidence Logged:**\n  - **`[E2]`** (CXR_CURRENT_FRONTAL / Frontal): Increased lung opacity suggestive of possible pulmonary infiltrates\n  - **`[E3]`** (CXR_CURRENT_FRONTAL / Frontal): Potential for atelectasis in the right lower lobe\n  - **`[E4]`** (CXR_CURRENT_FRONTAL / Frontal): No clear evidence of consolidation or fibrosis",
+    "### Stage 3 (After Round 1): Cross-Modal Verifier\n- **Consistency:** The symptoms, imaging findings, and specialist probabilities are consistent with the presence of pulmonary infiltrates, atelectasis, and lung opacity. However, there is a contradiction between the clinical history and the imaging findings, as the prior study was normal.\n- **Conflicts Flagged:** Clinical history vs. imaging findings\n- **Decision:** **ESCALATE → `fetch_image_view(CXR_CURRENT_LATERAL)`, `compare_temporal_exam(CXR_CURRENT_FRONTAL)`** — Found prior baseline `CXR_PRIOR_FRONTAL` (2025-04-10) — running longitudinal temporal comparison.",
+    "### Stage 2 (Round 2): On-Demand Retrieval & Evidence Extraction\n**Tools Invoked:**\n- `fetch_image_view(CXR_CURRENT_LATERAL)` → loaded CXR (lateral_current)\n- `compare_temporal_exam(CXR_CURRENT_FRONTAL, CXR_PRIOR_FRONTAL)` → Atelectasis: 0.01->0.71 (NEW/WORSENED); Lung Opacity: 0.04->0.65 (NEW/WORSENED); Fracture: 0.04->0.53 (NEW/WORSENED)\n\n**Structured Evidence Logged:**\n  - **`[E6]`** (CXR_CURRENT_LATERAL / lateral_current): Increased lung opacity and atelectasis in the right lung field.\n  - **`[E7]`** (CXR_CURRENT_FRONTAL / temporal_CXR_PRIOR_FRONTAL_to_CXR_CURRENT_FRONTAL): Progression of lung opacity and atelectasis from April 2025 baseline.\n  - **`[E8]`** (CXR_CURRENT_FRONTAL / temporal_CXR_PRIOR_FRONTAL_to_CXR_CURRENT_FRONTAL): No evidence of pneumothorax or pleural effusion.",
+    "### Stage 3 (After Round 2): Cross-Modal Verifier\n- **Consistency:** The clinical history, imaging findings, and specialist probabilities are consistent with the presence of pulmonary infiltrates, atelectasis, and lung opacity. The progression of these findings from the prior study to the current study is also supported by the temporal comparison.\n- **Conflicts Flagged:** None\n- **Decision:** **STOP & SYNTHESIZE (sufficient cross-modal evidence)** — The primary diagnosis is clear and consistent with the imaging findings and specialist outputs. No new modality or orthogonal view is needed.",
+    "### Stage 4: Grounded Report Synthesis *(4918 ms)*\n- Synthesized `2` cited finding claims and `2` impression claims.",
+    "### Stage 5: Grounding Guardrail & Efficiency Audit\n- **Studies Retrieved:** `3/3` | **Images Loaded:** `2` | **Tool Calls:** `4`\n- **Citation Grounding:** `100%` → `100%` (`0` repaired)\n- **Retrieval Precision / Recall:** `1.00` / `1.00`"
+  ],
+  "needs_followup": false,
+  "max_tool_rounds": 4,
+  "max_images": 8,
+  "metrics": {
+    "tool_calls": 4,
+    "tool_rounds": 2,
+    "images_loaded": 2,
+    "total_tokens": 9546,
+    "tool_latency_ms": 4225.4,
+    "retrieval_precision": 1.0,
+    "retrieval_recall": 1.0,
+    "retrieval_f1": 1.0,
+    "pre_guardrail_grounding_rate": 1.0,
+    "citation_grounding_rate": 1.0,
+    "total_claims": 4,
+    "citations_repaired": 0,
+    "studies_retrieved": 3,
+    "studies_available": 3
+  }
+}

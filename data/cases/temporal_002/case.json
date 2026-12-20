@@ -1,0 +1,51 @@
+{
+  "case_id": "temporal_002",
+  "dataset_source": "IU-XRay Longitudinal Pair (iuxray_004 -> iuxray_003)",
+  "clinical_context": {
+    "age": null,
+    "sex": null,
+    "chief_complaint": "Progressive cough and hypoxemia; assess interval change from March 2025 baseline",
+    "history": "Longitudinal thoracic follow-up for progressive dyspnea and chronic cough. Prior baseline chest radiograph from March 2025 is available for temporal comparison.",
+    "symptoms": [
+      "dyspnea",
+      "interval progression assessment"
+    ],
+    "labs_and_vitals": {}
+  },
+  "studies": [
+    {
+      "study_id": "CXR_CURRENT_FRONTAL",
+      "modality": "CXR",
+      "view_or_phase": "frontal_current",
+      "exam_date": "2026-12-12",
+      "file_path": "cxr_current_frontal.png",
+      "num_slices": null,
+      "description": "Current frontal chest radiograph (2026-12-12)"
+    },
+    {
+      "study_id": "CXR_CURRENT_LATERAL",
+      "modality": "CXR",
+      "view_or_phase": "lateral_current",
+      "exam_date": "2026-12-12",
+      "file_path": "cxr_current_lateral.png",
+      "num_slices": null,
+      "description": "Current lateral chest radiograph (2026-12-12)"
+    },
+    {
+      "study_id": "CXR_PRIOR_FRONTAL",
+      "modality": "CXR",
+      "view_or_phase": "frontal_prior",
+      "exam_date": "2025-03-15",
+      "file_path": "cxr_prior_frontal.png",
+      "num_slices": null,
+      "description": "Prior baseline frontal chest radiograph (2025-03-15)"
+    }
+  ],
+  "ground_truth_diagnosis": "New interval pulmonary opacity, consolidation/fibrosis, and COPD/emphysema changes vs. normal prior baseline",
+  "reference_report": "COMPARISON: 2025-03-15 baseline chest radiograph.\nFINDINGS: Marked interval progression with new pulmonary opacity, consolidation/fibrosis, and hyperinflation/emphysematous changes compared to clear baseline.\nIMPRESSION: Significant interval worsening with new parenchymal opacity and chronic obstructive changes.",
+  "required_evidence_ids": [
+    "CXR_CURRENT_FRONTAL",
+    "CXR_PRIOR_FRONTAL",
+    "CXR_CURRENT_LATERAL"
+  ]
+}
