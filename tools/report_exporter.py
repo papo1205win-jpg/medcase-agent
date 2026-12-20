@@ -111,8 +111,20 @@ def export_clinical_reports(
             res = so.get("results") or []
             if tname == "TorchXRayVision":
                 summary = ", ".join(f"{r['pathology']}: {r['probability']:.2f}" for r in res[:6])
-            else:
+            elif tname == "BiomedCLIP":
                 summary = ", ".join(f"Slice {r['slice_index']} (sim={r['score']:.3f})" for r in res[:3])
+            elif tname == "BiomedCLIP-Differential":
+                summary = ", ".join(f"{r['diagnosis']}: {r['probability']:.2f}" for r in res[:4])
+            elif tname == "Nodule3D_HU":
+                summary = "; ".join(
+                    f"{r['lobe']} ~{r['diameter_mm']}mm ({r['mean_hu']} HU, Z={r['z']})" for r in res[:3]
+                )
+            elif tname == "TemporalDelta":
+                summary = str(so.get("summary") or ", ".join(
+                    f"{r['pathology']}: {r['prior']:.2f}->{r['current']:.2f} ({r['trend']})" for r in res[:4]
+                ))
+            else:
+                summary = str(so.get("summary") or f"{len(res)} entries")
             spec_lines.append(f"<li><b>{_esc(tname)}</b> (<code>{_esc(sid)}</code>): {_esc(summary)}</li>")
         spec_html = f"<h2>Specialist Vision Model Verification</h2><ul>{''.join(spec_lines)}</ul>"
 
@@ -125,7 +137,7 @@ def export_clinical_reports(
 <html lang="en">
 <head>
 <meta charset="utf-8"/>
-<title>MedCase-Agent Clinical Report — {_esc(manifest.case_id)}</title>
+<title>MedCase-Agent Pro Clinical Report — {_esc(manifest.case_id)}</title>
 <style>
   body {{ font-family: "Segoe UI", Arial, sans-serif; color: #0f172a; max-width: 920px; margin: 24px auto; padding: 0 20px; line-height: 1.5; }}
   .banner {{ border-bottom: 3px solid #0284c7; padding-bottom: 12px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: flex-end; }}
