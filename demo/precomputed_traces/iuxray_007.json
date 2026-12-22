@@ -1,0 +1,317 @@
+{
+  "case_dir": "data/cases/iuxray_007",
+  "artifacts_dir": "demo/precomputed_traces/iuxray_007_artifacts",
+  "manifest": {
+    "case_id": "iuxray_007",
+    "dataset_source": "IU-XRay (OpenI uid=10)",
+    "clinical_context": {
+      "age": null,
+      "sex": null,
+      "chief_complaint": "XXXX-year-old male, chest pain.",
+      "history": "Clinical indication: XXXX-year-old male, chest pain.. Prior comparison noted: Chest radiographs XXXX.",
+      "symptoms": [
+        "XXXX-year-old male, chest pain."
+      ],
+      "labs_and_vitals": {}
+    },
+    "studies": [
+      {
+        "study_id": "CXR_FRONTAL",
+        "modality": "CXR",
+        "view_or_phase": "frontal",
+        "exam_date": "2020-01-01",
+        "file_path": "cxr_frontal.png",
+        "num_slices": null,
+        "description": "Frontal chest radiograph (PA/AP view)"
+      },
+      {
+        "study_id": "CXR_LATERAL",
+        "modality": "CXR",
+        "view_or_phase": "lateral",
+        "exam_date": "2020-01-01",
+        "file_path": "cxr_lateral.png",
+        "num_slices": null,
+        "description": "Lateral chest radiograph"
+      }
+    ],
+    "ground_truth_diagnosis": "Calcified Granuloma",
+    "reference_report": "FINDINGS: The cardiomediastinal silhouette is within normal limits for size and contour. The lungs are normally inflated without evidence of focal airspace disease, pleural effusion, or pneumothorax. Stable calcified granuloma within the right upper lung. No acute bone abnormality..\nIMPRESSION: No acute cardiopulmonary process.",
+    "required_evidence_ids": [
+      "CXR_FRONTAL",
+      "CXR_LATERAL"
+    ]
+  },
+  "case_state": {
+    "case_id": "iuxray_007",
+    "differentials": [
+      {
+        "diagnosis": "Pneumonia",
+        "rationale": "Chest pain and a frontal chest radiograph are common symptoms and findings in pneumonia.",
+        "priority": "high",
+        "needed_evidence": [
+          "CXR_FRONTAL"
+        ]
+      },
+      {
+        "diagnosis": "Pulmonary Embolism",
+        "rationale": "Chest pain and a frontal chest radiograph can be indicative of pulmonary embolism, especially if there are no other findings suggestive of pneumonia.",
+        "priority": "high",
+        "needed_evidence": [
+          "CXR_FRONTAL"
+        ]
+      }
+    ],
+    "retrieved_study_ids": [
+      "CXR_FRONTAL"
+    ],
+    "evidence_table": [
+      {
+        "evidence_id": "E0",
+        "study_id": "CLINICAL_HISTORY",
+        "modality": "ClinicalNote",
+        "view_or_slice": "patient_history",
+        "finding": "Clinical indication: XXXX-year-old male, chest pain.. Prior comparison noted: Chest radiographs XXXX.",
+        "supports": [],
+        "contradicts": [],
+        "confidence": 1.0
+      },
+      {
+        "evidence_id": "E1",
+        "study_id": "CXR_FRONTAL",
+        "modality": "CXR",
+        "view_or_slice": "TorchXRayVision_DenseNet",
+        "finding": "Calibrated CXR specialist screen negative across all 18 chest pathologies (all below positive operating thresholds; max=0.42).",
+        "supports": [
+          "Normal / No acute cardiopulmonary abnormality"
+        ],
+        "contradicts": [],
+        "confidence": 0.8
+      },
+      {
+        "evidence_id": "E2",
+        "study_id": "CXR_FRONTAL",
+        "modality": "CXR",
+        "view_or_slice": "frontal",
+        "finding": "No evidence of cardiomegaly or pulmonary vasculature abnormalities.",
+        "supports": [
+          "TorchXRayVision"
+        ],
+        "contradicts": [
+          "TorchXRayVision"
+        ],
+        "confidence": 0.8
+      },
+      {
+        "evidence_id": "E3",
+        "study_id": "CXR_FRONTAL",
+        "modality": "CXR",
+        "view_or_slice": "frontal",
+        "finding": "No focal opacities, consolidation, atelectasis, emphysema, or fibrosis observed.",
+        "supports": [
+          "TorchXRayVision"
+        ],
+        "contradicts": [
+          "TorchXRayVision"
+        ],
+        "confidence": 0.8
+      },
+      {
+        "evidence_id": "E4",
+        "study_id": "CXR_FRONTAL",
+        "modality": "CXR",
+        "view_or_slice": "frontal",
+        "finding": "No pleural effusion noted at the costophrenic angles.",
+        "supports": [
+          "TorchXRayVision"
+        ],
+        "contradicts": [
+          "TorchXRayVision"
+        ],
+        "confidence": 0.8
+      }
+    ],
+    "tool_logs": [
+      {
+        "step": 1,
+        "tool_name": "list_patient_studies",
+        "arguments": {},
+        "images_loaded": 0,
+        "latency_ms": 0.0,
+        "summary": "Listed 2 studies"
+      },
+      {
+        "step": 2,
+        "tool_name": "fetch_image_view",
+        "arguments": {
+          "study_id": "CXR_FRONTAL"
+        },
+        "images_loaded": 1,
+        "latency_ms": 75.8,
+        "summary": "Loaded CXR (frontal)"
+      },
+      {
+        "step": 3,
+        "tool_name": "run_cxr_specialist",
+        "arguments": {
+          "study_id": "CXR_FRONTAL",
+          "top_k": 6
+        },
+        "images_loaded": 0,
+        "latency_ms": 3978.0,
+        "summary": "TorchXRayVision top3: Mass=0.42, Fibrosis=0.37, Nodule=0.31"
+      }
+    ],
+    "unresolved_conflicts": [],
+    "tool_rounds_used": 1,
+    "total_images_loaded": 1,
+    "total_prompt_tokens": 3829,
+    "total_completion_tokens": 971,
+    "final_report": {
+      "primary_diagnosis": "Normal / No acute cardiopulmonary abnormality",
+      "differential_diagnoses": [
+        "Pain of non-cardiopulmonary origin"
+      ],
+      "clinical_indication": "XXXX-year-old male, chest pain",
+      "comparison": "Chest radiographs XXXX",
+      "findings": [
+        {
+          "statement": "No evidence of cardiomegaly or pulmonary vasculature abnormalities",
+          "evidence_ids": [
+            "E2"
+          ]
+        },
+        {
+          "statement": "No focal opacities, consolidation, atelectasis, emphysema, or fibrosis observed",
+          "evidence_ids": [
+            "E3"
+          ]
+        },
+        {
+          "statement": "No pleural effusion noted at the costophrenic angles",
+          "evidence_ids": [
+            "E4"
+          ]
+        }
+      ],
+      "impression": [
+        {
+          "statement": "Calibrated CXR specialist screen negative across all 18 chest pathologies",
+          "evidence_ids": [
+            "E1"
+          ]
+        },
+        {
+          "statement": "No evidence of cardiomegaly or pulmonary vasculature abnormalities",
+          "evidence_ids": [
+            "E2"
+          ]
+        }
+      ],
+      "cross_modal_consistency_notes": "The findings from the calibrated CXR specialist and the visual assessment of the CXR images are consistent with a normal chest radiograph.",
+      "confidence": 0.82,
+      "doctor_consultation": {
+        "required": false,
+        "alert_level": "info",
+        "conflict_summary": "Cross-modal evidence is consistent with no acute abnormality; routine physician sign-off only.",
+        "recommended_next_exams": [
+          "Transthoracic echocardiography, BNP / NT-proBNP, and volume-status assessment",
+          "Correlate with inflammatory markers (WBC / CRP / procalcitonin) and repeat CXR in 4–6 weeks to confirm resolution"
+        ],
+        "questions_for_doctor": [
+          "Confirm symptoms are clinically stable with no further imaging needed?"
+        ]
+      }
+    }
+  },
+  "catalog": [
+    {
+      "study_id": "CXR_FRONTAL",
+      "modality": "CXR",
+      "view_or_phase": "frontal",
+      "exam_date": "2020-01-01",
+      "num_slices": null,
+      "description": "Frontal chest radiograph (PA/AP view)"
+    },
+    {
+      "study_id": "CXR_LATERAL",
+      "modality": "CXR",
+      "view_or_phase": "lateral",
+      "exam_date": "2020-01-01",
+      "num_slices": null,
+      "description": "Lateral chest radiograph"
+    }
+  ],
+  "planned_actions": [],
+  "retrieved_visuals": [
+    {
+      "path": "demo/precomputed_traces/iuxray_007_artifacts/r1_CXR_FRONTAL.png",
+      "caption": "R1 | CXR_FRONTAL (CXR: frontal)",
+      "study_id": "CXR_FRONTAL"
+    },
+    {
+      "path": "demo/precomputed_traces/iuxray_007_artifacts/r1_CXR_FRONTAL_gradcam.png",
+      "caption": "R1 | CXR_FRONTAL Grad-CAM: NEGATIVE screen (below calibrated threshold)",
+      "study_id": "CXR_FRONTAL"
+    }
+  ],
+  "specialist_outputs": [
+    {
+      "round": 1,
+      "tool": "TorchXRayVision",
+      "study_id": "CXR_FRONTAL",
+      "results": [
+        {
+          "pathology": "Mass",
+          "probability": 0.4248
+        },
+        {
+          "pathology": "Fibrosis",
+          "probability": 0.3682
+        },
+        {
+          "pathology": "Nodule",
+          "probability": 0.3149
+        },
+        {
+          "pathology": "Consolidation",
+          "probability": 0.2237
+        },
+        {
+          "pathology": "Emphysema",
+          "probability": 0.1921
+        },
+        {
+          "pathology": "Pleural_Thickening",
+          "probability": 0.1844
+        }
+      ]
+    }
+  ],
+  "trace_steps": [
+    "### Stage 1: Triage & Differential Planning *(0 images loaded, 2424 ms)*\n**Initial Differentials:**\n  - **Pneumonia** (*high*): Chest pain and a frontal chest radiograph are common symptoms and findings in pneumonia.\n  - **Pulmonary Embolism** (*high*): Chest pain and a frontal chest radiograph can be indicative of pulmonary embolism, especially if there are no other findings suggestive of pneumonia.\n\n**Planned Round 1 Actions:** `fetch_image_view(CXR_FRONTAL)`, `run_cxr_specialist(CXR_FRONTAL)`",
+    "### Stage 2 (Round 1): On-Demand Retrieval & Evidence Extraction\n**Tools Invoked:**\n- `fetch_image_view(CXR_FRONTAL)` → loaded CXR (frontal)\n- `run_cxr_specialist(CXR_FRONTAL)` → NEGATIVE screen (Mass: 0.42, Fibrosis: 0.37, Nodule: 0.31, Consolidation: 0.2...)\n\n**Structured Evidence Logged:**\n  - **`[E2]`** (CXR_FRONTAL / frontal): No evidence of cardiomegaly or pulmonary vasculature abnormalities.\n  - **`[E3]`** (CXR_FRONTAL / frontal): No focal opacities, consolidation, atelectasis, emphysema, or fibrosis observed.\n  - **`[E4]`** (CXR_FRONTAL / frontal): No pleural effusion noted at the costophrenic angles.",
+    "### Stage 3 (After Round 1): Cross-Modal Verifier\n- **Consistency:** The clinical history, imaging findings, and specialist probabilities are consistent. The clinical indication and symptoms align with the imaging findings, which are negative for cardiopulmonary abnormalities. The specialist probabilities are low for all pathologies, with the highest probability being 0.4248 for a Mass, which is still below the positive operating threshold.\n- **Conflicts Flagged:** None\n- **Decision:** **STOP & SYNTHESIZE (sufficient cross-modal evidence)** — Frontal CXR clear and calibrated TorchXRayVision screen negative (max acute=0.42) — stopping early.",
+    "### Stage 4: Grounded Report Synthesis *(2749 ms)*\n- Synthesized `3` cited finding claims and `2` impression claims.",
+    "### Stage 5: Grounding Guardrail & Efficiency Audit\n- **Studies Retrieved:** `1/2` | **Images Loaded:** `1` | **Tool Calls:** `3`\n- **Citation Grounding:** `100%` → `100%` (`0` repaired)\n- **Retrieval Precision / Recall:** `1.00` / `0.50`"
+  ],
+  "needs_followup": false,
+  "max_tool_rounds": 4,
+  "max_images": 8,
+  "language": "en",
+  "metrics": {
+    "tool_calls": 3,
+    "tool_rounds": 1,
+    "images_loaded": 1,
+    "total_tokens": 4800,
+    "tool_latency_ms": 4053.8,
+    "retrieval_precision": 1.0,
+    "retrieval_recall": 0.5,
+    "retrieval_f1": 0.6667,
+    "pre_guardrail_grounding_rate": 1.0,
+    "citation_grounding_rate": 1.0,
+    "total_claims": 5,
+    "citations_repaired": 0,
+    "studies_retrieved": 1,
+    "studies_available": 2
+  }
+}

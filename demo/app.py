@@ -625,6 +625,7 @@ def load_case_view(case_name: str, lang: str = "en", blind_mode: bool = True):
             None,
             gr.update(visible=False, value=None),
             gr.update(visible=False, value=None),
+            "",
         )
 
     manifest = CaseManifest.model_validate_json(manifest_path.read_text(encoding="utf-8"))
@@ -658,6 +659,15 @@ def load_case_view(case_name: str, lang: str = "en", blind_mode: bool = True):
         else "*Click **Run 5-Stage Diagnostic Agent** to stream reasoning live, populate the Cross-Modal Evidence Graph, generate Grad-CAM / 3-plane MPR / 3D lesion pins, Physician Advisory, and Follow-Up Q&A.*"
     )
 
+    top_status = (
+        f"**{'已準備就緒' if zh else 'Ready'}:** `{manifest.case_id}` — "
+        + (
+            ("支援 Instant Replay 快速回放，或直接即時執行。" if has_trace else "尚未有回放檔，點擊執行將自動啟動即時 5 階段 Agent 並儲存回放檔。")
+            if zh
+            else ("Instant Replay ready, or run Live 5-Stage Agent." if has_trace else "No saved replay yet — clicking Run will automatically run Live 5-Stage Agent & save it.")
+        )
+    )
+
     return (
         summary,
         status_md,
@@ -681,6 +691,7 @@ def load_case_view(case_name: str, lang: str = "en", blind_mode: bool = True):
         first_pacs_img,
         gr.update(visible=False, value=None),
         gr.update(visible=False, value=None),
+        top_status,
     )
 
 
@@ -745,6 +756,8 @@ def _format_outputs_for_state(
         dl_html_upd = gr.update(visible=False)
         dl_json_upd = gr.update(visible=False)
 
+    top_banner = f"**{'即時狀態' if lang == 'zh' else 'Status'}:** {status_banner}" if status_banner else ""
+
     return (
         status_md,
         visuals_out,
@@ -764,6 +777,7 @@ def _format_outputs_for_state(
         first_vis_img,
         dl_html_upd,
         dl_json_upd,
+        top_banner,
     )
 
 
@@ -778,27 +792,22 @@ def run_benchmark_case_stream(
     ct_invert: bool = False,
 ):
     """Stream each LangGraph stage live into the UI (or play back saved real trace instantaneously)."""
+    zh = lang == "zh"
     case_dir = _safe_case_dir(case_name)
     if case_dir is None:
+        gr.Warning("Invalid case name selected.")
         yield (
-            "Invalid case name.", [], gr.update(), gr.update(), "", "", "", "", "[]",
-            [], None, gr.update(), gr.update(), [], "", gr.update(),
+            gr.update(), gr.update(), gr.update(), gr.update(), "Invalid case name.", "", "", "", "[]",
+            [], None, gr.update(), gr.update(), gr.update(), gr.update(), gr.update(),
             gr.update(visible=False), gr.update(visible=False),
+            "**Error:** Invalid case name.",
         )
         return
     trace_path = TRACES_DIR / f"{case_dir.name}.json"
 
-    if mode == "Instant Replay (Saved Real Trace)":
-        if not trace_path.exists():
-            yield (
-                "", [], gr.update(), gr.update(),
-                f"No saved trace yet for `{case_name}`. Switch to **Live 5-Stage Agent** and click Run once—it will auto-save the replay trace!",
-                "", "", "", "[]", [], None, gr.update(), gr.update(), [], "", gr.update(),
-                gr.update(visible=False), gr.update(visible=False),
-            )
-            return
+    if mode == "Instant Replay (Saved Real Trace)" and trace_path.exists():
         final_state = json.loads(trace_path.read_text(encoding="utf-8"))
-        banner = "已載入 Instant Replay（已驗證真實模型軌跡）" if lang == "zh" else "Instant Replay loaded (verified real trace)"
+        banner = "已完成 Instant Replay（已驗證真實模型軌跡）" if zh else "Instant Replay loaded (verified real trace)"
         yield _format_outputs_for_state(
             case_dir,
             final_state,
@@ -814,16 +823,40 @@ def run_benchmark_case_stream(
         )
         return
 
+    # If Instant Replay was selected on a case without a saved trace yet, notify and automatically run Live & auto-save!
+    if mode == "Instant Replay (Saved Real Trace)" and not trace_path.exists():
+        info_msg = (
+            f"病例 {case_name} 尚未有已存軌跡 — 自動啟動即時 5 階段 Agent 並儲存供日後 Instant Replay 使用！"
+            if zh
+            else f"No saved replay trace for {case_name} yet — automatically running Live 5-Stage Agent and saving it for future Instant Replay!"
+        )
+        gr.Info(info_msg)
+        start_status = f"**{'即時狀態' if zh else 'Status'}:** {info_msg}"
+    else:
+        start_status = (
+            f"**即時狀態：** 正在啟動本地 5 階段診斷 Agent（`{case_name}`）— 階段 1/5 臨床分診規劃中..."
+            if zh
+            else f"**Status:** Running Live 5-Stage Diagnostic Agent on `{case_name}` — Stage 1/5 Triage Planning..."
+        )
+
+    # Immediate visual feedback right at the top without wiping existing gallery or catalog!
+    yield (
+        gr.update(), gr.update(), gr.update(), gr.update(), start_status, gr.update(), gr.update(), gr.update(), gr.update(),
+        gr.update(), gr.update(), gr.update(), gr.update(), gr.update(), gr.update(), gr.update(),
+        gr.update(visible=False), gr.update(visible=False),
+        start_status,
+    )
+
     try:
         artifacts_dir = TRACES_DIR / f"{case_name}_artifacts"
         latest_state: dict[str, Any] | None = None
-        labels = STAGE_LABELS_ZH if lang == "zh" else STAGE_LABELS
+        labels = STAGE_LABELS_ZH if zh else STAGE_LABELS
         for node_name, state in stream_case_diagnosis(case_dir=case_dir, artifacts_dir=artifacts_dir, language=lang):
             latest_state = state
             is_final = node_name == "grounding_guardrail"
             banner = labels.get(node_name, f"Completed `{node_name}`")
             if not is_final:
-                banner += " — 正在執行下一階段..." if lang == "zh" else " — running next stage..."
+                banner += " — 正在執行下一階段..." if zh else " — running next stage..."
             yield _format_outputs_for_state(
                 case_dir,
                 state,
@@ -837,14 +870,18 @@ def run_benchmark_case_stream(
                 ct_contrast=ct_contrast,
                 ct_invert=ct_invert,
             )
-        if latest_state is not None and lang == "en":
+        if latest_state is not None and (lang == "en" or not trace_path.exists()):
             save_trace_json(latest_state, trace_path)
     except Exception as exc:
+        err_msg = f"**Error running live agent:** `{type(exc).__name__}: {exc}`"
+        gr.Warning(f"Live agent error: {type(exc).__name__}: {exc}")
         yield (
-            "", [], gr.update(), gr.update(),
-            f"**Error running live agent:** `{type(exc).__name__}: {exc}`",
-            "", "", "", "[]", [], None, gr.update(), gr.update(), [], "", gr.update(),
+            gr.update(), gr.update(), gr.update(), gr.update(),
+            err_msg,
+            gr.update(), gr.update(), gr.update(), gr.update(),
+            gr.update(), gr.update(), gr.update(), gr.update(), gr.update(), gr.update(), gr.update(),
             gr.update(visible=False), gr.update(visible=False),
+            err_msg,
         )
 
 
@@ -995,6 +1032,7 @@ def build_demo() -> gr.Blocks:
                         scale=2,
                     )
                     run_btn = gr.Button("Run 5-Stage Diagnostic Agent", variant="primary", scale=2)
+                run_status_md = gr.Markdown("")
 
                 with gr.Row():
                     with gr.Column(scale=5):
@@ -1151,6 +1189,7 @@ def build_demo() -> gr.Blocks:
                     pacs_enhancer_img,
                     dl_html_btn,
                     dl_json_btn,
+                    run_status_md,
                 ]
                 run_outputs = [
                     retrieval_status_md,
@@ -1171,6 +1210,7 @@ def build_demo() -> gr.Blocks:
                     pacs_enhancer_img,
                     dl_html_btn,
                     dl_json_btn,
+                    run_status_md,
                 ]
 
                 case_dd.change(fn=load_case_view, inputs=[case_dd, lang_radio, blind_mode_cb], outputs=load_outputs)
