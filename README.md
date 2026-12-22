@@ -86,8 +86,8 @@ Evaluated across **25 real cases** spanning all five Track (9) scenarios (`8 Mul
 
 ### 2. Install & Pull Model
 ```bash
-git clone https://github.com/papo1205win-jpg/medcase-agent-pro.git
-cd medcase-agent-pro
+git clone -b pro https://github.com/papo1205win-jpg/medcase-agent.git
+cd medcase-agent
 uv sync --no-install-project
 ollama pull qwen2.5vl:7b
 ```
