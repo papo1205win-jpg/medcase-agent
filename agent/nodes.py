@@ -18,6 +18,7 @@ from agent.state import (
     Differential,
     EvidenceItem,
     FinalReport,
+    build_doctor_consultation,
 )
 from eval.metrics import (
     compute_citation_grounding,
@@ -41,6 +42,7 @@ class AgentGraphState(TypedDict):
     needs_followup: bool
     max_tool_rounds: int
     max_images: int
+    language: str
     metrics: dict[str, Any]
 
 
@@ -1058,6 +1060,15 @@ class MedCaseNodes:
                 "Focus strictly on the anatomical region, imaging phase/modality, and histopathology shown in this case — NEVER invent unrelated chest/lung findings.\n"
             )
 
+        lang = str(state.get("language") or "en")
+        lang_rule = (
+            "5. LANGUAGE: Write all clinical prose values (`primary_diagnosis`, `differential_diagnoses`, "
+            "`clinical_indication`, `comparison`, `statement`, `cross_modal_consistency_notes`) in professional "
+            "Traditional Chinese (繁體中文), while keeping JSON keys in English and exact evidence IDs like E1, E2.\n"
+            if lang == "zh"
+            else ""
+        )
+
         synth_sys = (
             "You are Stage 4 (Clinical Report Synthesizer) of a medical imaging diagnostic agent. "
             "Write a rigorous, concise, case-level radiology/pathology report strictly grounded in the Evidence Table.\n"
@@ -1065,7 +1076,8 @@ class MedCaseNodes:
             f"1. Every claim in `findings` and `impression` MUST cite at least one valid evidence_id from {valid_eids}.\n"
             f"{modality_rule}"
             "3. State a concrete, specific clinical primary_diagnosis matching the organ system and supported by the retrieved evidence and clinical history.\n"
-            "4. Include pertinent negatives when supported by the evidence.\n\n"
+            "4. Include pertinent negatives when supported by the evidence.\n"
+            f"{lang_rule}\n"
             "Return STRICT JSON ONLY:\n"
             '{"primary_diagnosis": "...", "differential_diagnoses": ["..."], "clinical_indication": "...", '
             '"comparison": "...", '
@@ -1176,6 +1188,9 @@ class MedCaseNodes:
                 if len(clean_ids) != len(claim.evidence_ids) or not clean_ids:
                     repaired_count += 1
                     claim.evidence_ids = clean_ids if clean_ids else [fallback_id]
+            case_state.final_report.doctor_consultation = build_doctor_consultation(
+                manifest, case_state, lang=str(state.get("language") or "en")
+            )
 
         post_grounding = compute_citation_grounding(case_state)
         retrieval_m = compute_retrieval_metrics(manifest, case_state)

@@ -12,7 +12,7 @@ from typing import Any
 
 from PIL import Image
 
-from agent.state import CaseManifest, CaseState
+from agent.state import CaseManifest, CaseState, build_doctor_consultation
 
 
 def _esc(val: object) -> str:
@@ -32,6 +32,8 @@ def _img_to_data_uri(img_path: Path, max_side: int = 440) -> str:
 def export_clinical_reports(
     final_state: dict[str, Any],
     out_dir: str | Path,
+    doctor_signoff: dict[str, Any] | None = None,
+    lang: str = "en",
 ) -> tuple[str, str]:
     """Write printable clinical HTML report and structured FHIR-style JSON bundle; return (html_path, json_path)."""
     export_root = Path(out_dir)
@@ -43,17 +45,24 @@ def export_clinical_reports(
     metrics = final_state.get("metrics") or {}
     specialists = final_state.get("specialist_outputs") or []
     ts = datetime.now().strftime("%Y-%m-%d %H:%M")
+    advisory = (
+        report.doctor_consultation
+        if (report and report.doctor_consultation)
+        else build_doctor_consultation(manifest, cs, lang=lang)
+    )
 
     # 1. Machine-readable FHIR-style JSON DiagnosticReport Bundle
     bundle = {
         "resourceType": "DiagnosticReport",
-        "status": "preliminary",
+        "status": "final" if doctor_signoff else "preliminary",
         "disclaimer": "Research & competition prototype only — not a certified medical device and not for clinical use.",
         "generatedAt": ts,
         "caseId": manifest.case_id,
         "datasetSource": manifest.dataset_source,
         "clinicalContext": manifest.clinical_context.model_dump(),
         "report": report.model_dump() if report else None,
+        "doctorConsultation": advisory.model_dump(),
+        "physicianSignOff": doctor_signoff,
         "evidenceTable": [e.model_dump() for e in cs.evidence_table],
         "specialistOutputs": specialists,
         "retrievalAudit": {
@@ -133,6 +142,31 @@ def export_clinical_reports(
     diffs_str = ", ".join(report.differential_diagnoses) if (report and report.differential_diagnoses) else "None listed"
     consist_str = report.cross_modal_consistency_notes if report else ""
 
+    adv_bg = {"urgent": "#fef2f2", "review_recommended": "#fffbeb", "info": "#f0fdf4"}[advisory.alert_level]
+    adv_border = {"urgent": "#dc2626", "review_recommended": "#d97706", "info": "#16a34a"}[advisory.alert_level]
+    adv_next_li = "".join(f"<li>{_esc(x)}</li>" for x in advisory.recommended_next_exams)
+    adv_q_li = "".join(f"<li>{_esc(x)}</li>" for x in advisory.questions_for_doctor)
+    signoff_html = ""
+    if doctor_signoff:
+        signoff_html = (
+            "<div style='margin-top:10px;padding:10px 14px;background:#ecfeff;border-left:4px solid #0891b2;border-radius:4px;font-size:13px'>"
+            f"<b>Attending Physician Sign-Off Archived:</b> {_esc(doctor_signoff.get('doctor_name', ''))} · "
+            f"<b>Decision:</b> <code>{_esc(doctor_signoff.get('decision', ''))}</code> · "
+            f"<b>Timestamp:</b> {_esc(doctor_signoff.get('submitted_at', ''))}<br/>"
+            f"<b>Clinical Comment:</b> {_esc(doctor_signoff.get('comment', '') or 'No additional comment.')}"
+            "</div>"
+        )
+    advisory_html = (
+        f"<h2>Human-in-the-Loop Physician Consultation &amp; Sign-Off</h2>"
+        f"<div style='background:{adv_bg};border-left:5px solid {adv_border};padding:12px 16px;border-radius:4px;font-size:13px'>"
+        f"<b>Alert Level:</b> <code>{_esc(advisory.alert_level.upper())}</code><br/>"
+        f"<b>Advisory Summary:</b> {_esc(advisory.conflict_summary)}"
+        + (f"<br/><b>Recommended Next Exams:</b><ul>{adv_next_li}</ul>" if adv_next_li else "")
+        + (f"<b>Questions for Attending Physician:</b><ul>{adv_q_li}</ul>" if adv_q_li else "")
+        + "</div>"
+        + signoff_html
+    )
+
     html_doc = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -193,6 +227,8 @@ def export_clinical_reports(
 <p style="font-size:13px">{_esc(consist_str)}</p>
 
 {spec_html}
+
+{advisory_html}
 
 <h2>Retrieved Visual Evidence &amp; Saliency Heatmaps</h2>
 <div class="vis-grid">{''.join(visual_cards) or '<p>No visual artifacts embedded.</p>'}</div>

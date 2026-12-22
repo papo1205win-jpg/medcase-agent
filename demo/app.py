@@ -1,11 +1,13 @@
-"""Accessible Gradio Demo UI for MedCase-Agent (Track 9):
+"""Accessible Gradio Demo UI for MedCase-Agent Pro (Track 9):
 - Live 5-stage streaming agent + Instant Replay
 - Interactive 3D Organ & Real CT Viewer (skin-free, continuous skeleton, true 3D XYZ HU nodule pins)
 - 2D CXR Grad-CAM saliency + Longitudinal Temporal Change Heatmaps
-- Interactive 2D Axial + 3-Plane Orthogonal CT MPR Scrubber + HU Window Switcher
+- Interactive 2D Axial + 3-Plane Orthogonal CT MPR Scrubber (+/- stepper, HU presets, PACS Brightness/Contrast/Invert)
+- 2D PACS Radiograph Enhancer (Brightness / Contrast / Negative Film Invert on any retrieved scan)
 - Interactive Cross-Modal Evidence Reasoning Graph
+- Human-in-the-Loop Physician Consultation Advisory & Attending Sign-Off (archived into HTML & FHIR JSON exports)
+- Blind Mode (Hide / Reveal Ground Truth) + Bilingual Switch (English / 繁體中文)
 - Evidence-Grounded Follow-Up Clinical Q&A Chat
-- 1-Click Printable Clinical Report (HTML / Print-to-PDF) & FHIR-style JSON Export
 """
 
 from __future__ import annotations
@@ -15,6 +17,7 @@ import re
 import shutil
 import sys
 import tempfile
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -24,7 +27,7 @@ if str(ROOT) not in sys.path:
 
 import gradio as gr
 import plotly.graph_objects as go
-from PIL import Image
+from PIL import Image, ImageEnhance, ImageOps
 
 from agent.graph import (
     answer_followup_question,
@@ -32,7 +35,13 @@ from agent.graph import (
     save_trace_json,
     stream_case_diagnosis,
 )
-from agent.state import CaseManifest, ClinicalContext, StudyItem
+from agent.state import (
+    CaseManifest,
+    CaseState,
+    ClinicalContext,
+    StudyItem,
+    build_doctor_consultation,
+)
 from tools.ct_processor import (
     WindowPreset,
     build_ct_montage,
@@ -48,6 +57,7 @@ CASES_DIR = ROOT / "data" / "cases"
 TRACES_DIR = ROOT / "demo" / "precomputed_traces"
 OUTPUTS_DIR = ROOT / "outputs"
 EXPORTS_DIR = ROOT / "outputs" / "exported_reports"
+SIGNOFF_STORE = EXPORTS_DIR / "doctor_signoffs.json"
 TRACES_DIR.mkdir(parents=True, exist_ok=True)
 EXPORTS_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -59,7 +69,192 @@ STAGE_LABELS = {
     "grounding_guardrail": "Stage 5/5: Grounding Guardrail & Audit complete",
 }
 
+STAGE_LABELS_ZH = {
+    "triage_planner": "階段 1/5：臨床分診與鑑別假設規劃完成（尚未載入影像）",
+    "execute_tools": "階段 2/5：按需影像檢索、專科視覺模型分析與證據萃取完成",
+    "cross_modal_verifier": "階段 3/5：跨模態一致性驗證與動態升級決策完成",
+    "synthesize_report": "階段 4/5：證據溯源病例級報告生成完成",
+    "grounding_guardrail": "階段 5/5：引用合規護欄與醫師會診警示審計完成",
+}
 
+
+# ---------------------------------------------------------------------------
+# Bilingual Helpers & Physician Sign-Off Persistence
+# ---------------------------------------------------------------------------
+def _header_md(lang: str) -> str:
+    if lang == "zh":
+        return (
+            "# MedCase-Agent Pro：多模態、多時序與 3D CT 病例級醫療診斷工作站\n"
+            "> **聲明：** 本系統僅供競賽與學術研究演示，非認證醫療器材，不可作為臨床診斷依據。"
+        )
+    return (
+        "# MedCase-Agent Pro: Multi-Modal, Longitudinal & 3D CT Diagnostic Workstation\n"
+        "> **Disclaimer:** Research & competition prototype only — not a certified medical device and not for clinical diagnosis."
+    )
+
+
+def _load_signoffs() -> dict[str, dict[str, Any]]:
+    if not SIGNOFF_STORE.exists():
+        return {}
+    try:
+        data = json.loads(SIGNOFF_STORE.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else {}
+    except Exception:
+        return {}
+
+
+def _save_signoff(case_id: str, record: dict[str, Any]) -> None:
+    data = _load_signoffs()
+    data[case_id] = record
+    SIGNOFF_STORE.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
+
+
+def _format_signoff_status(case_id: str, lang: str = "en") -> str:
+    rec = _load_signoffs().get(case_id)
+    zh = lang == "zh"
+    if not rec:
+        return (
+            "*尚未提交主治醫師覆核意見。*"
+            if zh
+            else "*No attending physician sign-off archived yet for this case.*"
+        )
+    dec_map = (
+        {
+            "agree": "同意 Agent 結論與建議",
+            "modify": "修正診斷結論",
+            "order_additional_exam": "加開進一步影像／活檢檢查",
+        }
+        if zh
+        else {
+            "agree": "Agree with Agent Conclusion",
+            "modify": "Modify Diagnosis",
+            "order_additional_exam": "Order Additional Exam / Biopsy",
+        }
+    )
+    dec_lbl = dec_map.get(rec.get("decision", ""), rec.get("decision", ""))
+    if zh:
+        return (
+            f"**已歸檔醫師覆核簽署：** `{rec.get('doctor_name', '')}` · "
+            f"**裁決：** `{dec_lbl}` · **時間：** `{rec.get('submitted_at', '')}`\n\n"
+            f"> **醫師臨床意見：** {rec.get('comment') or '（無補充備註）'}"
+        )
+    return (
+        f"**Archived Physician Sign-Off:** `{rec.get('doctor_name', '')}` · "
+        f"**Decision:** `{dec_lbl}` · **Saved:** `{rec.get('submitted_at', '')}`\n\n"
+        f"> **Attending Comment:** {rec.get('comment') or '(No additional comment)'}"
+    )
+
+
+def _format_advisory_markdown(state: dict[str, Any] | None, lang: str = "en") -> str:
+    zh = lang == "zh"
+    if not state or not state.get("case_state") or not state["case_state"].get("final_report"):
+        return (
+            "*完成 5 階段診斷後，系統將自動生成主治醫師會診警示、後續檢查建議與待確認問題。*"
+            if zh
+            else "*Run the 5-Stage Agent (Live or Instant Replay) to generate the Human-in-the-Loop Physician Consultation Advisory.*"
+        )
+    manifest = CaseManifest.model_validate(state["manifest"])
+    cs = CaseState.model_validate(state["case_state"])
+    advisory = build_doctor_consultation(manifest, cs, lang=lang)
+
+    badge_map = (
+        {
+            "urgent": "🔴 緊急會診警示 (URGENT)",
+            "review_recommended": "🟡 建議主治醫師覆核 (REVIEW RECOMMENDED)",
+            "info": "🟢 常規覆核簽署 (ROUTINE)",
+        }
+        if zh
+        else {
+            "urgent": "🔴 URGENT PHYSICIAN ALERT",
+            "review_recommended": "🟡 ATTENDING REVIEW RECOMMENDED",
+            "info": "🟢 ROUTINE SIGN-OFF",
+        }
+    )
+    lines = [
+        f"### {badge_map[advisory.alert_level]}",
+        f"- **{'會診摘要' if zh else 'Advisory Summary'}:** {advisory.conflict_summary}",
+    ]
+    if advisory.recommended_next_exams:
+        lines.append(f"- **{'建議後續檢查／處置' if zh else 'Recommended Next Workup'}:**")
+        for item in advisory.recommended_next_exams:
+            lines.append(f"  - {item}")
+    if advisory.questions_for_doctor:
+        lines.append(f"- **{'需主治醫師確認問題' if zh else 'Questions for Attending Physician'}:**")
+        for q in advisory.questions_for_doctor:
+            lines.append(f"  - {q}")
+    return "\n".join(lines)
+
+
+# ---------------------------------------------------------------------------
+# PACS Image Enhancement Helpers (Brightness / Contrast / Negative Invert)
+# ---------------------------------------------------------------------------
+def _apply_pacs_adjustments(
+    img: Image.Image | None,
+    brightness: float = 1.0,
+    contrast: float = 1.0,
+    invert: bool = False,
+) -> Image.Image | None:
+    if img is None:
+        return None
+    out = img.convert("RGB")
+    if abs(float(brightness) - 1.0) > 1e-3:
+        out = ImageEnhance.Brightness(out).enhance(float(brightness))
+    if abs(float(contrast) - 1.0) > 1e-3:
+        out = ImageEnhance.Contrast(out).enhance(float(contrast))
+    if invert:
+        out = ImageOps.invert(out)
+    return out
+
+
+def _safe_pacs_image_path(img_path_str: str) -> Path | None:
+    """Restrict 2D PACS enhancer file reads strictly to CASES_DIR or TRACES_DIR."""
+    if not img_path_str:
+        return None
+    try:
+        target = Path(img_path_str).resolve()
+    except Exception:
+        return None
+    allowed_roots = (CASES_DIR.resolve(), TRACES_DIR.resolve())
+    if target.exists() and any(target.is_relative_to(r) for r in allowed_roots):
+        return target
+    return None
+
+
+def update_pacs_2d_view(
+    img_path_str: str,
+    brightness: float,
+    contrast: float,
+    invert: bool,
+):
+    safe_p = _safe_pacs_image_path(img_path_str)
+    if safe_p is None:
+        return None
+    try:
+        img = Image.open(safe_p).convert("RGB")
+        return _apply_pacs_adjustments(img, brightness=brightness, contrast=contrast, invert=invert)
+    except Exception:
+        return None
+
+
+def on_gallery_select(
+    evt: gr.SelectData,
+    pacs_paths: list[str],
+    brightness: float,
+    contrast: float,
+    invert: bool,
+):
+    if not pacs_paths or evt.index is None:
+        return gr.update(), gr.update()
+    idx = int(evt.index)
+    if idx < 0 or idx >= len(pacs_paths):
+        return gr.update(), gr.update()
+    chosen = pacs_paths[idx]
+    return chosen, update_pacs_2d_view(chosen, brightness, contrast, invert)
+
+
+# ---------------------------------------------------------------------------
+# Case Discovery & Visual Loading
+# ---------------------------------------------------------------------------
 def list_available_cases() -> list[str]:
     if not CASES_DIR.exists():
         return []
@@ -104,8 +299,9 @@ def _extract_top_nodule_xy(state: dict[str, Any] | None) -> tuple[int | None, in
     return None, None
 
 
-def _load_study_preview_images(case_dir: Path, manifest: CaseManifest) -> list[tuple[Image.Image, str]]:
+def _load_study_preview_images(case_dir: Path, manifest: CaseManifest) -> tuple[list[tuple[Image.Image, str]], list[str]]:
     gallery: list[tuple[Image.Image, str]] = []
+    paths: list[str] = []
     for s in manifest.studies:
         fpath = case_dir / s.file_path
         if fpath.name.endswith((".nii", ".nii.gz")):
@@ -113,33 +309,62 @@ def _load_study_preview_images(case_dir: Path, manifest: CaseManifest) -> list[t
             if preview_png.exists():
                 img = Image.open(preview_png).convert("RGB")
                 gallery.append((img, f"[Preview] {s.study_id} | 3D CT Lung Montage ({s.num_slices or '?'} slices)"))
+                paths.append(str(preview_png))
             elif fpath.exists():
                 img, _ = build_ct_montage(fpath, window="lung", grid_size=3)
                 gallery.append((img, f"[Preview] {s.study_id} | 3D CT Lung Montage ({s.num_slices or '?'} slices)"))
+                paths.append("")
         elif fpath.exists():
             try:
                 img = Image.open(fpath).convert("RGB")
                 gallery.append((img, f"[Preview] {s.study_id} | {s.modality} ({s.view_or_phase}, {s.exam_date})"))
+                paths.append(str(fpath))
             except Exception:
                 continue
-    return gallery
+    return gallery, paths
 
 
-def _format_retrieval_status(manifest: CaseManifest, retrieved_ids: list[str] | None = None) -> str:
+def _format_clinical_summary(manifest: CaseManifest, has_trace: bool, lang: str = "en") -> str:
+    ctx = manifest.clinical_context
+    zh = lang == "zh"
+    replay_note = (
+        ("已有已驗證真實軌跡，支援 Instant Replay 零等待回放。" if has_trace else "執行一次即時模式即可自動儲存回放軌跡。")
+        if zh
+        else ("Saved real trace available for Instant Replay." if has_trace else "Run Live once to save Instant Replay trace.")
+    )
+    summary = (
+        f"### {'病例' if zh else 'Case'} `{manifest.case_id}` — *{manifest.dataset_source}*\n"
+        f"- **{'病患資訊' if zh else 'Patient'}:** {ctx.age or 'N/A'} / {ctx.sex or 'N/A'}\n"
+        f"- **{'主訴' if zh else 'Chief Complaint'}:** {ctx.chief_complaint}\n"
+        f"- **{'臨床病史' if zh else 'Clinical History'}:** {ctx.history}\n"
+        f"- **{'回放狀態' if zh else 'Replay Status'}:** {replay_note}\n"
+    )
+    if ctx.labs_and_vitals:
+        summary += f"- **{'檢驗／生命徵象' if zh else 'Labs/Vitals'}:** `{json.dumps(ctx.labs_and_vitals, ensure_ascii=False)}`\n"
+    return summary
+
+
+def _format_retrieval_status(manifest: CaseManifest, retrieved_ids: list[str] | None = None, lang: str = "en") -> str:
+    zh = lang == "zh"
     if retrieved_ids is None:
+        pend = "待按需檢索" if zh else "Pending"
         rows = [
-            f"| `{s.study_id}` | {s.modality} | {s.view_or_phase} | {s.exam_date} | Pending |"
+            f"| `{s.study_id}` | {s.modality} | {s.view_or_phase} | {s.exam_date} | {pend} |"
             for s in manifest.studies
         ]
     else:
         rset = set(retrieved_ids)
+        ret_lbl = "**已調閱 (RETRIEVED)**" if zh else "**RETRIEVED**"
+        skip_lbl = "已略過（節省呼叫）" if zh else "Skipped (saved call)"
         rows = [
-            f"| `{s.study_id}` | {s.modality} | {s.view_or_phase} | {s.exam_date} | **RETRIEVED** |"
-            if s.study_id in rset
-            else f"| `{s.study_id}` | {s.modality} | {s.view_or_phase} | {s.exam_date} | Skipped (saved call) |"
+            f"| `{s.study_id}` | {s.modality} | {s.view_or_phase} | {s.exam_date} | {ret_lbl if s.study_id in rset else skip_lbl} |"
             for s in manifest.studies
         ]
-    header = "| Study ID | Modality | View / Phase | Date | Agent Retrieval Status |\n| :--- | :--- | :--- | :--- | :--- |\n"
+    header = (
+        "| 檢查編號 | 模態 | 視角／期相 | 日期 | Agent 調閱狀態 |\n| :--- | :--- | :--- | :--- | :--- |\n"
+        if zh
+        else "| Study ID | Modality | View / Phase | Date | Agent Retrieval Status |\n| :--- | :--- | :--- | :--- | :--- |\n"
+    )
     return header + "\n".join(rows)
 
 
@@ -179,8 +404,9 @@ def _safe_nifti_path(nifti_path_str: str) -> Path | None:
     return None
 
 
-def _load_visuals_from_state(state: dict[str, Any]) -> list[tuple[Image.Image, str]]:
+def _load_visuals_from_state(state: dict[str, Any]) -> tuple[list[tuple[Image.Image, str]], list[str]]:
     visuals_out: list[tuple[Image.Image, str]] = []
+    paths_out: list[str] = []
     case_id = (state.get("manifest") or {}).get("case_id", "")
     for item in state.get("retrieved_visuals", []):
         raw_p = str(item.get("path", ""))
@@ -193,9 +419,10 @@ def _load_visuals_from_state(state: dict[str, Any]) -> list[tuple[Image.Image, s
         if p.exists():
             try:
                 visuals_out.append((Image.open(p).convert("RGB"), item.get("caption", p.name)))
+                paths_out.append(str(p))
             except Exception:
                 continue
-    return visuals_out
+    return visuals_out, paths_out
 
 
 # ---------------------------------------------------------------------------
@@ -207,15 +434,19 @@ def update_ct_slice_view(
     window: WindowPreset,
     view_mode: str,
     final_state: dict[str, Any] | None = None,
+    brightness: float = 1.0,
+    contrast: float = 1.0,
+    invert: bool = False,
 ):
     safe_p = _safe_nifti_path(nifti_path_str)
     if safe_p is None:
         return None
     if view_mode == "3-Plane MPR (Axial+Coronal+Sagittal)":
         nx, ny = _extract_top_nodule_xy(final_state)
-        return build_ct_mpr_view(safe_p, z_idx=int(slice_idx), x_idx=nx, y_idx=ny, window=window)
-    img, _, _ = render_ct_slice_with_hud(safe_p, slice_idx=int(slice_idx), window=window)
-    return img
+        raw_img = build_ct_mpr_view(safe_p, z_idx=int(slice_idx), x_idx=nx, y_idx=ny, window=window)
+    else:
+        raw_img, _, _ = render_ct_slice_with_hud(safe_p, slice_idx=int(slice_idx), window=window)
+    return _apply_pacs_adjustments(raw_img, brightness=brightness, contrast=contrast, invert=invert)
 
 
 def step_ct_slice(
@@ -225,13 +456,16 @@ def step_ct_slice(
     window: WindowPreset,
     view_mode: str,
     final_state: dict[str, Any] | None = None,
+    brightness: float = 1.0,
+    contrast: float = 1.0,
+    invert: bool = False,
 ):
     safe_p = _safe_nifti_path(nifti_path_str)
     if safe_p is None:
         return gr.update(), None
     max_z = max(0, int(load_nifti_volume(safe_p).shape[2]) - 1)
     new_z = max(0, min(max_z, int(slice_idx) + int(delta)))
-    img = update_ct_slice_view(str(safe_p), new_z, window, view_mode, final_state)
+    img = update_ct_slice_view(str(safe_p), new_z, window, view_mode, final_state, brightness, contrast, invert)
     return gr.update(value=new_z), img
 
 
@@ -242,40 +476,131 @@ def jump_to_agent_slice(
     window: WindowPreset,
     view_mode: str,
     final_state: dict[str, Any] | None = None,
+    brightness: float = 1.0,
+    contrast: float = 1.0,
+    invert: bool = False,
 ):
     safe_p = _safe_nifti_path(nifti_path_str)
     if safe_p is None or not agent_slices:
         return gr.update(), None
     idx = min(rank_zero_based, len(agent_slices) - 1)
     target_z = int(agent_slices[idx])
-    img = update_ct_slice_view(str(safe_p), target_z, window, view_mode, final_state)
+    img = update_ct_slice_view(str(safe_p), target_z, window, view_mode, final_state, brightness, contrast, invert)
     return gr.update(value=target_z), img
 
 
 # ---------------------------------------------------------------------------
-# Follow-Up Evidence-Grounded Q&A Handler
+# Follow-Up Q&A, Blind Mode, Bilingual & Physician Sign-Off Handlers
 # ---------------------------------------------------------------------------
-def handle_followup_chat(question: str, history: list[dict[str, str]] | None, active_state: dict[str, Any] | None):
+def handle_followup_chat(
+    question: str,
+    history: list[dict[str, str]] | None,
+    active_state: dict[str, Any] | None,
+    lang: str = "en",
+):
     hist = list(history or [])
     q = (question or "").strip()
     if not q:
         return hist, ""
     hist.append({"role": "user", "content": q})
     try:
-        answer = answer_followup_question(active_state or {}, question=q, chat_history=hist[:-1])
+        answer = answer_followup_question(active_state or {}, question=q, chat_history=hist[:-1], language=lang)
     except Exception as exc:
         answer = f"Could not reach local Ollama to answer follow-up question: `{type(exc).__name__}: {exc}`"
     hist.append({"role": "assistant", "content": answer})
     return hist, ""
 
 
+def toggle_blind_mode(active_state: dict[str, Any] | None, blind_mode: bool, lang: str):
+    if not active_state or not active_state.get("case_state") or not active_state["case_state"].get("final_report"):
+        return ""
+    return format_report_markdown(active_state, blind_mode=blind_mode, lang=lang)
+
+
+def switch_language_ui(
+    lang: str,
+    case_name: str,
+    active_state: dict[str, Any] | None,
+    blind_mode: bool,
+):
+    zh = lang == "zh"
+    header = _header_md(lang)
+    run_btn_upd = gr.update(value="啟動 5 階段自主診斷 Agent" if zh else "Run 5-Stage Diagnostic Agent")
+    blind_upd = gr.update(
+        label="盲測模式（隱藏真實醫師參考答案）" if zh else "Blind Mode (Hide Ground Truth during Demo)"
+    )
+    q1_upd = gr.update(value="為什麼 Agent 跳過了未調閱的歷史影像？" if zh else "Why did the agent skip unretrieved views?")
+    q2_upd = gr.update(value="請附 [E#] 引用總結支持診斷的最強證據" if zh else "Summarize the strongest evidence supporting the diagnosis")
+    q3_upd = gr.update(value="依目前證據建議什麼後續追蹤檢查？" if zh else "What clinical follow-up or next test is recommended?")
+    sign_btn_upd = gr.update(value="歸檔主治醫師簽署並更新匯出報告" if zh else "Archive Physician Sign-Off & Refresh Export")
+
+    case_dir = _safe_case_dir(case_name)
+    clinical_md = ""
+    status_md = ""
+    if case_dir and (case_dir / "case.json").exists():
+        manifest = CaseManifest.model_validate_json((case_dir / "case.json").read_text(encoding="utf-8"))
+        has_trace = (TRACES_DIR / f"{case_name}.json").exists()
+        clinical_md = _format_clinical_summary(manifest, has_trace=has_trace, lang=lang)
+        ret_ids = active_state["case_state"].get("retrieved_study_ids") if active_state else None
+        status_md = _format_retrieval_status(manifest, retrieved_ids=ret_ids, lang=lang)
+
+    report_md = (
+        format_report_markdown(active_state, blind_mode=blind_mode, lang=lang)
+        if (active_state and active_state.get("case_state", {}).get("final_report"))
+        else ""
+    )
+    advisory_md = _format_advisory_markdown(active_state, lang=lang)
+    signoff_md = _format_signoff_status(case_name, lang=lang)
+    return (
+        header,
+        run_btn_upd,
+        blind_upd,
+        q1_upd,
+        q2_upd,
+        q3_upd,
+        sign_btn_upd,
+        clinical_md,
+        status_md,
+        report_md,
+        advisory_md,
+        signoff_md,
+    )
+
+
+def submit_doctor_signoff(
+    case_name: str,
+    doctor_name: str,
+    decision: str,
+    comment: str,
+    active_state: dict[str, Any] | None,
+    lang: str,
+):
+    safe_dir = _safe_case_dir(case_name)
+    cid = safe_dir.name if safe_dir else "unknown_case"
+    rec = {
+        "case_id": cid,
+        "doctor_name": (doctor_name or "").strip() or ("陳主治醫師" if lang == "zh" else "Dr. Chen (Attending)"),
+        "decision": decision or "agree",
+        "comment": (comment or "").strip(),
+        "submitted_at": datetime.now().strftime("%Y-%m-%d %H:%M"),
+    }
+    _save_signoff(cid, rec)
+    status_md = _format_signoff_status(cid, lang=lang)
+
+    if active_state and active_state.get("case_state", {}).get("final_report"):
+        html_path, json_path = export_clinical_reports(active_state, EXPORTS_DIR, doctor_signoff=rec, lang=lang)
+        return status_md, gr.update(value=html_path, visible=True), gr.update(value=json_path, visible=True)
+    return status_md, gr.update(), gr.update()
+
+
 # ---------------------------------------------------------------------------
 # Benchmark Case Loading & Streaming Execution
 # ---------------------------------------------------------------------------
-def load_case_view(case_name: str):
+def load_case_view(case_name: str, lang: str = "en", blind_mode: bool = True):
     case_dir = _safe_case_dir(case_name)
     manifest_path = (case_dir / "case.json") if case_dir is not None else None
     empty_graph = build_evidence_graph_figure(None)
+    zh = lang == "zh"
     if case_dir is None or manifest_path is None or not manifest_path.exists():
         return (
             "No case manifest found.",
@@ -285,6 +610,8 @@ def load_case_view(case_name: str):
             empty_graph,
             "",
             "",
+            _format_advisory_markdown(None, lang=lang),
+            _format_signoff_status("", lang=lang),
             "[]",
             gr.update(visible=False),
             "",
@@ -293,28 +620,22 @@ def load_case_view(case_name: str):
             [],
             gr.update(minimum=0, maximum=100, value=50),
             None,
+            [],
+            "",
+            None,
             gr.update(visible=False, value=None),
             gr.update(visible=False, value=None),
         )
 
     manifest = CaseManifest.model_validate_json(manifest_path.read_text(encoding="utf-8"))
-    ctx = manifest.clinical_context
     has_trace = (TRACES_DIR / f"{case_name}.json").exists()
-    replay_note = "Saved real trace available for Instant Replay." if has_trace else "Run Live once to save Instant Replay trace."
-
-    summary = (
-        f"### Case `{manifest.case_id}` — *{manifest.dataset_source}*\n"
-        f"- **Patient:** {ctx.age or 'N/A'} / {ctx.sex or 'N/A'}\n"
-        f"- **Chief Complaint:** {ctx.chief_complaint}\n"
-        f"- **Clinical History:** {ctx.history}\n"
-        f"- **Replay Status:** {replay_note}\n"
-    )
-    if ctx.labs_and_vitals:
-        summary += f"- **Labs/Vitals:** `{json.dumps(ctx.labs_and_vitals, ensure_ascii=False)}`\n"
-
-    status_md = _format_retrieval_status(manifest, retrieved_ids=None)
-    gallery = _load_study_preview_images(case_dir, manifest)
+    summary = _format_clinical_summary(manifest, has_trace=has_trace, lang=lang)
+    status_md = _format_retrieval_status(manifest, retrieved_ids=None, lang=lang)
+    gallery, preview_paths = _load_study_preview_images(case_dir, manifest)
     fig_3d = build_case_3d_figure(case_dir, manifest, final_state=None)
+
+    first_pacs_path = next((p for p in preview_paths if p), "")
+    first_pacs_img = update_pacs_2d_view(first_pacs_path, 1.0, 1.0, False) if first_pacs_path else None
 
     nifti_path = _find_nifti_in_case(case_dir, manifest)
     if nifti_path is not None:
@@ -331,14 +652,22 @@ def load_case_view(case_name: str):
         nifti_str = ""
         slider_upd = gr.update(minimum=0, maximum=100, value=50)
 
+    hint = (
+        "*點擊上方 **啟動 5 階段自主診斷 Agent** 即時串流推理軌跡、生成跨模態證據圖、Grad-CAM / 3 平面 MPR / 3D 病灶標註，並啟用主治醫師會診與追問功能。*"
+        if zh
+        else "*Click **Run 5-Stage Diagnostic Agent** to stream reasoning live, populate the Cross-Modal Evidence Graph, generate Grad-CAM / 3-plane MPR / 3D lesion pins, Physician Advisory, and Follow-Up Q&A.*"
+    )
+
     return (
         summary,
         status_md,
         gallery,
         fig_3d,
         empty_graph,
-        "*Click **Run 5-Stage Diagnostic Agent** to stream reasoning live, populate the Cross-Modal Evidence Graph, generate Grad-CAM / 3-plane MPR / 3D lesion pins, and enable Follow-Up Q&A.*",
+        hint,
         "",
+        _format_advisory_markdown(None, lang=lang),
+        _format_signoff_status(manifest.case_id, lang=lang),
         "[]",
         ct_group_upd,
         nifti_str,
@@ -347,6 +676,9 @@ def load_case_view(case_name: str):
         [],
         slider_upd,
         ct_img,
+        preview_paths,
+        first_pacs_path,
+        first_pacs_img,
         gr.update(visible=False, value=None),
         gr.update(visible=False, value=None),
     )
@@ -359,37 +691,54 @@ def _format_outputs_for_state(
     status_banner: str = "",
     rebuild_3d: bool = True,
     export_files: bool = False,
+    lang: str = "en",
+    blind_mode: bool = True,
+    ct_brightness: float = 1.0,
+    ct_contrast: float = 1.0,
+    ct_invert: bool = False,
 ):
     manifest = CaseManifest.model_validate(state["manifest"])
     retrieved_ids = state["case_state"].get("retrieved_study_ids", [])
-    status_md = _format_retrieval_status(manifest, retrieved_ids=retrieved_ids)
-    visuals_out = _load_visuals_from_state(state)
+    status_md = _format_retrieval_status(manifest, retrieved_ids=retrieved_ids, lang=lang)
+    visuals_out, visual_paths = _load_visuals_from_state(state)
 
     fig_3d = build_case_3d_figure(case_dir, manifest, final_state=state) if rebuild_3d else gr.update()
     ev_graph = build_evidence_graph_figure(state) if rebuild_3d else gr.update()
 
     steps = list(state.get("trace_steps", []))
     if status_banner:
-        steps = [f"**Live Status:** {status_banner}"] + steps
+        steps = [f"**{'即時狀態' if lang == 'zh' else 'Live Status'}:** {status_banner}"] + steps
     trace_md = "\n\n---\n\n".join(steps) or "Starting 5-stage diagnostic pipeline..."
 
     has_report = state.get("case_state", {}).get("final_report") is not None
-    report_md = format_report_markdown(state) if has_report else "*Synthesizing evidence-grounded report after cross-modal verification...*"
+    report_md = (
+        format_report_markdown(state, blind_mode=blind_mode, lang=lang)
+        if has_report
+        else ("*正在彙整跨模態證據並撰寫報告...*" if lang == "zh" else "*Synthesizing evidence-grounded report after cross-modal verification...*")
+    )
+    advisory_md = _format_advisory_markdown(state if has_report else None, lang=lang)
+    signoff_rec = _load_signoffs().get(manifest.case_id)
+    signoff_md = _format_signoff_status(manifest.case_id, lang=lang)
     spec_json = json.dumps(state.get("specialist_outputs", []), indent=2, ensure_ascii=False)
 
     agent_slices = _extract_biomedclip_slices(state)
     nifti_path = _find_nifti_in_case(case_dir, manifest)
     if nifti_path is not None and agent_slices:
         top_z = agent_slices[0]
-        ct_img = update_ct_slice_view(str(nifti_path), top_z, "lung", ct_view_mode, state)
+        ct_img = update_ct_slice_view(
+            str(nifti_path), top_z, "lung", ct_view_mode, state, ct_brightness, ct_contrast, ct_invert
+        )
         slider_upd = gr.update(value=top_z)
         ct_img_upd = ct_img
     else:
         slider_upd = gr.update()
         ct_img_upd = gr.update()
 
+    first_vis_path = next((p for p in visual_paths if p), "")
+    first_vis_img = update_pacs_2d_view(first_vis_path, 1.0, 1.0, False) if first_vis_path else gr.update()
+
     if export_files and has_report:
-        html_path, json_path = export_clinical_reports(state, EXPORTS_DIR)
+        html_path, json_path = export_clinical_reports(state, EXPORTS_DIR, doctor_signoff=signoff_rec, lang=lang)
         dl_html_upd = gr.update(value=html_path, visible=True)
         dl_json_upd = gr.update(value=json_path, visible=True)
     else:
@@ -403,23 +752,38 @@ def _format_outputs_for_state(
         ev_graph,
         trace_md,
         report_md,
+        advisory_md,
+        signoff_md,
         spec_json,
         agent_slices,
         state if has_report else None,
         slider_upd,
         ct_img_upd,
+        visual_paths,
+        first_vis_path,
+        first_vis_img,
         dl_html_upd,
         dl_json_upd,
     )
 
 
-def run_benchmark_case_stream(case_name: str, mode: str, ct_view_mode: str):
+def run_benchmark_case_stream(
+    case_name: str,
+    mode: str,
+    ct_view_mode: str,
+    lang: str = "en",
+    blind_mode: bool = True,
+    ct_brightness: float = 1.0,
+    ct_contrast: float = 1.0,
+    ct_invert: bool = False,
+):
     """Stream each LangGraph stage live into the UI (or play back saved real trace instantaneously)."""
     case_dir = _safe_case_dir(case_name)
     if case_dir is None:
         yield (
-            "Invalid case name.", [], gr.update(), gr.update(), "", "", "[]",
-            [], None, gr.update(), gr.update(), gr.update(visible=False), gr.update(visible=False),
+            "Invalid case name.", [], gr.update(), gr.update(), "", "", "", "", "[]",
+            [], None, gr.update(), gr.update(), [], "", gr.update(),
+            gr.update(visible=False), gr.update(visible=False),
         )
         return
     trace_path = TRACES_DIR / f"{case_dir.name}.json"
@@ -429,29 +793,37 @@ def run_benchmark_case_stream(case_name: str, mode: str, ct_view_mode: str):
             yield (
                 "", [], gr.update(), gr.update(),
                 f"No saved trace yet for `{case_name}`. Switch to **Live 5-Stage Agent** and click Run once—it will auto-save the replay trace!",
-                "", "[]", [], None, gr.update(), gr.update(), gr.update(visible=False), gr.update(visible=False),
+                "", "", "", "[]", [], None, gr.update(), gr.update(), [], "", gr.update(),
+                gr.update(visible=False), gr.update(visible=False),
             )
             return
         final_state = json.loads(trace_path.read_text(encoding="utf-8"))
+        banner = "已載入 Instant Replay（已驗證真實模型軌跡）" if lang == "zh" else "Instant Replay loaded (verified real trace)"
         yield _format_outputs_for_state(
             case_dir,
             final_state,
             ct_view_mode=ct_view_mode,
-            status_banner="Instant Replay loaded (verified real trace)",
+            status_banner=banner,
             rebuild_3d=True,
             export_files=True,
+            lang=lang,
+            blind_mode=blind_mode,
+            ct_brightness=ct_brightness,
+            ct_contrast=ct_contrast,
+            ct_invert=ct_invert,
         )
         return
 
     try:
         artifacts_dir = TRACES_DIR / f"{case_name}_artifacts"
         latest_state: dict[str, Any] | None = None
-        for node_name, state in stream_case_diagnosis(case_dir=case_dir, artifacts_dir=artifacts_dir):
+        labels = STAGE_LABELS_ZH if lang == "zh" else STAGE_LABELS
+        for node_name, state in stream_case_diagnosis(case_dir=case_dir, artifacts_dir=artifacts_dir, language=lang):
             latest_state = state
             is_final = node_name == "grounding_guardrail"
-            banner = STAGE_LABELS.get(node_name, f"Completed `{node_name}`")
+            banner = labels.get(node_name, f"Completed `{node_name}`")
             if not is_final:
-                banner += " — running next stage..."
+                banner += " — 正在執行下一階段..." if lang == "zh" else " — running next stage..."
             yield _format_outputs_for_state(
                 case_dir,
                 state,
@@ -459,14 +831,20 @@ def run_benchmark_case_stream(case_name: str, mode: str, ct_view_mode: str):
                 status_banner=banner,
                 rebuild_3d=is_final,
                 export_files=is_final,
+                lang=lang,
+                blind_mode=blind_mode,
+                ct_brightness=ct_brightness,
+                ct_contrast=ct_contrast,
+                ct_invert=ct_invert,
             )
-        if latest_state is not None:
+        if latest_state is not None and lang == "en":
             save_trace_json(latest_state, trace_path)
     except Exception as exc:
         yield (
             "", [], gr.update(), gr.update(),
             f"**Error running live agent:** `{type(exc).__name__}: {exc}`",
-            "", "[]", [], None, gr.update(), gr.update(), gr.update(visible=False), gr.update(visible=False),
+            "", "", "", "[]", [], None, gr.update(), gr.update(), [], "", gr.update(),
+            gr.update(visible=False), gr.update(visible=False),
         )
 
 
@@ -497,11 +875,12 @@ def run_custom_upload_stream(
     history: str,
     modality_hint: str,
     uploaded_files: list[str] | None,
+    lang: str = "en",
 ):
     if not uploaded_files:
         yield (
             "Please upload at least one image (`.png`, `.jpg`) or 3D CT volume (`.nii.gz`).",
-            [], None, build_evidence_graph_figure(None), "", "", "[]",
+            [], None, build_evidence_graph_figure(None), "", "", "", "[]",
             gr.update(visible=False), gr.update(visible=False),
         )
         return
@@ -548,20 +927,21 @@ def run_custom_upload_stream(
     (tmp_case / "case.json").write_text(manifest.model_dump_json(indent=2), encoding="utf-8")
 
     try:
-        for node_name, state in stream_case_diagnosis(case_dir=tmp_case, artifacts_dir=tmp_case / "artifacts"):
+        labels = STAGE_LABELS_ZH if lang == "zh" else STAGE_LABELS
+        for node_name, state in stream_case_diagnosis(case_dir=tmp_case, artifacts_dir=tmp_case / "artifacts", language=lang):
             is_final = node_name == "grounding_guardrail"
-            banner = STAGE_LABELS.get(node_name, f"Completed `{node_name}`")
+            banner = labels.get(node_name, f"Completed `{node_name}`")
             if not is_final:
-                banner += " — running next stage..."
+                banner += " — 正在執行下一階段..." if lang == "zh" else " — running next stage..."
             out = _format_outputs_for_state(
-                tmp_case, state, status_banner=banner, rebuild_3d=is_final, export_files=is_final
+                tmp_case, state, status_banner=banner, rebuild_3d=is_final, export_files=is_final, lang=lang, blind_mode=True
             )
-            yield out[0], out[1], out[2], out[3], out[4], out[5], out[6], out[11], out[12]
+            yield out[0], out[1], out[2], out[3], out[4], out[5], out[6], out[8], out[16], out[17]
     except Exception as exc:
         yield (
             "", [], None, build_evidence_graph_figure(None),
             f"**Error running uploaded case:** `{type(exc).__name__}: {exc}`",
-            "", "[]", gr.update(visible=False), gr.update(visible=False),
+            "", "", "[]", gr.update(visible=False), gr.update(visible=False),
         )
 
 
@@ -570,20 +950,24 @@ def build_demo() -> gr.Blocks:
     default_case = "ct3d_002" if "ct3d_002" in cases else (cases[0] if cases else "")
 
     with gr.Blocks(title="MedCase-Agent Pro — Track 9 Interactive 3D & MPR Workstation") as demo:
-        gr.Markdown(
-            "# MedCase-Agent Pro: Multi-Modal, Longitudinal & 3D CT Diagnostic Workstation\n"
-            "> **Disclaimer:** Research & competition prototype only — not a certified medical device and not for clinical diagnosis."
-        )
+        header_md = gr.Markdown(_header_md("en"))
 
         # Hidden session states
         active_nifti_state = gr.State(value="")
         agent_ct_slices_state = gr.State(value=[])
         active_final_state = gr.State(value=None)
+        active_pacs_paths_state = gr.State(value=[])
+        active_pacs_img_path_state = gr.State(value="")
 
         with gr.Tabs():
             with gr.Tab("Benchmark Cases & Interactive 3D Organ Viewer"):
                 with gr.Row():
-                    case_dd = gr.Dropdown(choices=cases, value=default_case, label="Select Benchmark Case (CXR / 3D CT / Imaging+Pathology / Temporal)")
+                    case_dd = gr.Dropdown(
+                        choices=cases,
+                        value=default_case,
+                        label="Select Benchmark Case (CXR / 3D CT / Multi-Phase CT / Imaging+Pathology / Longitudinal)",
+                        scale=3,
+                    )
                     mode_radio = gr.Radio(
                         choices=[
                             "Live 5-Stage Agent (Local Ollama)",
@@ -591,8 +975,21 @@ def build_demo() -> gr.Blocks:
                         ],
                         value="Live 5-Stage Agent (Local Ollama)",
                         label="Execution Mode",
+                        scale=2,
                     )
-                    run_btn = gr.Button("Run 5-Stage Diagnostic Agent", variant="primary")
+                    lang_radio = gr.Radio(
+                        choices=[("English", "en"), ("繁體中文", "zh")],
+                        value="en",
+                        label="Language / 語言",
+                        scale=1,
+                    )
+                with gr.Row():
+                    blind_mode_cb = gr.Checkbox(
+                        value=True,
+                        label="Blind Mode (Hide Ground Truth during Demo)",
+                        scale=2,
+                    )
+                    run_btn = gr.Button("Run 5-Stage Diagnostic Agent", variant="primary", scale=2)
 
                 with gr.Row():
                     with gr.Column(scale=5):
@@ -624,6 +1021,15 @@ def build_demo() -> gr.Blocks:
                             with gr.Row():
                                 jump_s1_btn = gr.Button("Jump to Nodule / Slice #1", size="sm", scale=1)
                                 jump_s2_btn = gr.Button("Slice #2", size="sm", scale=1)
+                                ct_pacs_reset_btn = gr.Button("Reset PACS", size="sm", scale=1)
+                            with gr.Row():
+                                ct_bright_slider = gr.Slider(
+                                    minimum=0.5, maximum=1.8, step=0.05, value=1.0, label="Brightness", scale=2
+                                )
+                                ct_contrast_slider = gr.Slider(
+                                    minimum=0.5, maximum=2.2, step=0.05, value=1.0, label="Contrast", scale=2
+                                )
+                                ct_invert_cb = gr.Checkbox(value=False, label="Invert (Negative)", scale=1)
                             ct_slice_img = gr.Image(
                                 label="Live Orthogonal MPR / 2D CT Viewer", type="pil", height=360
                             )
@@ -632,11 +1038,26 @@ def build_demo() -> gr.Blocks:
                         clinical_md = gr.Markdown(label="Clinical History")
                         retrieval_status_md = gr.Markdown(label="Retrieved vs. Skipped Studies")
                         study_gallery = gr.Gallery(
-                            label="Retrieved Visual Evidence (CXR Grad-CAM / 3-Plane MPR / Temporal Change Map / Pathology)",
+                            label="Retrieved Visual Evidence (Click any image to inspect in PACS Enhancer below)",
                             columns=2,
-                            height=340,
+                            height=320,
                             object_fit="contain",
                         )
+                        with gr.Accordion("2D PACS Radiograph / Scan Enhancer (Brightness · Contrast · Negative Invert)", open=False):
+                            with gr.Row():
+                                pacs_bright_slider = gr.Slider(
+                                    minimum=0.5, maximum=1.8, step=0.05, value=1.0, label="Brightness", scale=2
+                                )
+                                pacs_contrast_slider = gr.Slider(
+                                    minimum=0.5, maximum=2.2, step=0.05, value=1.0, label="Contrast", scale=2
+                                )
+                                pacs_invert_cb = gr.Checkbox(value=False, label="Invert", scale=1)
+                                pacs_reset_btn = gr.Button("Reset", size="sm", scale=0, min_width=64)
+                            pacs_enhancer_img = gr.Image(
+                                label="PACS Enhanced 2D View (CXR / CT / MRI / Pathology)",
+                                type="pil",
+                                height=320,
+                            )
 
                 # Interactive Cross-Modal Evidence Reasoning Graph
                 evidence_graph_plot = gr.Plot(
@@ -661,6 +1082,31 @@ def build_demo() -> gr.Blocks:
                                 "Download FHIR-Style JSON Bundle",
                                 visible=False,
                             )
+                        with gr.Group():
+                            advisory_md = gr.Markdown(_format_advisory_markdown(None, "en"))
+                            with gr.Row():
+                                doctor_name_in = gr.Textbox(
+                                    value="Dr. Chen (Attending)",
+                                    label="Attending Physician / 主治醫師",
+                                    scale=1,
+                                )
+                                doctor_decision_radio = gr.Radio(
+                                    choices=[
+                                        ("Agree / 同意結論", "agree"),
+                                        ("Modify / 修正診斷", "modify"),
+                                        ("Order Exam / 加開檢查", "order_additional_exam"),
+                                    ],
+                                    value="agree",
+                                    label="Clinical Decision / 醫師裁決",
+                                    scale=2,
+                                )
+                            doctor_comment_in = gr.Textbox(
+                                placeholder="Optional clinical verification note or follow-up order... / 輸入臨床會診意見...",
+                                label="Physician Comment / 醫師會診備註",
+                                lines=2,
+                            )
+                            signoff_btn = gr.Button("Archive Physician Sign-Off & Refresh Export", variant="secondary", size="sm")
+                            signoff_status_md = gr.Markdown(_format_signoff_status(default_case, "en"))
 
                 # Evidence-Grounded Follow-Up Clinical Q&A Section
                 with gr.Accordion("Ask Follow-Up Clinical Questions (Evidence-Grounded Consultation)", open=True):
@@ -685,6 +1131,8 @@ def build_demo() -> gr.Blocks:
                     evidence_graph_plot,
                     trace_md,
                     report_md,
+                    advisory_md,
+                    signoff_status_md,
                     specialist_code,
                     ct_scrubber_group,
                     active_nifti_state,
@@ -693,6 +1141,9 @@ def build_demo() -> gr.Blocks:
                     qa_chatbot,
                     ct_slice_slider,
                     ct_slice_img,
+                    active_pacs_paths_state,
+                    active_pacs_img_path_state,
+                    pacs_enhancer_img,
                     dl_html_btn,
                     dl_json_btn,
                 ]
@@ -703,70 +1154,176 @@ def build_demo() -> gr.Blocks:
                     evidence_graph_plot,
                     trace_md,
                     report_md,
+                    advisory_md,
+                    signoff_status_md,
                     specialist_code,
                     agent_ct_slices_state,
                     active_final_state,
                     ct_slice_slider,
                     ct_slice_img,
+                    active_pacs_paths_state,
+                    active_pacs_img_path_state,
+                    pacs_enhancer_img,
                     dl_html_btn,
                     dl_json_btn,
                 ]
 
-                case_dd.change(fn=load_case_view, inputs=case_dd, outputs=load_outputs)
+                case_dd.change(fn=load_case_view, inputs=[case_dd, lang_radio, blind_mode_cb], outputs=load_outputs)
                 run_btn.click(
                     fn=run_benchmark_case_stream,
-                    inputs=[case_dd, mode_radio, ct_view_radio],
+                    inputs=[
+                        case_dd,
+                        mode_radio,
+                        ct_view_radio,
+                        lang_radio,
+                        blind_mode_cb,
+                        ct_bright_slider,
+                        ct_contrast_slider,
+                        ct_invert_cb,
+                    ],
                     outputs=run_outputs,
                 )
-                demo.load(fn=load_case_view, inputs=case_dd, outputs=load_outputs)
+                demo.load(fn=load_case_view, inputs=[case_dd, lang_radio, blind_mode_cb], outputs=load_outputs)
 
-                # Interactive CT MPR & slice scrubbing
-                for ctrl in (ct_slice_slider, ct_window_radio, ct_view_radio):
-                    ctrl.change(
-                        fn=update_ct_slice_view,
-                        inputs=[active_nifti_state, ct_slice_slider, ct_window_radio, ct_view_radio, active_final_state],
-                        outputs=ct_slice_img,
-                    )
+                # Blind Mode & Bilingual Live Toggles
+                blind_mode_cb.change(
+                    fn=toggle_blind_mode,
+                    inputs=[active_final_state, blind_mode_cb, lang_radio],
+                    outputs=report_md,
+                )
+                lang_radio.change(
+                    fn=switch_language_ui,
+                    inputs=[lang_radio, case_dd, active_final_state, blind_mode_cb],
+                    outputs=[
+                        header_md,
+                        run_btn,
+                        blind_mode_cb,
+                        q1_btn,
+                        q2_btn,
+                        q3_btn,
+                        signoff_btn,
+                        clinical_md,
+                        retrieval_status_md,
+                        report_md,
+                        advisory_md,
+                        signoff_status_md,
+                    ],
+                )
+
+                # Physician Sign-Off Archival
+                signoff_btn.click(
+                    fn=submit_doctor_signoff,
+                    inputs=[case_dd, doctor_name_in, doctor_decision_radio, doctor_comment_in, active_final_state, lang_radio],
+                    outputs=[signoff_status_md, dl_html_btn, dl_json_btn],
+                )
+
+                # Interactive CT MPR, +/- Stepper & PACS Contrast/Brightness/Invert
+                ct_pacs_inputs = [
+                    active_nifti_state,
+                    ct_slice_slider,
+                    ct_window_radio,
+                    ct_view_radio,
+                    active_final_state,
+                    ct_bright_slider,
+                    ct_contrast_slider,
+                    ct_invert_cb,
+                ]
+                for ctrl in (ct_slice_slider, ct_window_radio, ct_view_radio, ct_bright_slider, ct_contrast_slider, ct_invert_cb):
+                    ctrl.change(fn=update_ct_slice_view, inputs=ct_pacs_inputs, outputs=ct_slice_img)
+
                 ct_prev_btn.click(
-                    fn=lambda p, z, w, vm, st: step_ct_slice(p, z, -1, w, vm, st),
-                    inputs=[active_nifti_state, ct_slice_slider, ct_window_radio, ct_view_radio, active_final_state],
+                    fn=lambda p, z, w, vm, st, b, c, inv: step_ct_slice(p, z, -1, w, vm, st, b, c, inv),
+                    inputs=ct_pacs_inputs,
                     outputs=[ct_slice_slider, ct_slice_img],
                 )
                 ct_next_btn.click(
-                    fn=lambda p, z, w, vm, st: step_ct_slice(p, z, +1, w, vm, st),
-                    inputs=[active_nifti_state, ct_slice_slider, ct_window_radio, ct_view_radio, active_final_state],
+                    fn=lambda p, z, w, vm, st, b, c, inv: step_ct_slice(p, z, +1, w, vm, st, b, c, inv),
+                    inputs=ct_pacs_inputs,
                     outputs=[ct_slice_slider, ct_slice_img],
                 )
+                ct_pacs_reset_btn.click(
+                    fn=lambda p, z, w, vm, st: (1.0, 1.0, False, update_ct_slice_view(p, z, w, vm, st, 1.0, 1.0, False)),
+                    inputs=[active_nifti_state, ct_slice_slider, ct_window_radio, ct_view_radio, active_final_state],
+                    outputs=[ct_bright_slider, ct_contrast_slider, ct_invert_cb, ct_slice_img],
+                )
                 jump_s1_btn.click(
-                    fn=lambda p, sl, w, vm, st: jump_to_agent_slice(p, sl, 0, w, vm, st),
-                    inputs=[active_nifti_state, agent_ct_slices_state, ct_window_radio, ct_view_radio, active_final_state],
+                    fn=lambda p, sl, w, vm, st, b, c, inv: jump_to_agent_slice(p, sl, 0, w, vm, st, b, c, inv),
+                    inputs=[
+                        active_nifti_state,
+                        agent_ct_slices_state,
+                        ct_window_radio,
+                        ct_view_radio,
+                        active_final_state,
+                        ct_bright_slider,
+                        ct_contrast_slider,
+                        ct_invert_cb,
+                    ],
                     outputs=[ct_slice_slider, ct_slice_img],
                 )
                 jump_s2_btn.click(
-                    fn=lambda p, sl, w, vm, st: jump_to_agent_slice(p, sl, 1, w, vm, st),
-                    inputs=[active_nifti_state, agent_ct_slices_state, ct_window_radio, ct_view_radio, active_final_state],
+                    fn=lambda p, sl, w, vm, st, b, c, inv: jump_to_agent_slice(p, sl, 1, w, vm, st, b, c, inv),
+                    inputs=[
+                        active_nifti_state,
+                        agent_ct_slices_state,
+                        ct_window_radio,
+                        ct_view_radio,
+                        active_final_state,
+                        ct_bright_slider,
+                        ct_contrast_slider,
+                        ct_invert_cb,
+                    ],
                     outputs=[ct_slice_slider, ct_slice_img],
                 )
 
-                # Follow-Up Clinical Q&A bindings
+                # 2D PACS Enhancer Controls (for CXR / Multi-Phase CT / MRI / Pathology)
+                study_gallery.select(
+                    fn=on_gallery_select,
+                    inputs=[active_pacs_paths_state, pacs_bright_slider, pacs_contrast_slider, pacs_invert_cb],
+                    outputs=[active_pacs_img_path_state, pacs_enhancer_img],
+                )
+                for pctrl in (pacs_bright_slider, pacs_contrast_slider, pacs_invert_cb):
+                    pctrl.change(
+                        fn=update_pacs_2d_view,
+                        inputs=[active_pacs_img_path_state, pacs_bright_slider, pacs_contrast_slider, pacs_invert_cb],
+                        outputs=pacs_enhancer_img,
+                    )
+                pacs_reset_btn.click(
+                    fn=lambda p: (1.0, 1.0, False, update_pacs_2d_view(p, 1.0, 1.0, False)),
+                    inputs=[active_pacs_img_path_state],
+                    outputs=[pacs_bright_slider, pacs_contrast_slider, pacs_invert_cb, pacs_enhancer_img],
+                )
+
+                # Follow-Up Clinical Q&A bindings (bilingual-aware!)
                 qa_send_btn.click(
                     fn=handle_followup_chat,
-                    inputs=[qa_input, qa_chatbot, active_final_state],
+                    inputs=[qa_input, qa_chatbot, active_final_state, lang_radio],
                     outputs=[qa_chatbot, qa_input],
                 )
                 qa_input.submit(
                     fn=handle_followup_chat,
-                    inputs=[qa_input, qa_chatbot, active_final_state],
+                    inputs=[qa_input, qa_chatbot, active_final_state, lang_radio],
                     outputs=[qa_chatbot, qa_input],
                 )
-                for qbtn, preset_q in (
-                    (q1_btn, "Why did the agent retrieve certain studies and skip others? Cite the tool log."),
-                    (q2_btn, "Summarize the strongest cross-modal evidence supporting the primary diagnosis with [E#] citations."),
-                    (q3_btn, "Based on the verified findings, what clinical follow-up imaging or confirmatory workup is recommended?"),
+                for qbtn, pq_en, pq_zh in (
+                    (
+                        q1_btn,
+                        "Why did the agent retrieve certain studies and skip others? Cite the tool log.",
+                        "為什麼 Agent 調閱了特定檢查並跳過其他歷史影像？請引用工具審計紀錄說明。",
+                    ),
+                    (
+                        q2_btn,
+                        "Summarize the strongest cross-modal evidence supporting the primary diagnosis with [E#] citations.",
+                        "請附 [E#] 證據編號總結支持首要診斷的最強跨模態證據。",
+                    ),
+                    (
+                        q3_btn,
+                        "Based on the verified findings, what clinical follow-up imaging or confirmatory workup is recommended?",
+                        "根據已驗證的影像與病理證據，臨床上建議安排哪些後續追蹤檢查或處置？",
+                    ),
                 ):
                     qbtn.click(
-                        fn=lambda hist, st, pq=preset_q: handle_followup_chat(pq, hist, st),
-                        inputs=[qa_chatbot, active_final_state],
+                        fn=lambda hist, st, lg, e=pq_en, z=pq_zh: handle_followup_chat(z if lg == "zh" else e, hist, st, lg),
+                        inputs=[qa_chatbot, active_final_state, lang_radio],
                         outputs=[qa_chatbot, qa_input],
                     )
 
@@ -806,14 +1363,15 @@ def build_demo() -> gr.Blocks:
                         up_spec = gr.Code(label="Specialist Outputs", language="json")
                     with gr.Column(scale=1):
                         up_report = gr.Markdown(label="Evidence-Grounded Report")
+                        up_advisory = gr.Markdown(_format_advisory_markdown(None, "en"))
                         with gr.Row():
                             up_dl_html = gr.DownloadButton("Download Printable Report (HTML)", visible=False)
                             up_dl_json = gr.DownloadButton("Download FHIR JSON Bundle", visible=False)
 
                 up_btn.click(
                     fn=run_custom_upload_stream,
-                    inputs=[up_age, up_sex, up_cc, up_hist, up_mod, up_files],
-                    outputs=[up_status, up_gallery, up_3d, up_ev_graph, up_trace, up_report, up_spec, up_dl_html, up_dl_json],
+                    inputs=[up_age, up_sex, up_cc, up_hist, up_mod, up_files, lang_radio],
+                    outputs=[up_status, up_gallery, up_3d, up_ev_graph, up_trace, up_report, up_advisory, up_spec, up_dl_html, up_dl_json],
                 )
 
             with gr.Tab("Track (9) 6-Metric Benchmark Results"):
