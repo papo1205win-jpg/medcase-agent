@@ -140,6 +140,19 @@ medcase-agent-pro/
 │   └── precomputed_traces/   # 9 verified real Instant Replay traces & visual artifacts
 ├── data/
 │   ├── cases/                # 25 standardized multi-modal cases + cached 3D CT meshes
-│   └── scripts/              # Open-access dataset builders (IU X-Ray, MultiCaRe, ReXGroundingCT, Multi-Phase & Longitudinal)
+│   └── scripts/              # Open-access dataset builders (IU X-Ray, MultiCaRe, ReXGroundingCT, Multi-Phase, Longitudinal & PACS distractors)
 └── outputs/                  # 25-case 6-metric ablation tables & granular CSV
 ```
+
+---
+
+## Dataset Citations, Ethics & Licensing
+
+All medical cases are assembled strictly for **non-commercial academic, research, and competition evaluation** from de-identified open-access public datasets (no private hospital records or patient-identifying information):
+
+- **Indiana University Chest X-Ray Collection (Open-i / US NLM)** — accessed via [`ykumards/open-i`](https://huggingface.co/datasets/ykumards/open-i) (**CC BY-NC-ND 4.0**).
+- **MultiCaRe Multimodal Clinical Case Dataset (PubMed Central Open Access)** — accessed via [`OpenMed/multicare-case-images`](https://huggingface.co/datasets/OpenMed/multicare-case-images) & [`OpenMed/multicare-images`](https://huggingface.co/datasets/OpenMed/multicare-images) (**CC BY-NC-SA 4.0**; individual PMC source article IDs preserved in each `case.json`).
+- **ReXGroundingCT (Harvard Rajpurkar Lab / derived from CT-RATE)** — accessed via [`surajpaib/ReXGroundingCT`](https://huggingface.co/datasets/surajpaib/ReXGroundingCT) (**CC BY-NC-SA 4.0**; raw `.nii.gz` CT volumes are excluded from Git and downloaded on demand via `data/scripts/`).
+- **Open-Weight Models:** `Qwen2.5-VL-7B` & `Qwen2.5-Coder-14B` (via Ollama), Microsoft `BiomedCLIP` (`microsoft/BiomedCLIP-PubMedBERT_256-vit_base_patch16_224`), and `TorchXRayVision` (`densenet121-res224-all`).
+
+*Research & competition prototype only — not FDA/CE/NMPA cleared and not intended for clinical decision-making.*
