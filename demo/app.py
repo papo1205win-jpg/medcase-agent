@@ -851,20 +851,25 @@ def run_benchmark_case_stream(
 # ---------------------------------------------------------------------------
 # Custom Upload Tab
 # ---------------------------------------------------------------------------
-def _guess_modality(filename: str, hint: str) -> tuple[str, str]:
+def _guess_modality(filename: str, hint: str, clinical_hint: str = "") -> tuple[str, str]:
     low = filename.lower()
+    ctx_low = f"{low} {clinical_hint.lower()}"
     if hint != "Auto-detect":
         return hint, Path(filename).stem
     if low.endswith((".nii", ".nii.gz")) or "ct" in low:
         return "CT", "axial_3d_volume" if low.endswith((".nii", ".nii.gz")) else "axial_ct"
+    if any(k in ctx_low for k in ("knee", "osteo", "bone", "joint", "wrist", "hand", "hip", "ankle", "fracture", "tibia", "femur", "膝", "骨質")):
+        return "XRay", "knee_ap_radiograph" if any(k in ctx_low for k in ("knee", "osteo", "膝")) else "musculoskeletal_xray"
     if "lat" in low:
         return "CXR", "lateral"
-    if "cxr" in low or "xray" in low or "front" in low or "pa" in low or "ap" in low:
+    if "cxr" in low or "chest" in ctx_low or "lung" in ctx_low or "front" in low or "pa" in low:
         return "CXR", "frontal"
     if "path" in low or "he" in low or "stain" in low or "hist" in low or "slide" in low:
         return "Pathology", "histopathology"
     if "mri" in low or "t1" in low or "t2" in low or "flair" in low:
         return "MRI", "mri_view"
+    if "xray" in low or "x-ray" in low:
+        return "XRay", "radiograph"
     return "CXR", "frontal"
 
 
@@ -893,7 +898,7 @@ def run_custom_upload_stream(
         safe_name = re.sub(r"[^a-zA-Z0-9_.-]", "_", src.name) or f"upload_{idx}.png"
         dest = tmp_case / f"{idx:02d}_{safe_name}"
         shutil.copy2(src, dest)
-        mod, view = _guess_modality(src.name, modality_hint)
+        mod, view = _guess_modality(src.name, modality_hint, f"{chief_complaint} {history}")
         num_slices: int | None = None
         if dest.name.lower().endswith((".nii", ".nii.gz")):
             try:
@@ -1336,9 +1341,9 @@ def build_demo() -> gr.Blocks:
                         up_cc = gr.Textbox(label="Chief Complaint", placeholder="e.g. Persistent cough and shortness of breath")
                         up_hist = gr.Textbox(label="Clinical History & Symptoms", lines=3, placeholder="Relevant clinical history, labs, or prior findings...")
                         up_mod = gr.Dropdown(
-                            choices=["Auto-detect", "CXR", "CT", "MRI", "Pathology"],
+                            choices=["Auto-detect", "CXR", "XRay", "CT", "MRI", "Pathology"],
                             value="Auto-detect",
-                            label="Modality Hint (or Auto-detect from filenames)",
+                            label="Modality Hint (CXR=Chest, XRay=Knee/Bone/Joint, or Auto-detect)",
                         )
                         up_files = gr.File(
                             label="Upload Medical Images / 3D NIfTI CT",

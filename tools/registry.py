@@ -18,7 +18,12 @@ from tools.ct_processor import (
     fetch_ct_slices,
     load_nifti_volume,
 )
-from tools.specialists import BiomedCLIPRanker, CXRSpecialist, build_temporal_comparison_strip
+from tools.specialists import (
+    BiomedCLIPRanker,
+    CXRSpecialist,
+    KneeOsteoporosisSpecialist,
+    build_temporal_comparison_strip,
+)
 
 
 class MedicalToolRegistry:
@@ -30,6 +35,7 @@ class MedicalToolRegistry:
         self.state = state
         self._studies: dict[str, StudyItem] = {s.study_id: s for s in manifest.studies}
         self._cxr_specialist: CXRSpecialist | None = None
+        self._knee_specialist: KneeOsteoporosisSpecialist | None = None
         self._biomedclip: BiomedCLIPRanker | None = None
 
     def _log(
@@ -261,6 +267,33 @@ class MedicalToolRegistry:
             summary=note,
         )
         return mpr_img, candidates
+
+    def run_knee_xray_specialist(
+        self,
+        study_id: str,
+        return_cam: bool = True,
+    ) -> tuple[list[dict[str, Any]], Image.Image | None]:
+        """Run local DenseNet121 Knee Osteoporosis Specialist (Normal / Osteopenia / Osteoporosis) + Grad-CAM."""
+        t0 = time.perf_counter()
+        study = self._record_retrieved(study_id)
+        if study.modality not in {"XRay"}:
+            raise ValueError(f"run_knee_xray_specialist only supports modality='XRay', got '{study.modality}'")
+        if self._knee_specialist is None:
+            self._knee_specialist = KneeOsteoporosisSpecialist()
+        if not self._knee_specialist.is_available():
+            return [], None
+        preds, cam_img = self._knee_specialist.predict_with_cam(
+            self._safe_study_path(study), generate_cam=return_cam
+        )
+        top_str = ", ".join(f"{p['finding']}={p['probability']:.2f}" for p in preds)
+        self._log(
+            "run_knee_xray_specialist",
+            {"study_id": study_id},
+            t0,
+            images_loaded=0,
+            summary=f"KneeOsteoporosisNet: {top_str}",
+        )
+        return preds, cam_img
 
     def run_multimodal_specialist(
         self,

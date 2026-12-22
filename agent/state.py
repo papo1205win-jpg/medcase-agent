@@ -6,7 +6,7 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 
-ModalityType = Literal["CXR", "CT", "MRI", "Pathology", "Ultrasound", "ClinicalNote"]
+ModalityType = Literal["CXR", "XRay", "CT", "MRI", "Pathology", "Ultrasound", "ClinicalNote"]
 
 
 class StudyItem(BaseModel):
@@ -178,6 +178,17 @@ def build_doctor_consultation(
             "影像變化是否與新發感染或肺不張相符？是否需經驗性抗生素治療？"
             if zh
             else "Do the interval findings represent acute infection vs. atelectasis, and is empiric therapy indicated?"
+        )
+    if any(k in full_low for k in ("osteopor", "osteopen", "bone density", "bmd", "fracture", "骨質疏鬆", "骨質減少", "骨折")):
+        next_exams.append(
+            "建議安排雙能量 X 光吸收儀（DEXA）骨密度 T-score 確診、血清鈣／維生素 D／PTH 檢驗及 FRAX 十年骨折風險評估"
+            if zh
+            else "Dual-energy X-ray absorptiometry (DEXA) BMD T-score confirmation, serum Calcium/Vitamin D/PTH panel, and FRAX 10-year fracture risk scoring"
+        )
+        questions.append(
+            "病患是否符合抗骨質疏鬆藥物（如雙磷酸鹽）或鈣質與維生素 D 補充治療指徵？"
+            if zh
+            else "Does the patient meet criteria for antiresorptive therapy (e.g., bisphosphonate) and Calcium/Vitamin D supplementation?"
         )
     if not next_exams and not is_normal:
         next_exams.append(

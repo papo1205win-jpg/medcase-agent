@@ -997,6 +997,104 @@ def _build_3d_abdomen_or_spine_atlas(manifest: CaseManifest, ctx: dict[str, Any]
 
 
 # ---------------------------------------------------------------------------
+# Mode 4: 3D Knee Joint Anatomy Atlas (for Musculoskeletal / Osteoporosis X-Rays)
+# ---------------------------------------------------------------------------
+def _build_3d_knee_joint_atlas(manifest: CaseManifest, ctx: dict[str, Any]) -> go.Figure:
+    fig = go.Figure()
+    txt = ctx["full_text"]
+    ran = ctx["ran"]
+    dx = ctx["dx"] or ""
+    cites = ctx["citations"] or "[XRay]"
+
+    is_osteo = ran and _has_positive_mention(txt, ("osteoporosis", "severe bone loss", "骨質疏鬆"))
+    is_penia = ran and not is_osteo and _has_positive_mention(txt, ("osteopenia", "low bmd", "low bone", "骨質減少"))
+    is_oa_or_fx = ran and _has_positive_mention(txt, ("osteoarthritis", "narrowing", "fracture", "osteophyte", "骨折"))
+
+    bone_col = "#fb7185" if is_osteo else ("#fbbf24" if is_penia else "#e2e8f0")
+    bone_op = 0.86 if (is_osteo or is_penia) else 0.78
+
+    # 1. Distal Femur Shaft + Medial & Lateral Femoral Condyles
+    x, y, z, i, j, k = _cylinder_mesh((0.0, 0.0, 0.55), (0.0, 0.0, 2.35), radius=0.38, steps=24)
+    _add_mesh(fig, x, y, z, i, j, k, "Distal Femur Shaft", bone_col, opacity=bone_op, hover_text="Distal Femur Cortical Shaft", specular=0.45)
+
+    for side_lbl, cx in (("Medial Femoral Condyle", -0.34), ("Lateral Femoral Condyle", 0.34)):
+        x, y, z, i, j, k = _ellipsoid_mesh((cx, -0.05, 0.36), (0.36, 0.44, 0.34), u_steps=24, v_steps=16)
+        _add_mesh(fig, x, y, z, i, j, k, side_lbl, bone_col, opacity=min(0.95, bone_op + 0.06), hover_text=f"{side_lbl} (Trabecular BMD Zone)")
+
+    # 2. Articular Cartilage & Menisci (Tibiofemoral Joint Space)
+    cart_col = "#f97316" if is_oa_or_fx else "#38bdf8"
+    for side_lbl, cx in (("Medial Meniscus & Cartilage", -0.34), ("Lateral Meniscus & Cartilage", 0.34)):
+        x, y, z, i, j, k = _ellipsoid_mesh((cx, -0.04, 0.02), (0.35, 0.40, 0.08), u_steps=24, v_steps=12)
+        _add_mesh(fig, x, y, z, i, j, k, side_lbl, cart_col, opacity=0.65, hover_text="Tibiofemoral Joint Space / Meniscus")
+
+    # 3. Proximal Tibial Plateau + Tibial Shaft
+    x, y, z, i, j, k = _ellipsoid_mesh((0.0, -0.04, -0.22), (0.72, 0.46, 0.24), u_steps=26, v_steps=16)
+    _add_mesh(fig, x, y, z, i, j, k, "Proximal Tibial Plateau", bone_col, opacity=min(0.95, bone_op + 0.06), hover_text="Proximal Tibial Plateau (Subchondral Bone)")
+    x, y, z, i, j, k = _cylinder_mesh((0.0, -0.02, -2.35), (0.0, -0.04, -0.34), radius=0.34, steps=24)
+    _add_mesh(fig, x, y, z, i, j, k, "Tibia Shaft", bone_col, opacity=bone_op, hover_text="Proximal Tibia Shaft")
+
+    # 4. Lateral Fibula Head & Shaft
+    x, y, z, i, j, k = _ellipsoid_mesh((0.68, 0.14, -0.45), (0.17, 0.17, 0.22), u_steps=16, v_steps=12)
+    _add_mesh(fig, x, y, z, i, j, k, "Fibula Head", "#cbd5e1", opacity=0.72, hover_text="Fibular Head")
+    x, y, z, i, j, k = _cylinder_mesh((0.66, 0.14, -2.30), (0.68, 0.14, -0.52), radius=0.11, steps=16)
+    _add_mesh(fig, x, y, z, i, j, k, "Fibula Shaft", "#cbd5e1", opacity=0.72, hover_text="Fibula Shaft")
+
+    # 5. Anterior Patella (Kneecap)
+    x, y, z, i, j, k = _ellipsoid_mesh((0.0, -0.58, 0.46), (0.30, 0.14, 0.34), u_steps=20, v_steps=14)
+    _add_mesh(fig, x, y, z, i, j, k, "Patella (Kneecap)", "#f1f5f9", opacity=0.76, hover_text="Patella")
+
+    if ran:
+        if is_osteo:
+            _add_lesion_pin(
+                fig,
+                pos=(0.0, -0.10, 0.18),
+                label="Osteoporosis (Severe Low BMD)",
+                detail=f"Diffuse trabecular thinning in distal femur & tibial plateau · {cites}",
+                color="#ff3b5c",
+                radius=0.28,
+                anchor_offset=(1.25, -0.85, 0.65),
+            )
+        elif is_penia:
+            _add_lesion_pin(
+                fig,
+                pos=(0.0, -0.10, 0.18),
+                label="Osteopenia (Reduced BMD)",
+                detail=f"Mild-moderate bone mineral density reduction in knee trabeculae · {cites}",
+                color="#f59e0b",
+                radius=0.26,
+                anchor_offset=(1.25, -0.85, 0.65),
+            )
+        elif is_oa_or_fx:
+            _add_lesion_pin(
+                fig,
+                pos=(-0.28, -0.10, 0.02),
+                label=dx[:36] or "Joint Space / Cortical Abnormality",
+                detail=f"Localized knee joint/cortical finding · {cites}",
+                color="#fb923c",
+                radius=0.25,
+                anchor_offset=(-1.35, -0.85, 0.55),
+            )
+        else:
+            fig.add_trace(
+                go.Scatter3d(
+                    x=[0.0], y=[-0.15], z=[0.20],
+                    mode="markers+text",
+                    name="Normal Knee BMD",
+                    marker=dict(size=9, color="#22c55e", line=dict(color="#ffffff", width=2)),
+                    text=["<b>Normal Bone Density & Joint Space</b>"],
+                    textposition="top center",
+                    textfont=dict(size=12, color="#86efac"),
+                    hoverinfo="text",
+                    hovertext=f"No osteoporosis or fracture identified · {cites}",
+                )
+            )
+
+    title = f"3D Knee Joint & Bone Density Map — {manifest.case_id}"
+    sub = f"Distal Femur, Tibial Plateau, Fibula, Patella & Joint Space · Diagnosis: {dx or 'Pending'}"
+    return _apply_medical_layout(fig, title, sub, camera_eye=dict(x=1.55, y=-2.20, z=0.25))
+
+
+# ---------------------------------------------------------------------------
 # Unified Entry Point Called by demo/app.py
 # ---------------------------------------------------------------------------
 def build_case_3d_figure(
@@ -1022,6 +1120,8 @@ def build_case_3d_figure(
     )
     mods = {s.modality for s in manifest.studies}
 
+    if "XRay" in mods or any(k in all_hints for k in ("knee", "osteopor", "osteopen", "tibia", "femur", "patella", "膝", "骨質")):
+        return _build_3d_knee_joint_atlas(manifest, ctx)
     if "CXR" in mods and "MRI" not in mods and "Pathology" not in mods:
         return _build_3d_thorax_real_anatomy(manifest, ctx)
     if "MRI" in mods or any(k in all_hints for k in ("brain", "head", "glioma", "meningioma", "hypothalam", "cranial", "cerebr")):

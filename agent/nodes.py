@@ -195,8 +195,9 @@ class MedCaseNodes:
             "IMPORTANT: Hospital PACS charts often contain historical exams from other body regions or older unrelated visits — "
             "IGNORE studies unrelated to the patient's current clinical presentation and organ system.\n"
             "Available tools:\n"
-            "- fetch_image_view(study_id): load a 2D image (CXR, MRI, CT slice, or Pathology). "
+            "- fetch_image_view(study_id): load a 2D image (CXR, musculoskeletal XRay, MRI, CT slice, or Pathology). "
             "For CXR, start with frontal view FIRST (do NOT fetch lateral until needed). "
+            "For musculoskeletal/bone XRay (e.g. knee/wrist/joint), use fetch_image_view ONLY (NEVER call run_cxr_specialist on non-chest XRay). "
             "For Imaging+Pathology, start with primary radiology view FIRST.\n"
             "- run_cxr_specialist(study_id): run TorchXRayVision DenseNet on a frontal CXR.\n"
             "- browse_ct_montage(study_id, window): for 3D CT volumes (num_slices > 1), render a 3x3 overview grid in 1 image call. window in [lung, mediastinum, soft_tissue, bone].\n"
@@ -373,8 +374,48 @@ class MedCaseNodes:
                     round_images.append((sid, study.modality, study.view_or_phase, img))
                     round_log_lines.append(f"- `fetch_image_view({sid})` → loaded {study.modality} ({study.view_or_phase})")
 
-                    # Universal specialist grounding: automatically run BiomedCLIP differential scoring on MRI/Pathology/2D CT
-                    if study.modality in {"MRI", "Pathology", "CT"} and not _is_nifti_study(manifest, sid):
+                    # Musculoskeletal / Knee X-Ray specialist grounding: run trained KneeOsteoporosisNet (+ Grad-CAM)
+                    if study.modality == "XRay":
+                        knee_hints = f"{study.study_id} {study.view_or_phase} {study.description} {manifest.clinical_context.chief_complaint} {manifest.clinical_context.history}".lower()
+                        if any(k in knee_hints for k in ("knee", "osteo", "bmd", "t-score", "joint", "tibia", "femur", "膝", "骨質")):
+                            k_preds, k_cam = registry.run_knee_xray_specialist(sid, return_cam=True)
+                            if k_preds:
+                                specialist_outputs.append(
+                                    {
+                                        "round": round_num,
+                                        "tool": "KneeOsteoporosisNet",
+                                        "study_id": sid,
+                                        "results": k_preds,
+                                    }
+                                )
+                                if k_cam is not None:
+                                    k_cam_path = artifacts_dir / f"r{round_num}_{sid}_knee_gradcam.png"
+                                    k_cam.save(k_cam_path)
+                                    retrieved_visuals.append(
+                                        {
+                                            "path": str(k_cam_path),
+                                            "caption": f"R{round_num} | {sid} Knee BMD Grad-CAM: {k_preds[0]['finding']} (p={k_preds[0]['probability']:.2f})",
+                                            "study_id": sid,
+                                        }
+                                    )
+                                k_fmt = ", ".join(f"{r['finding']}: {r['probability']:.2f}" for r in k_preds)
+                                round_specialist_notes.append(f"KneeOsteoporosisNet ({sid}): {k_fmt}")
+                                round_log_lines.append(f"- `run_knee_xray_specialist({sid})` → {k_fmt} *(+ Knee Grad-CAM saved)*")
+                                k_eid = f"E{max([int(e.evidence_id[1:]) for e in case_state.evidence_table if e.evidence_id.startswith('E') and e.evidence_id[1:].isdigit()] or [0]) + 1}"
+                                case_state.evidence_table.append(
+                                    EvidenceItem(
+                                        evidence_id=k_eid,
+                                        study_id=sid,
+                                        modality="XRay",
+                                        view_or_slice="KneeOsteoporosisNet_DenseNet121",
+                                        finding=f"Trained Knee Osteoporosis CNN predicted {k_preds[0]['finding']} (p={k_preds[0]['probability']:.2f}; full distribution: {k_fmt}).",
+                                        supports=[k_preds[0]["finding"]],
+                                        confidence=round(float(k_preds[0]["probability"]), 2),
+                                    )
+                                )
+
+                    # Universal specialist grounding: automatically run BiomedCLIP differential scoring on MRI/Pathology/2D CT/XRay
+                    if study.modality in {"MRI", "Pathology", "CT", "XRay"} and not _is_nifti_study(manifest, sid):
                         diff_cands = [d.diagnosis for d in case_state.differentials if d.diagnosis]
                         if diff_cands:
                             mm_scores = registry.run_multimodal_specialist(sid, candidate_diagnoses=diff_cands)

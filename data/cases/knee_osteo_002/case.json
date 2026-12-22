@@ -1,0 +1,33 @@
+{
+  "case_id": "knee_osteo_002",
+  "dataset_source": "Mendeley Knee X-Ray Osteoporosis Database (fxjm8fb6mw/2, held-out val sample OP100)",
+  "clinical_context": {
+    "age": 55,
+    "sex": "F",
+    "chief_complaint": "Knee joint discomfort and bone mineral density (osteoporosis) radiographic screening",
+    "history": "Musculoskeletal outpatient knee radiograph evaluation for suspected reduced bone mineral density. Joint Pain:: yes; Menopause Age: 45; Weight (KG): 68; Smoker: no; Alcoholic: no; Occupation: h.wife.",
+    "symptoms": [
+      "knee pain",
+      "bone mineral density screening"
+    ],
+    "labs_and_vitals": {
+      "BMI": "27.2392244"
+    }
+  },
+  "studies": [
+    {
+      "study_id": "XRAY_KNEE_AP",
+      "modality": "XRay",
+      "view_or_phase": "knee_ap_radiograph",
+      "exam_date": "2026-12-20",
+      "file_path": "knee_ap_xray.png",
+      "num_slices": null,
+      "description": "Weight-bearing anteroposterior (AP) knee radiograph"
+    }
+  ],
+  "ground_truth_diagnosis": "Knee Osteopenia (QUS T-score: -2.3199999999999998)",
+  "reference_report": "CLINICAL REFERENCE (Held-out validation sample OP100):\nBone mineral density category: Osteopenia.\nQuantitative Ultrasound T-score: -2.3199999999999998.\nRecommend formal DEXA confirmation and fracture-risk management per clinical guidelines.",
+  "required_evidence_ids": [
+    "XRAY_KNEE_AP"
+  ]
+}

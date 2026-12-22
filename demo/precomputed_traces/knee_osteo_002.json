@@ -1,0 +1,309 @@
+{
+  "case_dir": "data/cases/knee_osteo_002",
+  "artifacts_dir": "demo/precomputed_traces/knee_osteo_002_artifacts",
+  "manifest": {
+    "case_id": "knee_osteo_002",
+    "dataset_source": "Mendeley Knee X-Ray Osteoporosis Database (fxjm8fb6mw/2, held-out val sample OP100)",
+    "clinical_context": {
+      "age": 55,
+      "sex": "F",
+      "chief_complaint": "Knee joint discomfort and bone mineral density (osteoporosis) radiographic screening",
+      "history": "Musculoskeletal outpatient knee radiograph evaluation for suspected reduced bone mineral density. Joint Pain:: yes; Menopause Age: 45; Weight (KG): 68; Smoker: no; Alcoholic: no; Occupation: h.wife.",
+      "symptoms": [
+        "knee pain",
+        "bone mineral density screening"
+      ],
+      "labs_and_vitals": {
+        "BMI": "27.2392244"
+      }
+    },
+    "studies": [
+      {
+        "study_id": "XRAY_KNEE_AP",
+        "modality": "XRay",
+        "view_or_phase": "knee_ap_radiograph",
+        "exam_date": "2026-12-20",
+        "file_path": "knee_ap_xray.png",
+        "num_slices": null,
+        "description": "Weight-bearing anteroposterior (AP) knee radiograph"
+      }
+    ],
+    "ground_truth_diagnosis": "Knee Osteopenia (QUS T-score: -2.3199999999999998)",
+    "reference_report": "CLINICAL REFERENCE (Held-out validation sample OP100):\nBone mineral density category: Osteopenia.\nQuantitative Ultrasound T-score: -2.3199999999999998.\nRecommend formal DEXA confirmation and fracture-risk management per clinical guidelines.",
+    "required_evidence_ids": [
+      "XRAY_KNEE_AP"
+    ]
+  },
+  "case_state": {
+    "case_id": "knee_osteo_002",
+    "differentials": [
+      {
+        "diagnosis": "Osteoporosis",
+        "rationale": "The patient is post-menopausal and has a BMI of 27.2392244, which is within the normal range. However, the chief complaint is knee joint discomfort and bone mineral density screening, which is a risk factor for osteoporosis.",
+        "priority": "high",
+        "needed_evidence": [
+          "XRAY_KNEE_AP"
+        ]
+      }
+    ],
+    "retrieved_study_ids": [
+      "XRAY_KNEE_AP"
+    ],
+    "evidence_table": [
+      {
+        "evidence_id": "E0",
+        "study_id": "CLINICAL_HISTORY",
+        "modality": "ClinicalNote",
+        "view_or_slice": "patient_history",
+        "finding": "Musculoskeletal outpatient knee radiograph evaluation for suspected reduced bone mineral density. Joint Pain:: yes; Menopause Age: 45; Weight (KG): 68; Smoker: no; Alcoholic: no; Occupation: h.wife.",
+        "supports": [],
+        "contradicts": [],
+        "confidence": 1.0
+      },
+      {
+        "evidence_id": "E1",
+        "study_id": "XRAY_KNEE_AP",
+        "modality": "XRay",
+        "view_or_slice": "KneeOsteoporosisNet_DenseNet121",
+        "finding": "Trained Knee Osteoporosis CNN predicted Osteopenia (p=0.41; full distribution: Osteopenia: 0.41, Osteoporosis: 0.34, Normal: 0.25).",
+        "supports": [
+          "Osteopenia"
+        ],
+        "contradicts": [],
+        "confidence": 0.41
+      },
+      {
+        "evidence_id": "E2",
+        "study_id": "XRAY_KNEE_AP",
+        "modality": "XRay",
+        "view_or_slice": "knee_ap_radiograph",
+        "finding": "Reduced bone density with possible osteopenia",
+        "supports": [
+          "KneeOsteoporosisNet",
+          "BiomedCLIP"
+        ],
+        "contradicts": [],
+        "confidence": 0.8
+      },
+      {
+        "evidence_id": "E3",
+        "study_id": "XRAY_KNEE_AP",
+        "modality": "XRay",
+        "view_or_slice": "knee_ap_radiograph",
+        "finding": "No overt fractures or lytic lesions",
+        "supports": [
+          "KneeOsteoporosisNet",
+          "BiomedCLIP"
+        ],
+        "contradicts": [],
+        "confidence": 0.8
+      },
+      {
+        "evidence_id": "E4",
+        "study_id": "XRAY_KNEE_AP",
+        "modality": "XRay",
+        "view_or_slice": "knee_ap_radiograph",
+        "finding": "No evidence of joint effusion or soft tissue swelling",
+        "supports": [
+          "KneeOsteoporosisNet",
+          "BiomedCLIP"
+        ],
+        "contradicts": [],
+        "confidence": 0.8
+      }
+    ],
+    "tool_logs": [
+      {
+        "step": 1,
+        "tool_name": "list_patient_studies",
+        "arguments": {},
+        "images_loaded": 0,
+        "latency_ms": 0.0,
+        "summary": "Listed 1 studies"
+      },
+      {
+        "step": 2,
+        "tool_name": "fetch_image_view",
+        "arguments": {
+          "study_id": "XRAY_KNEE_AP"
+        },
+        "images_loaded": 1,
+        "latency_ms": 54.1,
+        "summary": "Loaded XRay (knee_ap_radiograph)"
+      },
+      {
+        "step": 3,
+        "tool_name": "run_knee_xray_specialist",
+        "arguments": {
+          "study_id": "XRAY_KNEE_AP"
+        },
+        "images_loaded": 0,
+        "latency_ms": 301.1,
+        "summary": "KneeOsteoporosisNet: Osteopenia=0.41, Osteoporosis=0.34, Normal=0.25"
+      },
+      {
+        "step": 4,
+        "tool_name": "run_multimodal_specialist",
+        "arguments": {
+          "study_id": "XRAY_KNEE_AP",
+          "candidates": 1
+        },
+        "images_loaded": 0,
+        "latency_ms": 5472.3,
+        "summary": "BiomedCLIP differential match: Osteoporosis=0.50, Normal / No Abnormality=0.50"
+      }
+    ],
+    "unresolved_conflicts": [],
+    "tool_rounds_used": 1,
+    "total_images_loaded": 1,
+    "total_prompt_tokens": 4100,
+    "total_completion_tokens": 889,
+    "final_report": {
+      "primary_diagnosis": "Osteopenia",
+      "differential_diagnoses": [
+        "Osteoporosis",
+        "Normal"
+      ],
+      "clinical_indication": "Bone mineral density screening and evaluation of knee joint discomfort",
+      "comparison": "Radiographic evaluation of knee joint for bone mineral density",
+      "findings": [
+        {
+          "statement": "Trained Knee Osteoporosis CNN predicted Osteopenia (p=0.41; full distribution: Osteopenia: 0.41, Osteoporosis: 0.34, Normal: 0.25).",
+          "evidence_ids": [
+            "E1"
+          ]
+        },
+        {
+          "statement": "Reduced bone density with possible osteopenia.",
+          "evidence_ids": [
+            "E2"
+          ]
+        },
+        {
+          "statement": "No overt fractures or lytic lesions.",
+          "evidence_ids": [
+            "E3"
+          ]
+        },
+        {
+          "statement": "No evidence of joint effusion or soft tissue swelling.",
+          "evidence_ids": [
+            "E4"
+          ]
+        }
+      ],
+      "impression": [
+        {
+          "statement": "The radiographic evaluation of the knee joint shows reduced bone density with a higher probability of Osteopenia.",
+          "evidence_ids": [
+            "E1",
+            "E2"
+          ]
+        }
+      ],
+      "cross_modal_consistency_notes": "The findings from the radiographic evaluation are consistent with the clinical history and the specialist outputs, indicating a higher probability of Osteopenia.",
+      "confidence": 0.82,
+      "doctor_consultation": {
+        "required": true,
+        "alert_level": "review_recommended",
+        "conflict_summary": "Clinically actionable abnormality identified (confidence 82%) — attending review & sign-off recommended.",
+        "recommended_next_exams": [
+          "Transthoracic echocardiography, BNP / NT-proBNP, and volume-status assessment",
+          "Dual-energy X-ray absorptiometry (DEXA) BMD T-score confirmation, serum Calcium/Vitamin D/PTH panel, and FRAX 10-year fracture risk scoring"
+        ],
+        "questions_for_doctor": [
+          "Should diuretic therapy or diagnostic thoracentesis be considered?",
+          "Does the patient meet criteria for antiresorptive therapy (e.g., bisphosphonate) and Calcium/Vitamin D supplementation?"
+        ]
+      }
+    }
+  },
+  "catalog": [
+    {
+      "study_id": "XRAY_KNEE_AP",
+      "modality": "XRay",
+      "view_or_phase": "knee_ap_radiograph",
+      "exam_date": "2026-12-20",
+      "num_slices": null,
+      "description": "Weight-bearing anteroposterior (AP) knee radiograph"
+    }
+  ],
+  "planned_actions": [],
+  "retrieved_visuals": [
+    {
+      "path": "demo/precomputed_traces/knee_osteo_002_artifacts/r1_XRAY_KNEE_AP.png",
+      "caption": "R1 | XRAY_KNEE_AP (XRay: knee_ap_radiograph)",
+      "study_id": "XRAY_KNEE_AP"
+    },
+    {
+      "path": "demo/precomputed_traces/knee_osteo_002_artifacts/r1_XRAY_KNEE_AP_knee_gradcam.png",
+      "caption": "R1 | XRAY_KNEE_AP Knee BMD Grad-CAM: Osteopenia (p=0.41)",
+      "study_id": "XRAY_KNEE_AP"
+    }
+  ],
+  "specialist_outputs": [
+    {
+      "round": 1,
+      "tool": "KneeOsteoporosisNet",
+      "study_id": "XRAY_KNEE_AP",
+      "results": [
+        {
+          "finding": "Osteopenia",
+          "probability": 0.411
+        },
+        {
+          "finding": "Osteoporosis",
+          "probability": 0.3427
+        },
+        {
+          "finding": "Normal",
+          "probability": 0.2463
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "tool": "BiomedCLIP-Differential",
+      "study_id": "XRAY_KNEE_AP",
+      "results": [
+        {
+          "diagnosis": "Osteoporosis",
+          "probability": 0.5003,
+          "similarity": 0.4773
+        },
+        {
+          "diagnosis": "Normal / No Abnormality",
+          "probability": 0.4997,
+          "similarity": 0.4772
+        }
+      ]
+    }
+  ],
+  "trace_steps": [
+    "### Stage 1: Triage & Differential Planning *(0 images loaded, 1560 ms)*\n**Initial Differentials:**\n  - **Osteoporosis** (*high*): The patient is post-menopausal and has a BMI of 27.2392244, which is within the normal range. However, the chief complaint is knee joint discomfort and bone mineral density screening, which is a risk factor for osteoporosis.\n\n**Planned Round 1 Actions:** `fetch_image_view(XRAY_KNEE_AP)`",
+    "### Stage 2 (Round 1): On-Demand Retrieval & Evidence Extraction\n**Tools Invoked:**\n- `fetch_image_view(XRAY_KNEE_AP)` → loaded XRay (knee_ap_radiograph)\n- `run_knee_xray_specialist(XRAY_KNEE_AP)` → Osteopenia: 0.41, Osteoporosis: 0.34, Normal: 0.25 *(+ Knee Grad-CAM saved)*\n- `run_multimodal_specialist(XRAY_KNEE_AP)` → Osteoporosis: 0.50, Normal / No Abnormality: 0.50\n\n**Structured Evidence Logged:**\n  - **`[E2]`** (XRAY_KNEE_AP / knee_ap_radiograph): Reduced bone density with possible osteopenia\n  - **`[E3]`** (XRAY_KNEE_AP / knee_ap_radiograph): No overt fractures or lytic lesions\n  - **`[E4]`** (XRAY_KNEE_AP / knee_ap_radiograph): No evidence of joint effusion or soft tissue swelling",
+    "### Stage 3 (After Round 1): Cross-Modal Verifier\n- **Consistency:** The symptoms, imaging findings, and specialist probabilities are consistent. The X-ray findings support the presence of reduced bone density, which aligns with the Osteopenia prediction by both KneeOsteoporosisNet and BiomedCLIP-Differential. There are no contradictions.\n- **Conflicts Flagged:** None\n- **Decision:** **STOP & SYNTHESIZE (sufficient cross-modal evidence)** — The primary diagnosis is clear and consistent with the available evidence. No new modality or orthogonal view is needed.",
+    "### Stage 4: Grounded Report Synthesis *(3152 ms)*\n- Synthesized `4` cited finding claims and `1` impression claims.",
+    "### Stage 5: Grounding Guardrail & Efficiency Audit\n- **Studies Retrieved:** `1/1` | **Images Loaded:** `1` | **Tool Calls:** `4`\n- **Citation Grounding:** `100%` → `100%` (`0` repaired)\n- **Retrieval Precision / Recall:** `1.00` / `1.00`"
+  ],
+  "needs_followup": false,
+  "max_tool_rounds": 4,
+  "max_images": 8,
+  "language": "en",
+  "metrics": {
+    "tool_calls": 4,
+    "tool_rounds": 1,
+    "images_loaded": 1,
+    "total_tokens": 4989,
+    "tool_latency_ms": 5827.5,
+    "retrieval_precision": 1.0,
+    "retrieval_recall": 1.0,
+    "retrieval_f1": 1.0,
+    "pre_guardrail_grounding_rate": 1.0,
+    "citation_grounding_rate": 1.0,
+    "total_claims": 5,
+    "citations_repaired": 0,
+    "studies_retrieved": 1,
+    "studies_available": 1
+  }
+}

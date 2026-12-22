@@ -146,6 +146,127 @@ class CXRSpecialist:
         return clean_scored, cam_overlay
 
 
+class KneeOsteoporosisSpecialist:
+    """Local PyTorch DenseNet121 specialist for Knee X-Ray BMD screening (Normal / Osteopenia / Osteoporosis) + Grad-CAM."""
+
+    DEFAULT_CKPT = Path(__file__).resolve().parent.parent / "models" / "knee_osteoporosis_densenet121.pt"
+
+    def __init__(self, ckpt_path: str | Path | None = None, device: str | None = None) -> None:
+        self.ckpt_path = Path(ckpt_path) if ckpt_path else self.DEFAULT_CKPT
+        self.device = device or os.getenv("SPECIALIST_DEVICE", "cuda" if torch.cuda.is_available() else "cpu")
+        self._model = None
+        self._classes: list[str] = ["Normal", "Osteopenia", "Osteoporosis"]
+
+    def is_available(self) -> bool:
+        return self.ckpt_path.exists()
+
+    def _load(self) -> None:
+        if self._model is not None:
+            return
+        import torch.nn as nn
+        from torchvision import models
+
+        payload = torch.load(self.ckpt_path, map_location="cpu", weights_only=False)
+        self._classes = list(payload.get("classes") or ["Normal", "Osteopenia", "Osteoporosis"])
+        arch = str(payload.get("arch", "densenet121_drop"))
+
+        model = models.densenet121(weights=None)
+        in_feats = model.classifier.in_features
+        if arch == "densenet121_drop":
+            model.classifier = nn.Sequential(nn.Dropout(p=0.35), nn.Linear(in_feats, len(self._classes)))
+        else:
+            model.classifier = nn.Linear(in_feats, len(self._classes))
+
+        raw_sd = payload["state_dict_fp16"]
+        fp32_sd = {k: (v.float() if v.is_floating_point() else v) for k, v in raw_sd.items()}
+        model.load_state_dict(fp32_sd, strict=True)
+        model.eval().to(self.device)
+        self._model = model
+
+    @staticmethod
+    def _preprocess_pil(image_path: str | Path, size: int = 256) -> Image.Image:
+        from PIL import ImageOps
+
+        gray = Image.open(image_path).convert("L")
+        gray = ImageOps.autocontrast(gray, cutoff=1)
+        w, h = gray.size
+        side = max(w, h)
+        canvas = Image.new("L", (side, side), color=0)
+        canvas.paste(gray, ((side - w) // 2, (side - h) // 2))
+        return canvas.resize((size, size), Image.Resampling.LANCZOS).convert("RGB")
+
+    @torch.inference_mode()
+    def predict_with_cam(
+        self,
+        image_path: str | Path,
+        generate_cam: bool = True,
+    ) -> tuple[list[dict], Image.Image | None]:
+        """Return calibrated Normal/Osteopenia/Osteoporosis probabilities + aligned knee Grad-CAM overlay."""
+        import matplotlib
+        import torch.nn.functional as F
+        from PIL import ImageDraw
+        from torchvision import transforms
+
+        self._load()
+        assert self._model is not None
+        disp_pil = self._preprocess_pil(image_path, size=512)
+        tf = transforms.Compose(
+            [
+                transforms.Resize((224, 224)),
+                transforms.ToTensor(),
+                transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225]),
+            ]
+        )
+        tensor = tf(disp_pil).unsqueeze(0).to(self.device)
+        fmap = F.relu(self._model.features(tensor), inplace=False)  # (1, C, 7, 7)
+        pooled = F.adaptive_avg_pool2d(fmap, (1, 1)).view(fmap.size(0), -1)
+        logits_1 = self._model.classifier(pooled)
+
+        # Horizontal-flip TTA for stable left/right knee probabilities
+        fmap_flip = F.relu(self._model.features(torch.flip(tensor, dims=[3])), inplace=False)
+        pooled_flip = F.adaptive_avg_pool2d(fmap_flip, (1, 1)).view(fmap_flip.size(0), -1)
+        logits_2 = self._model.classifier(pooled_flip)
+
+        probs = (0.5 * torch.softmax(logits_1, dim=-1) + 0.5 * torch.softmax(logits_2, dim=-1))[0].detach().cpu().numpy()
+        scored = [
+            {"finding": cls_name, "probability": round(float(prob), 4), "_idx": idx}
+            for idx, (cls_name, prob) in enumerate(zip(self._classes, probs))
+        ]
+        scored.sort(key=lambda x: x["probability"], reverse=True)
+        top_entry = scored[0]
+        clean_scored = [{"finding": x["finding"], "probability": x["probability"]} for x in scored]
+
+        cam_overlay: Image.Image | None = None
+        if generate_cam:
+            target_idx = int(top_entry["_idx"])
+            lin = self._model.classifier[-1] if hasattr(self._model.classifier, "__getitem__") else self._model.classifier
+            weights = lin.weight[target_idx]
+            cam_map = F.relu((fmap[0] * weights[:, None, None]).sum(dim=0))
+            cam_up = F.interpolate(
+                cam_map.unsqueeze(0).unsqueeze(0), size=(512, 512), mode="bicubic", align_corners=False
+            )[0, 0].detach().cpu().numpy()
+            cam_up = np.clip(cam_up, 0.0, None)
+            cmax = float(cam_up.max())
+            cam_norm = (cam_up / cmax) if cmax > 1e-6 else np.zeros_like(cam_up)
+
+            base_rgb = np.array(disp_pil, dtype=np.float32) / 255.0
+            heat_rgb = matplotlib.colormaps["turbo"](cam_norm)[:, :, :3].astype(np.float32)
+            alpha = np.clip((cam_norm - 0.20) / 0.80, 0.0, 1.0) * 0.56
+            blended = (1.0 - alpha[:, :, None]) * base_rgb + alpha[:, :, None] * heat_rgb
+            cam_overlay = Image.fromarray(np.clip(blended * 255.0, 0, 255).astype(np.uint8))
+
+            draw = ImageDraw.Draw(cam_overlay)
+            draw.rectangle([0, 0, 512, 34], fill=(11, 18, 32))
+            is_low_bmd = top_entry["finding"] in {"Osteopenia", "Osteoporosis"}
+            draw.text(
+                (10, 10),
+                f"Knee BMD Grad-CAM: {top_entry['finding']} (p={top_entry['probability']:.2f} | {'LOW BMD' if is_low_bmd else 'NORMAL'})",
+                fill=(254, 240, 138) if is_low_bmd else (134, 239, 172),
+            )
+
+        return clean_scored, cam_overlay
+
+
 class BiomedCLIPRanker:
     """Lazy-loaded BiomedCLIP encoder for zero-shot slice/patch ranking against clinical queries."""
 

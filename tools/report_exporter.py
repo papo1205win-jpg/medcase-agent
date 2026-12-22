@@ -122,6 +122,8 @@ def export_clinical_reports(
                 summary = ", ".join(f"{r['pathology']}: {r['probability']:.2f}" for r in res[:6])
             elif tname == "BiomedCLIP":
                 summary = ", ".join(f"Slice {r['slice_index']} (sim={r['score']:.3f})" for r in res[:3])
+            elif tname == "KneeOsteoporosisNet":
+                summary = ", ".join(f"{r['finding']}: {r['probability']:.2f}" for r in res[:3])
             elif tname == "BiomedCLIP-Differential":
                 summary = ", ".join(f"{r['diagnosis']}: {r['probability']:.2f}" for r in res[:4])
             elif tname == "Nodule3D_HU":
