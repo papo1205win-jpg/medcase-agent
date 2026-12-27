@@ -63,31 +63,93 @@ def parse_stl(raw: bytes) -> np.ndarray:
     return np.array(verts[: n_tri * 3], dtype=np.float32).reshape(n_tri, 3, 3)
 
 
+def _clip_tris_halfspace(tris: np.ndarray, z_val: float, keep_above: bool) -> tuple[np.ndarray, list[tuple[np.ndarray, np.ndarray]]]:
+    """Exact Sutherland-Hodgman triangle clipping against Z = z_val (razor-flat cut, zero sawtooth!)."""
+    if len(tris) == 0:
+        return tris, []
+    signed = (tris[:, :, 2] - z_val) if keep_above else (z_val - tris[:, :, 2])
+    inside = signed >= 0.0
+    cnt = inside.sum(axis=1)
+
+    kept_list: list[np.ndarray] = []
+    cut_segments: list[tuple[np.ndarray, np.ndarray]] = []
+
+    # 1. Fully inside triangles — keep untouched
+    full_mask = cnt == 3
+    if full_mask.any():
+        kept_list.append(tris[full_mask])
+
+    # 2. Straddling triangles (1 or 2 vertices inside) — clip cleanly along Z = z_val
+    straddle_idx = np.where((cnt == 1) | (cnt == 2))[0]
+    new_tris: list[list[np.ndarray]] = []
+    for idx in straddle_idx:
+        pts = tris[idx]
+        s = signed[idx]
+        ins = inside[idx]
+        in_i = [i for i in range(3) if ins[i]]
+        out_i = [i for i in range(3) if not ins[i]]
+
+        def _interp(a: int, b: int) -> np.ndarray:
+            denom = s[a] - s[b]
+            t = 0.5 if abs(denom) < 1e-9 else float(s[a] / denom)
+            p = pts[a] + t * (pts[b] - pts[a])
+            p[2] = z_val
+            return p
+
+        if len(in_i) == 1:
+            a = in_i[0]
+            b, c = (a + 1) % 3, (a + 2) % 3  # preserve original winding order!
+            p_ab = _interp(a, b)
+            p_ac = _interp(a, c)
+            new_tris.append([pts[a], p_ab, p_ac])
+            cut_segments.append((p_ab, p_ac))
+        else:
+            o = out_i[0]
+            a, b = (o + 1) % 3, (o + 2) % 3  # preserve original winding order!
+            p_oa = _interp(o, a)
+            p_ob = _interp(o, b)
+            new_tris.append([pts[a], pts[b], p_ob])
+            new_tris.append([pts[a], p_ob, p_oa])
+            cut_segments.append((p_ob, p_oa))
+
+    if new_tris:
+        kept_list.append(np.array(new_tris, dtype=np.float32))
+
+    # 3. Cap the cut plane cleanly with a solid cross-section fan
+    if len(cut_segments) >= 3:
+        cap_pts = np.array([p for seg in cut_segments for p in seg], dtype=np.float32)
+        center = cap_pts.mean(axis=0)
+        center[2] = z_val
+        cap_tris = []
+        for p1, p2 in cut_segments:
+            # Orient cap outward (-Z for bottom cut, +Z for top cut)
+            if keep_above:
+                cap_tris.append([center, p1, p2])
+            else:
+                cap_tris.append([center, p2, p1])
+        kept_list.append(np.array(cap_tris, dtype=np.float32))
+
+    if not kept_list:
+        return np.zeros((0, 3, 3), dtype=np.float32), []
+    return np.concatenate(kept_list, axis=0), cut_segments
+
+
 def weld_and_simplify(
     tris: np.ndarray,
     grid_mm: float = 0.0,
     z_min: float | None = None,
     z_max: float | None = None,
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Crop optional Z range, weld vertices (optional spatial clustering grid_mm), drop degenerate faces."""
+    """Exactly slice optional Z range with solid caps, weld vertices, and drop degenerate faces."""
     if len(tris) == 0:
         return np.zeros((0, 3), dtype=np.float32), np.zeros((0, 3), dtype=np.int32)
 
-    if z_min is not None or z_max is not None:
-        tri_z = tris[:, :, 2].mean(axis=1)
-        mask = np.ones(len(tris), dtype=bool)
-        if z_min is not None:
-            mask &= tri_z >= z_min
-        if z_max is not None:
-            mask &= tri_z <= z_max
-        tris = tris[mask].copy()
-        if len(tris) == 0:
-            return np.zeros((0, 3), dtype=np.float32), np.zeros((0, 3), dtype=np.int32)
-        # Snap boundary vertices cleanly onto the cut plane for crisp surgical cross-sections (no jagged sawtooth!)
-        if z_min is not None:
-            tris[:, :, 2] = np.maximum(tris[:, :, 2], float(z_min))
-        if z_max is not None:
-            tris[:, :, 2] = np.minimum(tris[:, :, 2], float(z_max))
+    if z_min is not None:
+        tris, _ = _clip_tris_halfspace(tris, float(z_min), keep_above=True)
+    if z_max is not None:
+        tris, _ = _clip_tris_halfspace(tris, float(z_max), keep_above=False)
+    if len(tris) == 0:
+        return np.zeros((0, 3), dtype=np.float32), np.zeros((0, 3), dtype=np.int32)
 
     flat = tris.reshape(-1, 3)
     if grid_mm > 0.0:
@@ -100,6 +162,13 @@ def weld_and_simplify(
         for dim in range(3):
             np.add.at(verts[:, dim], inv, flat[:, dim])
             verts[:, dim] /= np.maximum(1.0, counts)
+        # Keep exact cut-plane vertices razor-flat so clustering doesn't ripple the cap
+        if z_min is not None:
+            near_lo = np.abs(verts[:, 2] - float(z_min)) < grid_mm * 0.6
+            verts[near_lo, 2] = float(z_min)
+        if z_max is not None:
+            near_hi = np.abs(verts[:, 2] - float(z_max)) < grid_mm * 0.6
+            verts[near_hi, 2] = float(z_max)
         verts_f32 = verts.astype(np.float32)
     else:
         keys = np.round(flat * 100.0).astype(np.int64)

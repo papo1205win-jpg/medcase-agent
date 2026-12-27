@@ -72,8 +72,9 @@ def _add_part_mesh(
         hoverinfo="text" if hover_text else "skip",
         text=hover_text if hover_text else None,
         flatshading=False,
-        lighting=dict(ambient=0.68, diffuse=0.80, specular=specular, roughness=0.40, fresnel=0.16),
-        lightposition=dict(x=1000, y=-1500, z=1200),
+        # Plotly gl-mesh3d negates gl_FrontFacing normals inward, so +Y lightposition illuminates the -Y anatomical front!
+        lighting=dict(ambient=0.34, diffuse=0.88, specular=specular, roughness=0.38, fresnel=0.32),
+        lightposition=dict(x=35000, y=85000, z=-35000),
         showlegend=True,
         visible=visible,
     )
@@ -191,8 +192,8 @@ def _add_mesh(
         hoverinfo="text" if hover_text else "skip",
         text=hover_text if hover_text else None,
         flatshading=False,
-        lighting=dict(ambient=0.68, diffuse=0.80, specular=specular, roughness=0.42, fresnel=0.16),
-        lightposition=dict(x=1000, y=-1500, z=1200),
+        lighting=dict(ambient=0.38, diffuse=0.86, specular=specular, roughness=0.40, fresnel=0.28),
+        lightposition=dict(x=35000, y=85000, z=-35000),
         showlegend=True,
         visible=visible,
     )
@@ -212,6 +213,7 @@ def _add_lesion_pin(
     radius: float = 12.0,
     anchor_offset: tuple[float, float, float] | None = None,
     textposition: str = "middle right",
+    show_halo: bool = True,
 ) -> None:
     """Add a glowing 3D lesion sphere + leader line + clinical callout pointing directly to the problem."""
     x, y, z, i, j, k = _ellipsoid_mesh(pos, (radius, radius, radius), u_steps=20, v_steps=14)
@@ -231,22 +233,23 @@ def _add_lesion_pin(
         specular=0.55,
     )
 
-    # Outer translucent pulse sphere so lesion stands out clearly inside semi-transparent organs
-    ox, oy, oz, oi, oj, ok = _ellipsoid_mesh(pos, (radius * 1.65, radius * 1.65, radius * 1.65), u_steps=16, v_steps=12)
-    fig.add_trace(
-        go.Mesh3d(
-            x=ox,
-            y=oy,
-            z=oz,
-            i=oi,
-            j=oj,
-            k=ok,
-            color=color,
-            opacity=0.22,
-            hoverinfo="skip",
-            showlegend=False,
+    # Outer translucent pulse sphere so deep focal lesions stand out inside semi-transparent organs
+    if show_halo:
+        ox, oy, oz, oi, oj, ok = _ellipsoid_mesh(pos, (radius * 1.65, radius * 1.65, radius * 1.65), u_steps=16, v_steps=12)
+        fig.add_trace(
+            go.Mesh3d(
+                x=ox,
+                y=oy,
+                z=oz,
+                i=oi,
+                j=oj,
+                k=ok,
+                color=color,
+                opacity=0.22,
+                hoverinfo="skip",
+                showlegend=False,
+            )
         )
-    )
 
     # Crisp 3D pointer line extending outward to an unobstructed callout label
     off = anchor_offset or (radius * 2.8, -radius * 2.8, radius * 2.0)
@@ -309,7 +312,7 @@ def _apply_medical_layout(
             float(yv.max() - yv.min()),
             float(zv.max() - zv.min()),
             10.0,
-        ) * 0.56
+        ) * 0.54
         x_range = [cx - half, cx + half]
         y_range = [cy - half, cy + half]
         z_range = [cz - half, cz + half]
@@ -328,8 +331,8 @@ def _apply_medical_layout(
             cfg["autorange"] = False
         return cfg
 
-    default_eye = camera_eye or dict(x=0.18, y=-1.85, z=0.20)
-    # Normalize camera distance gently for clean orthographic framing
+    default_eye = camera_eye or dict(x=0.14, y=-1.38, z=0.16)
+    # Normalize camera distance so every 3D organ fills ~70% of the viewport heroically in orthographic mode
     ortho_cam = lambda eye_d: dict(
         eye=eye_d,
         center=dict(x=0, y=0, z=0),
@@ -374,10 +377,10 @@ def _apply_medical_layout(
                 pad=dict(r=4, t=2, b=2, l=4),
                 buttons=[
                     dict(label="Reset View", method="update", args=[{"visible": default_vis}, {"scene.camera": ortho_cam(default_eye)}]),
-                    dict(label="Front", method="relayout", args=[{"scene.camera": ortho_cam(dict(x=0.0, y=-1.85, z=0.12))}]),
-                    dict(label="Side", method="relayout", args=[{"scene.camera": ortho_cam(dict(x=1.85, y=0.0, z=0.12))}]),
-                    dict(label="Back", method="relayout", args=[{"scene.camera": ortho_cam(dict(x=0.0, y=1.85, z=0.12))}]),
-                    dict(label="Top", method="relayout", args=[{"scene.camera": ortho_cam(dict(x=0.0, y=-0.05, z=1.95))}]),
+                    dict(label="Front", method="relayout", args=[{"scene.camera": ortho_cam(dict(x=0.0, y=-1.35, z=0.10))}]),
+                    dict(label="Side", method="relayout", args=[{"scene.camera": ortho_cam(dict(x=1.35, y=0.0, z=0.10))}]),
+                    dict(label="Back", method="relayout", args=[{"scene.camera": ortho_cam(dict(x=0.0, y=1.35, z=0.10))}]),
+                    dict(label="Top", method="relayout", args=[{"scene.camera": ortho_cam(dict(x=0.0, y=-0.04, z=1.42))}]),
                 ],
             )
         ],
@@ -1186,7 +1189,7 @@ def _build_3d_brain_atlas(manifest: CaseManifest, ctx: dict[str, Any]) -> go.Fig
         else "Real 3D Human Brain, Ventricles, Cerebellum & Brainstem · Run Agent to pinpoint lesion"
     )
     return _apply_medical_layout(
-        fig, f"3D Brain Lesion Map — {manifest.case_id}", subtitle, camera_eye=dict(x=1.55, y=-1.75, z=0.45)
+        fig, f"3D Brain Lesion Map — {manifest.case_id}", subtitle, camera_eye=dict(x=1.05, y=-1.15, z=0.30)
     )
 
 
@@ -1262,7 +1265,7 @@ def _build_3d_abdomen_or_spine_atlas(manifest: CaseManifest, ctx: dict[str, Any]
 
         title = f"3D Lumbar Spine Map — {manifest.case_id}"
         sub = f"Real 3D Human Lumbar Vertebrae L1–L5, Sacrum & Discs (BodyParts3D) · Diagnosis: {dx or 'Pending'}"
-        return _apply_medical_layout(fig, title, sub, camera_eye=dict(x=1.45, y=-1.70, z=0.18))
+        return _apply_medical_layout(fig, title, sub, camera_eye=dict(x=0.95, y=-1.12, z=0.12))
 
     # --- REAL 3D ABDOMEN & VASCULAR ORGAN ATLAS ---
     atlas = _load_anatomy_atlas("abdomen_organs")
@@ -1362,7 +1365,7 @@ def _build_3d_abdomen_or_spine_atlas(manifest: CaseManifest, ctx: dict[str, Any]
 
     title = f"3D Abdominal & Vascular Organ Map — {manifest.case_id}"
     sub = f"Real 3D Liver, Spleen, Pancreas, Kidneys, Adrenals & Aorta (BodyParts3D) · Diagnosis: {dx or 'Pending'}"
-    return _apply_medical_layout(fig, title, sub, camera_eye=dict(x=0.35, y=-2.15, z=0.24))
+    return _apply_medical_layout(fig, title, sub, camera_eye=dict(x=0.24, y=-1.45, z=0.16))
 
 
 # ---------------------------------------------------------------------------
@@ -1441,35 +1444,38 @@ def _build_3d_knee_joint_atlas(manifest: CaseManifest, ctx: dict[str, Any]) -> g
         if is_osteo:
             _add_lesion_pin(
                 fig,
-                pos=(24.0, -18.0, 8.0),
-                label="Osteoporosis<br>(Severe Low BMD)",
+                pos=(22.0, -14.0, 22.0),
+                label="Osteoporosis<br>(Low BMD)",
                 detail=f"Diffuse trabecular thinning across femoral condyles & tibial plateau · {cites}",
                 color="#ff3b5c",
-                radius=9.5,
-                anchor_offset=(76.0, -35.0, 48.0),
-                textposition="top center",
+                radius=4.5,
+                anchor_offset=(36.0, -22.0, 44.0),
+                textposition="middle right",
+                show_halo=False,
             )
         elif is_penia:
             _add_lesion_pin(
                 fig,
-                pos=(24.0, -18.0, 8.0),
+                pos=(22.0, -14.0, 22.0),
                 label="Osteopenia<br>(Reduced BMD)",
                 detail=f"Mild-moderate bone mineral density reduction in knee trabeculae · {cites}",
                 color="#f59e0b",
-                radius=9.0,
-                anchor_offset=(76.0, -35.0, 48.0),
-                textposition="top center",
+                radius=4.5,
+                anchor_offset=(36.0, -22.0, 44.0),
+                textposition="middle right",
+                show_halo=False,
             )
         elif is_oa_or_fx:
             _add_lesion_pin(
                 fig,
-                pos=(24.0, -18.0, 4.0),
-                label=_format_pin_label(dx, "Joint / Cortical Finding"),
+                pos=(22.0, -14.0, 4.0),
+                label=_format_pin_label(dx, "Joint / Cortical Finding", max_line=20),
                 detail=f"Localized knee joint/cortical finding · {cites}",
                 color="#fb923c",
-                radius=9.0,
-                anchor_offset=(76.0, -35.0, 44.0),
-                textposition="top center",
+                radius=5.0,
+                anchor_offset=(36.0, -22.0, 40.0),
+                textposition="middle right",
+                show_halo=False,
             )
         else:
             fig.add_trace(
@@ -1488,7 +1494,7 @@ def _build_3d_knee_joint_atlas(manifest: CaseManifest, ctx: dict[str, Any]) -> g
 
     title = f"3D Knee Joint & Bone Density Map — {manifest.case_id}"
     sub = f"Real 3D Human Femur, Tibia, Fibula & Patella (BodyParts3D) · Diagnosis: {dx or 'Pending'}"
-    return _apply_medical_layout(fig, title, sub, camera_eye=dict(x=-0.95, y=-1.95, z=0.18))
+    return _apply_medical_layout(fig, title, sub, camera_eye=dict(x=-0.58, y=-1.26, z=0.12))
 
 
 # ---------------------------------------------------------------------------
