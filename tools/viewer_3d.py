@@ -72,9 +72,8 @@ def _add_part_mesh(
         hoverinfo="text" if hover_text else "skip",
         text=hover_text if hover_text else None,
         flatshading=False,
-        # Plotly gl-mesh3d negates gl_FrontFacing normals inward, so +Y lightposition illuminates the -Y anatomical front!
-        lighting=dict(ambient=0.34, diffuse=0.88, specular=specular, roughness=0.38, fresnel=0.32),
-        lightposition=dict(x=35000, y=85000, z=-35000),
+        lighting=dict(ambient=0.48, diffuse=0.88, specular=specular, roughness=0.38, fresnel=0.22),
+        lightposition=dict(x=160, y=-320, z=220),
         showlegend=True,
         visible=visible,
     )
@@ -192,8 +191,7 @@ def _add_mesh(
         hoverinfo="text" if hover_text else "skip",
         text=hover_text if hover_text else None,
         flatshading=False,
-        lighting=dict(ambient=0.38, diffuse=0.86, specular=specular, roughness=0.40, fresnel=0.28),
-        lightposition=dict(x=35000, y=85000, z=-35000),
+        lighting=dict(ambient=0.55, diffuse=0.82, specular=specular, roughness=0.45),
         showlegend=True,
         visible=visible,
     )
@@ -213,7 +211,6 @@ def _add_lesion_pin(
     radius: float = 12.0,
     anchor_offset: tuple[float, float, float] | None = None,
     textposition: str = "middle right",
-    show_halo: bool = True,
 ) -> None:
     """Add a glowing 3D lesion sphere + leader line + clinical callout pointing directly to the problem."""
     x, y, z, i, j, k = _ellipsoid_mesh(pos, (radius, radius, radius), u_steps=20, v_steps=14)
@@ -228,28 +225,27 @@ def _add_lesion_pin(
         k,
         name=f"Problem: {clean_leg[:30]}",
         color=color,
-        opacity=1.0,
+        opacity=0.95,
         hover_text=f"<b>{clean_leg}</b><br>{detail}",
-        specular=0.55,
+        specular=0.6,
     )
 
-    # Outer translucent pulse sphere so deep focal lesions stand out inside semi-transparent organs
-    if show_halo:
-        ox, oy, oz, oi, oj, ok = _ellipsoid_mesh(pos, (radius * 1.65, radius * 1.65, radius * 1.65), u_steps=16, v_steps=12)
-        fig.add_trace(
-            go.Mesh3d(
-                x=ox,
-                y=oy,
-                z=oz,
-                i=oi,
-                j=oj,
-                k=ok,
-                color=color,
-                opacity=0.22,
-                hoverinfo="skip",
-                showlegend=False,
-            )
+    # Outer translucent pulse sphere so lesion stands out clearly inside semi-transparent organs
+    ox, oy, oz, oi, oj, ok = _ellipsoid_mesh(pos, (radius * 1.65, radius * 1.65, radius * 1.65), u_steps=16, v_steps=12)
+    fig.add_trace(
+        go.Mesh3d(
+            x=ox,
+            y=oy,
+            z=oz,
+            i=oi,
+            j=oj,
+            k=ok,
+            color=color,
+            opacity=0.22,
+            hoverinfo="skip",
+            showlegend=False,
         )
+    )
 
     # Crisp 3D pointer line extending outward to an unobstructed callout label
     off = anchor_offset or (radius * 2.8, -radius * 2.8, radius * 2.0)
@@ -289,58 +285,13 @@ def _apply_medical_layout(
     subtitle: str,
     camera_eye: dict[str, float] | None = None,
 ) -> go.Figure:
-    # Compute explicit centered cubic bounds so tall/narrow models (knee, spine) never clip or drift off-screen
-    xs_all, ys_all, zs_all = [], [], []
-    for tr in fig.data:
-        if tr.visible == "legendonly" or tr.visible is False:
-            continue
-        if tr.type in ("mesh3d", "scatter3d") and tr.x is not None and len(tr.x) > 0:
-            xs_all.append(np.asarray(tr.x, dtype=np.float32))
-            ys_all.append(np.asarray(tr.y, dtype=np.float32))
-            zs_all.append(np.asarray(tr.z, dtype=np.float32))
-
-    x_range = y_range = z_range = None
-    if xs_all:
-        xv = np.concatenate(xs_all)
-        yv = np.concatenate(ys_all)
-        zv = np.concatenate(zs_all)
-        cx = float(xv.min() + xv.max()) * 0.5
-        cy = float(yv.min() + yv.max()) * 0.5
-        cz = float(zv.min() + zv.max()) * 0.5
-        half = max(
-            float(xv.max() - xv.min()),
-            float(yv.max() - yv.min()),
-            float(zv.max() - zv.min()),
-            10.0,
-        ) * 0.54
-        x_range = [cx - half, cx + half]
-        y_range = [cy - half, cy + half]
-        z_range = [cz - half, cz + half]
-
-    def _axis(rng: list[float] | None) -> dict[str, Any]:
-        cfg: dict[str, Any] = dict(
-            showbackground=False,
-            showgrid=False,
-            zeroline=False,
-            showticklabels=False,
-            showspikes=False,
-            title="",
-        )
-        if rng is not None:
-            cfg["range"] = rng
-            cfg["autorange"] = False
-        return cfg
-
-    default_eye = camera_eye or dict(x=0.14, y=-1.38, z=0.16)
-    # Normalize camera distance so every 3D organ fills ~70% of the viewport heroically in orthographic mode
-    ortho_cam = lambda eye_d: dict(
-        eye=eye_d,
-        center=dict(x=0, y=0, z=0),
-        up=dict(x=0, y=0, z=1),
-        projection=dict(type="orthographic"),
+    axis_cfg = dict(
+        showbackground=False,
+        showgrid=False,
+        zeroline=False,
+        showticklabels=False,
+        title="",
     )
-
-    default_vis = [tr.visible if tr.visible is not None else True for tr in fig.data]
     fig.update_layout(
         title=dict(
             text=f"<b>{title}</b><br><span style='font-size:12px;color:#94a3b8'>{subtitle}</span>",
@@ -351,7 +302,7 @@ def _apply_medical_layout(
         paper_bgcolor="#0b1220",
         plot_bgcolor="#0b1220",
         margin=dict(l=0, r=0, t=58, b=0),
-        height=540,
+        height=520,
         legend=dict(
             bgcolor="rgba(15,23,42,0.82)",
             bordercolor="rgba(148,163,184,0.28)",
@@ -359,39 +310,14 @@ def _apply_medical_layout(
             font=dict(color="#e2e8f0", size=11),
             x=0.01,
             y=0.02,
-            itemdoubleclick=False,
         ),
-        updatemenus=[
-            dict(
-                type="buttons",
-                direction="right",
-                x=0.99,
-                y=0.02,
-                xanchor="right",
-                yanchor="bottom",
-                showactive=False,
-                bgcolor="rgba(15,23,42,0.88)",
-                bordercolor="rgba(56,189,248,0.45)",
-                borderwidth=1,
-                font=dict(color="#e2e8f0", size=11),
-                pad=dict(r=4, t=2, b=2, l=4),
-                buttons=[
-                    dict(label="Reset View", method="update", args=[{"visible": default_vis}, {"scene.camera": ortho_cam(default_eye)}]),
-                    dict(label="Front", method="relayout", args=[{"scene.camera": ortho_cam(dict(x=0.0, y=-1.35, z=0.10))}]),
-                    dict(label="Side", method="relayout", args=[{"scene.camera": ortho_cam(dict(x=1.35, y=0.0, z=0.10))}]),
-                    dict(label="Back", method="relayout", args=[{"scene.camera": ortho_cam(dict(x=0.0, y=1.35, z=0.10))}]),
-                    dict(label="Top", method="relayout", args=[{"scene.camera": ortho_cam(dict(x=0.0, y=-0.04, z=1.42))}]),
-                ],
-            )
-        ],
         scene=dict(
-            xaxis=_axis(x_range),
-            yaxis=_axis(y_range),
-            zaxis=_axis(z_range),
-            aspectmode="cube" if x_range is not None else "data",
+            xaxis=axis_cfg,
+            yaxis=axis_cfg,
+            zaxis=axis_cfg,
+            aspectmode="data",
             bgcolor="#0b1220",
-            dragmode="turntable",
-            camera=ortho_cam(default_eye),
+            camera=dict(eye=camera_eye or dict(x=0.18, y=-2.15, z=0.22)),
         ),
     )
     return fig
@@ -667,7 +593,7 @@ def build_3d_ct_figure(
             fig, lv[:, 0], lv[:, 1], lv[:, 2], lf[:, 0], lf[:, 1], lf[:, 2],
             name="Real Patient 3D Lungs",
             color="#38bdf8",
-            opacity=0.42,
+            opacity=0.34,
             hover_text=f"Real 3D Patient Lungs ({orig_z} axial CT slices)",
             vertexcolor=vcols,
         )
@@ -679,7 +605,7 @@ def build_3d_ct_figure(
             fig, hv[:, 0], hv[:, 1], hv[:, 2], hf[:, 0], hf[:, 1], hf[:, 2],
             name="Heart & Mediastinum",
             color="#f43f5e" if med_hot else "#fb7185",
-            opacity=1.0,
+            opacity=0.58 if med_hot else 0.42,
             hover_text="Real Patient Heart & Mediastinum",
         )
 
@@ -689,7 +615,7 @@ def build_3d_ct_figure(
             fig, sv[:, 0], sv[:, 1], sv[:, 2], sf[:, 0], sf[:, 1], sf[:, 2],
             name="Spine & Ribcage (Click Legend to Toggle)",
             color="#e2e8f0",
-            opacity=0.38,
+            opacity=0.22,
             hover_text="Real Patient Spine & Ribcage (Bone HU)",
             specular=0.45,
         )
@@ -873,7 +799,7 @@ def _build_3d_thorax_real_anatomy(manifest: CaseManifest, ctx: dict[str, Any]) -
             fig, lv[:, 0], lv[:, 1], lv[:, 2], lf[:, 0], lf[:, 1], lf[:, 2],
             name="3D Human Lungs (Highlighted = Affected Lobe)" if hot_lobes else "3D Human Lungs (Clear)",
             color="#38bdf8",
-            opacity=0.44 if hot_lobes else 0.38,
+            opacity=0.38 if hot_lobes else 0.30,
             hover_text="Anatomical 3D Human Lungs mapped from CXR findings",
             vertexcolor=vcols,
         )
@@ -895,9 +821,9 @@ def _build_3d_thorax_real_anatomy(manifest: CaseManifest, ctx: dict[str, Any]) -
             fig, h_verts[:, 0], h_verts[:, 1], h_verts[:, 2], hf[:, 0], hf[:, 1], hf[:, 2],
             name=h_name,
             color="#ef4444" if (ctx["ran"] and has_cardio) else "#fb7185",
-            opacity=1.0,
+            opacity=0.84 if (ctx["ran"] and has_cardio) else 0.45,
             hover_text=h_hover,
-            specular=0.45,
+            specular=0.5,
         )
 
     # 4. Clean Continuous Skeleton (off by default or subtle so organs shine — 1 click in legend to toggle!)
@@ -906,7 +832,7 @@ def _build_3d_thorax_real_anatomy(manifest: CaseManifest, ctx: dict[str, Any]) -
             fig, sv[:, 0], sv[:, 1], sv[:, 2], sf[:, 0], sf[:, 1], sf[:, 2],
             name="Ribcage & Spine (Click Legend to Toggle)",
             color="#e2e8f0",
-            opacity=0.35,
+            opacity=0.16,
             hover_text="Thoracic Spine & Ribcage",
             visible="legendonly",
         )
@@ -1081,26 +1007,26 @@ def _build_3d_brain_atlas(manifest: CaseManifest, ctx: dict[str, Any]) -> go.Fig
     vent_hot = ctx["ran"] and any(k in txt for k in ("ventric", "hydrocephal", "shunt"))
     deep_hot = ctx["ran"] and any(k in txt for k in ("basal gangl", "hypothalam", "pituitary", "sellar", "chiasm", "thalam"))
 
-    # 1. Cerebral Cortex (Real MRI-segmented Gyri & Sulci — crisp translucent shell!)
+    # 1. Cerebral Cortex (Real MRI-segmented Gyri & Sulci — translucent to show internal structures!)
     if "cortex" in atlas:
         v, f = atlas["cortex"]
         _add_part_mesh(
             fig, v, f,
             name="Cerebral Cortex (Gyri & Sulci)",
             color="#38bdf8",
-            opacity=0.34,
+            opacity=0.22,
             hover_text="Real Human Cerebral Cortex (BodyParts3D MRI Atlas)",
-            specular=0.40,
+            specular=0.45,
         )
 
-    # 2. Cerebellum (100% solid opaque — zero WebGL transparency glitches!)
+    # 2. Cerebellum
     if "cerebellum" in atlas:
         v, f = atlas["cerebellum"]
         _add_part_mesh(
             fig, v, f,
             name="Cerebellum",
             color="#94a3b8",
-            opacity=1.0,
+            opacity=0.58,
             hover_text="Cerebellum",
             specular=0.35,
         )
@@ -1112,12 +1038,12 @@ def _build_3d_brain_atlas(manifest: CaseManifest, ctx: dict[str, Any]) -> go.Fig
             fig, v, f,
             name="Brainstem (Midbrain/Pons/Medulla)",
             color="#cbd5e1",
-            opacity=1.0,
+            opacity=0.68,
             hover_text="Brainstem",
             specular=0.35,
         )
 
-    # 4. Ventricular System (solid opaque; expands & glows amber if ventriculomegaly / hydrocephalus!)
+    # 4. Ventricular System (expands & glows amber if ventriculomegaly / hydrocephalus!)
     if "ventricles" in atlas:
         v, f = atlas["ventricles"]
         if vent_hot:
@@ -1127,9 +1053,9 @@ def _build_3d_brain_atlas(manifest: CaseManifest, ctx: dict[str, Any]) -> go.Fig
             fig, v, f,
             name="Ventricular System (ENLARGED)" if vent_hot else "Ventricular System",
             color="#f59e0b" if vent_hot else "#818cf8",
-            opacity=1.0,
+            opacity=0.86 if vent_hot else 0.56,
             hover_text="Lateral, 3rd & 4th Ventricles (Dilated)" if vent_hot else "Lateral, 3rd & 4th Ventricles",
-            specular=0.45,
+            specular=0.50,
         )
 
     # 5. Deep Nuclei (Basal Ganglia, Thalamus, Hypothalamus)
@@ -1139,9 +1065,9 @@ def _build_3d_brain_atlas(manifest: CaseManifest, ctx: dict[str, Any]) -> go.Fig
             fig, v, f,
             name="Deep Nuclei / Basal Ganglia (Target)" if deep_hot else "Deep Nuclei & Basal Ganglia",
             color="#fb7185" if deep_hot else "#c084fc",
-            opacity=1.0,
+            opacity=0.90 if deep_hot else 0.52,
             hover_text="Basal Ganglia / Thalamus / Hypothalamic Zone",
-            specular=0.45,
+            specular=0.50,
         )
 
     if ctx["ran"]:
@@ -1189,7 +1115,7 @@ def _build_3d_brain_atlas(manifest: CaseManifest, ctx: dict[str, Any]) -> go.Fig
         else "Real 3D Human Brain, Ventricles, Cerebellum & Brainstem · Run Agent to pinpoint lesion"
     )
     return _apply_medical_layout(
-        fig, f"3D Brain Lesion Map — {manifest.case_id}", subtitle, camera_eye=dict(x=1.05, y=-1.15, z=0.30)
+        fig, f"3D Brain Lesion Map — {manifest.case_id}", subtitle, camera_eye=dict(x=1.55, y=-1.75, z=0.45)
     )
 
 
@@ -1229,9 +1155,9 @@ def _build_3d_abdomen_or_spine_atlas(manifest: CaseManifest, ctx: dict[str, Any]
                 fig, v, f,
                 name=disp_name,
                 color="#f97316" if is_hot else "#ebe4d5",
-                opacity=1.0,
+                opacity=0.95 if is_hot else 0.90,
                 hover_text=f"Real Human {disp_name} (BodyParts3D)",
-                specular=0.40,
+                specular=0.45,
             )
 
         if "discs" in atlas:
@@ -1240,9 +1166,9 @@ def _build_3d_abdomen_or_spine_atlas(manifest: CaseManifest, ctx: dict[str, Any]
                 fig, v, f,
                 name="Intervertebral Discs (L1–S1)",
                 color="#38bdf8",
-                opacity=1.0,
+                opacity=0.68,
                 hover_text="Lumbar Intervertebral Discs",
-                specular=0.45,
+                specular=0.50,
             )
 
         if ctx["ran"]:
@@ -1265,7 +1191,7 @@ def _build_3d_abdomen_or_spine_atlas(manifest: CaseManifest, ctx: dict[str, Any]
 
         title = f"3D Lumbar Spine Map — {manifest.case_id}"
         sub = f"Real 3D Human Lumbar Vertebrae L1–L5, Sacrum & Discs (BodyParts3D) · Diagnosis: {dx or 'Pending'}"
-        return _apply_medical_layout(fig, title, sub, camera_eye=dict(x=0.95, y=-1.12, z=0.12))
+        return _apply_medical_layout(fig, title, sub, camera_eye=dict(x=1.45, y=-1.70, z=0.18))
 
     # --- REAL 3D ABDOMEN & VASCULAR ORGAN ATLAS ---
     atlas = _load_anatomy_atlas("abdomen_organs")
@@ -1284,15 +1210,15 @@ def _build_3d_abdomen_or_spine_atlas(manifest: CaseManifest, ctx: dict[str, Any]
     left_side = "left" in txt and "right" not in txt
 
     organ_specs = [
-        ("liver", "Liver", "#b45309", 0.40, ctx["ran"] and is_liver),
-        ("spleen", "Spleen", "#9333ea", 1.0, ctx["ran"] and ("spleen" in txt or "splenic" in txt)),
-        ("pancreas", "Pancreas", "#eab308", 1.0, ctx["ran"] and (is_splenic_pancreas or is_duodenum)),
-        ("right_kidney", "Right Kidney", "#38bdf8", 1.0, ctx["ran"] and is_renal and not left_side),
-        ("left_kidney", "Left Kidney", "#38bdf8", 1.0, ctx["ran"] and is_renal and (left_side or not right_side)),
-        ("right_adrenal", "Right Adrenal Gland", "#facc15", 1.0, ctx["ran"] and is_adrenal and not left_side),
-        ("left_adrenal", "Left Adrenal Gland", "#facc15", 1.0, ctx["ran"] and is_adrenal and left_side),
-        ("aorta", "Abdominal Aorta", "#dc2626", 1.0, ctx["ran"] and is_aaa),
-        ("splenic_vessels", "Splenic Artery & Vein", "#f43f5e", 1.0, ctx["ran"] and ("splenic" in txt or "pseudoaneurysm" in txt)),
+        ("liver", "Liver", "#b45309", 0.25, ctx["ran"] and is_liver),
+        ("spleen", "Spleen", "#9333ea", 0.56, ctx["ran"] and ("spleen" in txt or "splenic" in txt)),
+        ("pancreas", "Pancreas", "#eab308", 0.72, ctx["ran"] and (is_splenic_pancreas or is_duodenum)),
+        ("right_kidney", "Right Kidney", "#38bdf8", 0.62, ctx["ran"] and is_renal and not left_side),
+        ("left_kidney", "Left Kidney", "#38bdf8", 0.62, ctx["ran"] and is_renal and (left_side or not right_side)),
+        ("right_adrenal", "Right Adrenal Gland", "#facc15", 0.76, ctx["ran"] and is_adrenal and not left_side),
+        ("left_adrenal", "Left Adrenal Gland", "#facc15", 0.76, ctx["ran"] and is_adrenal and left_side),
+        ("aorta", "Abdominal Aorta", "#dc2626", 0.60, ctx["ran"] and is_aaa),
+        ("splenic_vessels", "Splenic Artery & Vein", "#f43f5e", 0.66, ctx["ran"] and ("splenic" in txt or "pseudoaneurysm" in txt)),
     ]
 
     for key, label, base_col, base_op, hot in organ_specs:
@@ -1300,7 +1226,7 @@ def _build_3d_abdomen_or_spine_atlas(manifest: CaseManifest, ctx: dict[str, Any]
             continue
         v, f = atlas[key]
         col = "#ff2e4c" if hot else base_col
-        op = 1.0 if hot else base_op
+        op = 0.94 if hot else base_op
         disp = f"{label} [Affected]" if hot else label
         _add_part_mesh(
             fig, v, f,
@@ -1365,7 +1291,7 @@ def _build_3d_abdomen_or_spine_atlas(manifest: CaseManifest, ctx: dict[str, Any]
 
     title = f"3D Abdominal & Vascular Organ Map — {manifest.case_id}"
     sub = f"Real 3D Liver, Spleen, Pancreas, Kidneys, Adrenals & Aorta (BodyParts3D) · Diagnosis: {dx or 'Pending'}"
-    return _apply_medical_layout(fig, title, sub, camera_eye=dict(x=0.24, y=-1.45, z=0.16))
+    return _apply_medical_layout(fig, title, sub, camera_eye=dict(x=0.35, y=-2.15, z=0.24))
 
 
 # ---------------------------------------------------------------------------
@@ -1388,7 +1314,7 @@ def _build_3d_knee_joint_atlas(manifest: CaseManifest, ctx: dict[str, Any]) -> g
 
     bmd_hex = "#ef4444" if is_osteo else ("#f59e0b" if is_penia else ("#fb923c" if is_oa_or_fx else None))
 
-    # 1. Real Distal Femur (100% solid opaque — smooth trabecular BMD shading across femoral condyles!)
+    # 1. Real Distal Femur (smooth trabecular BMD shading across femoral condyles when abnormal!)
     if "femur" in atlas:
         v, f = atlas["femur"]
         vcols = _color_knee_trabecular_zone(v, "femur", bmd_hex) if bmd_hex else None
@@ -1396,13 +1322,13 @@ def _build_3d_knee_joint_atlas(manifest: CaseManifest, ctx: dict[str, Any]) -> g
             fig, v, f,
             name="Distal Femur (Trabecular BMD Map)" if bmd_hex else "Distal Femur",
             color="#ebe4d5",
-            opacity=1.0,
+            opacity=0.94,
             hover_text="Real Human Distal Femur & Condyles (BodyParts3D)",
-            specular=0.40,
+            specular=0.48,
             vertexcolor=vcols,
         )
 
-    # 2. Real Proximal Tibia (100% solid opaque — smooth trabecular BMD shading across tibial plateau!)
+    # 2. Real Proximal Tibia (smooth trabecular BMD shading across tibial plateau when abnormal!)
     if "tibia" in atlas:
         v, f = atlas["tibia"]
         vcols = _color_knee_trabecular_zone(v, "tibia", bmd_hex) if bmd_hex else None
@@ -1410,9 +1336,9 @@ def _build_3d_knee_joint_atlas(manifest: CaseManifest, ctx: dict[str, Any]) -> g
             fig, v, f,
             name="Proximal Tibia (Subchondral BMD)" if bmd_hex else "Proximal Tibia",
             color="#ebe4d5",
-            opacity=1.0,
+            opacity=0.94,
             hover_text="Real Human Proximal Tibia & Plateau (BodyParts3D)",
-            specular=0.40,
+            specular=0.48,
             vertexcolor=vcols,
         )
 
@@ -1423,59 +1349,56 @@ def _build_3d_knee_joint_atlas(manifest: CaseManifest, ctx: dict[str, Any]) -> g
             fig, v, f,
             name="Proximal Fibula",
             color="#d6cec0",
-            opacity=1.0,
+            opacity=0.88,
             hover_text="Real Human Fibular Head & Shaft (BodyParts3D)",
-            specular=0.38,
+            specular=0.42,
         )
 
-    # 4. Real Patella (100% solid opaque bone!)
+    # 4. Real Patella (slightly translucent so femoral trochlea & joint line remain visible!)
     if "patella" in atlas:
         v, f = atlas["patella"]
         _add_part_mesh(
             fig, v, f,
             name="Patella (Kneecap)",
             color="#f5f0e6",
-            opacity=1.0,
+            opacity=0.72,
             hover_text="Real Human Patella (BodyParts3D)",
-            specular=0.44,
+            specular=0.52,
         )
 
     if ran:
         if is_osteo:
             _add_lesion_pin(
                 fig,
-                pos=(22.0, -14.0, 22.0),
-                label="Osteoporosis<br>(Low BMD)",
+                pos=(6.0, -14.0, 6.0),
+                label="Osteoporosis<br>(Severe Low BMD)",
                 detail=f"Diffuse trabecular thinning across femoral condyles & tibial plateau · {cites}",
                 color="#ff3b5c",
-                radius=4.5,
-                anchor_offset=(36.0, -22.0, 44.0),
-                textposition="middle right",
-                show_halo=False,
+                radius=9.5,
+                anchor_offset=(82.0, -35.0, 48.0),
+                textposition="top center",
             )
         elif is_penia:
             _add_lesion_pin(
                 fig,
-                pos=(22.0, -14.0, 22.0),
+                pos=(6.0, -14.0, 6.0),
                 label="Osteopenia<br>(Reduced BMD)",
                 detail=f"Mild-moderate bone mineral density reduction in knee trabeculae · {cites}",
                 color="#f59e0b",
-                radius=4.5,
-                anchor_offset=(36.0, -22.0, 44.0),
-                textposition="middle right",
-                show_halo=False,
+                radius=9.0,
+                anchor_offset=(82.0, -35.0, 48.0),
+                textposition="top center",
             )
         elif is_oa_or_fx:
             _add_lesion_pin(
                 fig,
-                pos=(22.0, -14.0, 4.0),
-                label=_format_pin_label(dx, "Joint / Cortical Finding", max_line=20),
+                pos=(12.0, -14.0, 2.0),
+                label=_format_pin_label(dx, "Joint / Cortical Finding"),
                 detail=f"Localized knee joint/cortical finding · {cites}",
                 color="#fb923c",
-                radius=5.0,
-                anchor_offset=(36.0, -22.0, 40.0),
-                textposition="middle right",
-                show_halo=False,
+                radius=9.0,
+                anchor_offset=(82.0, -35.0, 44.0),
+                textposition="top center",
             )
         else:
             fig.add_trace(
@@ -1494,7 +1417,7 @@ def _build_3d_knee_joint_atlas(manifest: CaseManifest, ctx: dict[str, Any]) -> g
 
     title = f"3D Knee Joint & Bone Density Map — {manifest.case_id}"
     sub = f"Real 3D Human Femur, Tibia, Fibula & Patella (BodyParts3D) · Diagnosis: {dx or 'Pending'}"
-    return _apply_medical_layout(fig, title, sub, camera_eye=dict(x=-0.58, y=-1.26, z=0.12))
+    return _apply_medical_layout(fig, title, sub, camera_eye=dict(x=-0.95, y=-1.95, z=0.18))
 
 
 # ---------------------------------------------------------------------------
