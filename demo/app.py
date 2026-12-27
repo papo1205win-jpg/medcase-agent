@@ -593,13 +593,52 @@ def submit_doctor_signoff(
     return status_md, gr.update(), gr.update()
 
 
+def switch_theme_ui(theme: str, case_name: str, active_state: dict[str, Any] | None):
+    """Re-render 3D viewer and Cross-Modal Evidence Graph for Light or Dark mode."""
+    case_dir = _safe_case_dir(case_name)
+    ev_graph = build_evidence_graph_figure(active_state, theme=theme)
+    if case_dir and (case_dir / "case.json").exists():
+        manifest = CaseManifest.model_validate_json((case_dir / "case.json").read_text(encoding="utf-8"))
+        fig_3d = build_case_3d_figure(case_dir, manifest, final_state=active_state, theme=theme)
+        return fig_3d, ev_graph
+    return gr.update(), ev_graph
+
+
+THEME_SWITCH_JS = """
+(theme, caseName, activeState) => {
+    const isDark = theme === "dark";
+    [document.body, document.documentElement, ...document.querySelectorAll('.gradio-container')].forEach((el) => {
+        if (!el) return;
+        el.classList.toggle("dark", isDark);
+        el.classList.toggle("light", !isDark);
+    });
+    document.documentElement.style.colorScheme = isDark ? "dark" : "light";
+    document.body.style.background = "var(--body-background-fill)";
+    return [theme, caseName, activeState];
+}
+"""
+
+THEME_INIT_JS = """
+(theme) => {
+    const isDark = theme === "dark";
+    [document.body, document.documentElement, ...document.querySelectorAll('.gradio-container')].forEach((el) => {
+        if (!el) return;
+        el.classList.toggle("dark", isDark);
+        el.classList.toggle("light", !isDark);
+    });
+    document.documentElement.style.colorScheme = isDark ? "dark" : "light";
+    document.body.style.background = "var(--body-background-fill)";
+}
+"""
+
+
 # ---------------------------------------------------------------------------
 # Benchmark Case Loading & Streaming Execution
 # ---------------------------------------------------------------------------
-def load_case_view(case_name: str, lang: str = "en", blind_mode: bool = True):
+def load_case_view(case_name: str, lang: str = "en", blind_mode: bool = True, theme: str = "dark"):
     case_dir = _safe_case_dir(case_name)
     manifest_path = (case_dir / "case.json") if case_dir is not None else None
-    empty_graph = build_evidence_graph_figure(None)
+    empty_graph = build_evidence_graph_figure(None, theme=theme)
     zh = lang == "zh"
     if case_dir is None or manifest_path is None or not manifest_path.exists():
         return (
@@ -633,7 +672,7 @@ def load_case_view(case_name: str, lang: str = "en", blind_mode: bool = True):
     summary = _format_clinical_summary(manifest, has_trace=has_trace, lang=lang)
     status_md = _format_retrieval_status(manifest, retrieved_ids=None, lang=lang)
     gallery, preview_paths = _load_study_preview_images(case_dir, manifest)
-    fig_3d = build_case_3d_figure(case_dir, manifest, final_state=None)
+    fig_3d = build_case_3d_figure(case_dir, manifest, final_state=None, theme=theme)
 
     first_pacs_path = next((p for p in preview_paths if p), "")
     first_pacs_img = update_pacs_2d_view(first_pacs_path, 1.0, 1.0, False) if first_pacs_path else None
@@ -707,14 +746,15 @@ def _format_outputs_for_state(
     ct_brightness: float = 1.0,
     ct_contrast: float = 1.0,
     ct_invert: bool = False,
+    theme: str = "dark",
 ):
     manifest = CaseManifest.model_validate(state["manifest"])
     retrieved_ids = state["case_state"].get("retrieved_study_ids", [])
     status_md = _format_retrieval_status(manifest, retrieved_ids=retrieved_ids, lang=lang)
     visuals_out, visual_paths = _load_visuals_from_state(state)
 
-    fig_3d = build_case_3d_figure(case_dir, manifest, final_state=state) if rebuild_3d else gr.update()
-    ev_graph = build_evidence_graph_figure(state) if rebuild_3d else gr.update()
+    fig_3d = build_case_3d_figure(case_dir, manifest, final_state=state, theme=theme) if rebuild_3d else gr.update()
+    ev_graph = build_evidence_graph_figure(state, theme=theme) if rebuild_3d else gr.update()
 
     steps = list(state.get("trace_steps", []))
     if status_banner:
@@ -790,6 +830,7 @@ def run_benchmark_case_stream(
     ct_brightness: float = 1.0,
     ct_contrast: float = 1.0,
     ct_invert: bool = False,
+    theme: str = "dark",
 ):
     """Stream each LangGraph stage live into the UI (or play back saved real trace instantaneously)."""
     zh = lang == "zh"
@@ -820,6 +861,7 @@ def run_benchmark_case_stream(
             ct_brightness=ct_brightness,
             ct_contrast=ct_contrast,
             ct_invert=ct_invert,
+            theme=theme,
         )
         return
 
@@ -869,6 +911,7 @@ def run_benchmark_case_stream(
                 ct_brightness=ct_brightness,
                 ct_contrast=ct_contrast,
                 ct_invert=ct_invert,
+                theme=theme,
             )
         if latest_state is not None and (lang == "en" or not trace_path.exists()):
             save_trace_json(latest_state, trace_path)
@@ -918,11 +961,12 @@ def run_custom_upload_stream(
     modality_hint: str,
     uploaded_files: list[str] | None,
     lang: str = "en",
+    theme: str = "dark",
 ):
     if not uploaded_files:
         yield (
             "Please upload at least one image (`.png`, `.jpg`) or 3D CT volume (`.nii.gz`).",
-            [], None, build_evidence_graph_figure(None), "", "", "", "[]",
+            [], None, build_evidence_graph_figure(None, theme=theme), "", "", "", "[]",
             gr.update(visible=False), gr.update(visible=False),
         )
         return
@@ -976,12 +1020,12 @@ def run_custom_upload_stream(
             if not is_final:
                 banner += " — 正在執行下一階段..." if lang == "zh" else " — running next stage..."
             out = _format_outputs_for_state(
-                tmp_case, state, status_banner=banner, rebuild_3d=is_final, export_files=is_final, lang=lang, blind_mode=True
+                tmp_case, state, status_banner=banner, rebuild_3d=is_final, export_files=is_final, lang=lang, blind_mode=True, theme=theme
             )
             yield out[0], out[1], out[2], out[3], out[4], out[5], out[6], out[8], out[16], out[17]
     except Exception as exc:
         yield (
-            "", [], None, build_evidence_graph_figure(None),
+            "", [], None, build_evidence_graph_figure(None, theme=theme),
             f"**Error running uploaded case:** `{type(exc).__name__}: {exc}`",
             "", "", "[]", gr.update(visible=False), gr.update(visible=False),
         )
@@ -1023,6 +1067,12 @@ def build_demo() -> gr.Blocks:
                         choices=[("English", "en"), ("繁體中文", "zh")],
                         value="en",
                         label="Language / 語言",
+                        scale=1,
+                    )
+                    theme_radio = gr.Radio(
+                        choices=[("Dark", "dark"), ("Light", "light")],
+                        value="dark",
+                        label="Theme / 主題",
                         scale=1,
                     )
                 with gr.Row():
@@ -1213,7 +1263,7 @@ def build_demo() -> gr.Blocks:
                     run_status_md,
                 ]
 
-                case_dd.change(fn=load_case_view, inputs=[case_dd, lang_radio, blind_mode_cb], outputs=load_outputs)
+                case_dd.change(fn=load_case_view, inputs=[case_dd, lang_radio, blind_mode_cb, theme_radio], outputs=load_outputs)
                 run_btn.click(
                     fn=run_benchmark_case_stream,
                     inputs=[
@@ -1225,10 +1275,20 @@ def build_demo() -> gr.Blocks:
                         ct_bright_slider,
                         ct_contrast_slider,
                         ct_invert_cb,
+                        theme_radio,
                     ],
                     outputs=run_outputs,
                 )
-                demo.load(fn=load_case_view, inputs=[case_dd, lang_radio, blind_mode_cb], outputs=load_outputs)
+                demo.load(fn=load_case_view, inputs=[case_dd, lang_radio, blind_mode_cb, theme_radio], outputs=load_outputs)
+                demo.load(fn=None, inputs=[theme_radio], js=THEME_INIT_JS)
+
+                # Instant Light / Dark Mode Switch (UI + 3D Viewer + Evidence Graph)
+                theme_radio.change(
+                    fn=switch_theme_ui,
+                    inputs=[theme_radio, case_dd, active_final_state],
+                    outputs=[viewer_3d, evidence_graph_plot],
+                    js=THEME_SWITCH_JS,
+                )
 
                 # Blind Mode & Bilingual Live Toggles
                 blind_mode_cb.change(
@@ -1415,7 +1475,7 @@ def build_demo() -> gr.Blocks:
 
                 up_btn.click(
                     fn=run_custom_upload_stream,
-                    inputs=[up_age, up_sex, up_cc, up_hist, up_mod, up_files, lang_radio],
+                    inputs=[up_age, up_sex, up_cc, up_hist, up_mod, up_files, lang_radio, theme_radio],
                     outputs=[up_status, up_gallery, up_3d, up_ev_graph, up_trace, up_report, up_advisory, up_spec, up_dl_html, up_dl_json],
                 )
 

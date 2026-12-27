@@ -1423,10 +1423,44 @@ def _build_3d_knee_joint_atlas(manifest: CaseManifest, ctx: dict[str, Any]) -> g
 # ---------------------------------------------------------------------------
 # Unified Entry Point Called by demo/app.py
 # ---------------------------------------------------------------------------
+def _apply_theme_to_3d_figure(fig: go.Figure, theme: str = "dark") -> go.Figure:
+    """Restyle 3D Plotly canvas, legend & callout labels cleanly for Light Mode while keeping Dark Mode untouched."""
+    if theme != "light":
+        return fig
+    cur_title = str(fig.layout.title.text or "").replace("#94a3b8", "#475569")
+    fig.update_layout(
+        title=dict(text=cur_title, font=dict(color="#0f172a", size=15)),
+        paper_bgcolor="#ffffff",
+        plot_bgcolor="#f8fafc",
+        scene=dict(bgcolor="#e8eef6"),
+        legend=dict(
+            bgcolor="rgba(255,255,255,0.90)",
+            bordercolor="rgba(148,163,184,0.55)",
+            borderwidth=1,
+            font=dict(color="#1e293b", size=11),
+        ),
+    )
+    for tr in fig.data:
+        if tr.type == "scatter3d":
+            if tr.line is not None and str(tr.line.color or "").lower() == "#fde047":
+                tr.line.color = "#dc2626"
+            if tr.marker is not None and str(tr.marker.color or "").lower() == "#fde047":
+                tr.marker.color = "#dc2626"
+                tr.marker.line = dict(color="#ffffff", width=1.5)
+            if tr.textfont is not None:
+                tc = str(tr.textfont.color or "").lower()
+                if tc == "#fef08a":
+                    tr.textfont.color = "#991b1b"
+                elif tc == "#86efac":
+                    tr.textfont.color = "#15803d"
+    return fig
+
+
 def build_case_3d_figure(
     case_dir: str | Path,
     manifest: CaseManifest,
     final_state: dict[str, Any] | None = None,
+    theme: str = "dark",
 ) -> go.Figure:
     cdir = Path(case_dir)
     for s in manifest.studies:
@@ -1434,7 +1468,7 @@ def build_case_3d_figure(
         if fpath.name.lower().endswith((".nii", ".nii.gz")):
             cache_path = fpath.parent / f".cache_3d_{MESH_CACHE_VERSION}_{fpath.stem}.npz"
             if fpath.exists() or cache_path.exists():
-                return build_3d_ct_figure(fpath, manifest, final_state=final_state)
+                return _apply_theme_to_3d_figure(build_3d_ct_figure(fpath, manifest, final_state=final_state), theme)
 
     ctx = _extract_diagnosis_context(final_state)
     # Exclude unrelated historical PACS distractor exams when selecting the primary 3D organ atlas
@@ -1451,12 +1485,12 @@ def build_case_3d_figure(
     )
 
     if "XRay" in primary_mods or any(k in all_hints for k in ("knee", "osteopor", "osteopen", "tibia", "femur", "patella", "膝", "骨質")):
-        return _build_3d_knee_joint_atlas(manifest, ctx)
-    if primary_mods == {"CXR"}:
-        return _build_3d_thorax_real_anatomy(manifest, ctx)
-    if any(k in all_hints for k in ("spine", "lumbar", "vertebr", "pedicle", "sacr")) or re.search(r"\b(?:l[1-5]|s1)\b", all_hints):
-        return _build_3d_abdomen_or_spine_atlas(manifest, ctx)
-    if any(
+        fig = _build_3d_knee_joint_atlas(manifest, ctx)
+    elif primary_mods == {"CXR"}:
+        fig = _build_3d_thorax_real_anatomy(manifest, ctx)
+    elif any(k in all_hints for k in ("spine", "lumbar", "vertebr", "pedicle", "sacr")) or re.search(r"\b(?:l[1-5]|s1)\b", all_hints):
+        fig = _build_3d_abdomen_or_spine_atlas(manifest, ctx)
+    elif any(
         k in all_hints
         for k in (
             "adrenal", "kidney", "renal", "hydroureter", "hydronephro", "abdom", "liver",
@@ -1464,13 +1498,15 @@ def build_case_3d_figure(
             "extravasation", "duoden", "umbilic", "pelvis", "egd",
         )
     ):
-        return _build_3d_abdomen_or_spine_atlas(manifest, ctx)
-    if "MRI" in primary_mods or any(
+        fig = _build_3d_abdomen_or_spine_atlas(manifest, ctx)
+    elif "MRI" in primary_mods or any(
         k in all_hints
         for k in (
             "brain", "mri head", "head ct", "glioma", "meningioma", "hypothalam", "cranial", "cerebr",
             "ventric", "hydrocephal", "shunt", "basal gangl", "sellar", "parietal", "nasal", "sinus",
         )
     ):
-        return _build_3d_brain_atlas(manifest, ctx)
-    return _build_3d_thorax_real_anatomy(manifest, ctx)
+        fig = _build_3d_brain_atlas(manifest, ctx)
+    else:
+        fig = _build_3d_thorax_real_anatomy(manifest, ctx)
+    return _apply_theme_to_3d_figure(fig, theme)

@@ -15,14 +15,26 @@ def _y_positions(n: int) -> list[float]:
     return [1.0 - i / (n - 1) for i in range(n)]
 
 
-def build_evidence_graph_figure(final_state: dict[str, Any] | None) -> go.Figure:
+def build_evidence_graph_figure(final_state: dict[str, Any] | None, theme: str = "dark") -> go.Figure:
     """Build a 4-layer interactive reasoning graph: Sources -> Specialists -> Evidence [E#] -> Diagnosis."""
+    is_light = theme == "light"
+    bg_paper = "#ffffff" if is_light else "#0b1220"
+    bg_plot = "#f8fafc" if is_light else "#0b1220"
+    title_col = "#0f172a" if is_light else "#f8fafc"
+    sub_col = "#475569" if is_light else "#94a3b8"
+    node_text_col = "#0f172a" if is_light else "#f1f5f9"
+    node_border_col = "#ffffff" if is_light else "#0b1220"
+    hdr_col = "#0284c7" if is_light else "#7dd3fc"
+    edge_flow_col = "rgba(100,116,139,0.52)" if is_light else "rgba(148,163,184,0.45)"
+    leg_bg = "rgba(241,245,249,0.92)" if is_light else "rgba(15,23,42,0.7)"
+    leg_text = "#334155" if is_light else "#cbd5e1"
+
     fig = go.Figure()
     if not final_state or not final_state.get("case_state"):
         fig.update_layout(
-            title=dict(text="<b>Cross-Modal Evidence Graph</b> (Run Agent to visualize evidence links)", font=dict(color="#e2e8f0", size=14)),
-            paper_bgcolor="#0b1220",
-            plot_bgcolor="#0b1220",
+            title=dict(text="<b>Cross-Modal Evidence Graph</b> (Run Agent to visualize evidence links)", font=dict(color=title_col, size=14)),
+            paper_bgcolor=bg_paper,
+            plot_bgcolor=bg_plot,
             height=380,
             xaxis=dict(visible=False),
             yaxis=dict(visible=False),
@@ -220,7 +232,7 @@ def build_evidence_graph_figure(final_state: dict[str, Any] | None) -> go.Figure
                 if dn["id"].startswith("DIFF_") and (c_lc in dn.get("name_lc", "") or dn.get("name_lc", "") in c_lc):
                     contradict_edges.append((evn["id"], dn["id"]))
 
-    _add_edge_trace(source_edges, "rgba(148,163,184,0.45)", "Retrieval & Analysis Flow", width=1.5)
+    _add_edge_trace(source_edges, edge_flow_col, "Retrieval & Analysis Flow", width=1.5)
     _add_edge_trace(support_edges, "#10b981", "Cited Evidence Support [E#]", width=2.4)
     _add_edge_trace(contradict_edges, "#f43f5e", "Contradicts / Rules Out", dash="dot", width=2.0)
 
@@ -233,11 +245,11 @@ def build_evidence_graph_figure(final_state: dict[str, Any] | None) -> go.Figure
             marker=dict(
                 size=[n["size"] for n in all_nodes],
                 color=[n["color"] for n in all_nodes],
-                line=dict(color="#0b1220", width=2),
+                line=dict(color=node_border_col, width=2),
             ),
             text=[n["label"] for n in all_nodes],
             textposition="top center",
-            textfont=dict(color="#f1f5f9", size=11),
+            textfont=dict(color=node_text_col, size=11),
             hoverinfo="text",
             hovertext=[n["hover"] for n in all_nodes],
             showlegend=False,
@@ -256,18 +268,18 @@ def build_evidence_graph_figure(final_state: dict[str, Any] | None) -> go.Figure
             y=1.14,
             text=f"<b>{heading}</b>",
             showarrow=False,
-            font=dict(color="#7dd3fc", size=12),
+            font=dict(color=hdr_col, size=12),
         )
 
     fig.update_layout(
         title=dict(
             text=f"<b>Interactive Cross-Modal Evidence Graph — {manifest.case_id}</b> "
-            f"<span style='font-size:11px;color:#94a3b8'>(Hover any node for findings &amp; probabilities)</span>",
+            f"<span style='font-size:11px;color:{sub_col}'>(Hover any node for findings &amp; probabilities)</span>",
             x=0.02,
-            font=dict(color="#f8fafc", size=14),
+            font=dict(color=title_col, size=14),
         ),
-        paper_bgcolor="#0b1220",
-        plot_bgcolor="#0b1220",
+        paper_bgcolor=bg_paper,
+        plot_bgcolor=bg_plot,
         margin=dict(l=24, r=24, t=58, b=24),
         height=410,
         xaxis=dict(visible=False, range=[-0.38, 3.45]),
@@ -278,8 +290,8 @@ def build_evidence_graph_figure(final_state: dict[str, Any] | None) -> go.Figure
             y=-0.06,
             xanchor="center",
             x=0.5,
-            font=dict(color="#cbd5e1", size=11),
-            bgcolor="rgba(15,23,42,0.7)",
+            font=dict(color=leg_text, size=11),
+            bgcolor=leg_bg,
         ),
     )
     return fig
