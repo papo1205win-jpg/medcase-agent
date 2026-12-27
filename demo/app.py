@@ -734,6 +734,60 @@ def load_case_view(case_name: str, lang: str = "en", blind_mode: bool = True, th
     )
 
 
+def _format_trace_markdown(steps: list[str], status_banner: str = "", lang: str = "en") -> str:
+    """Format multi-stage trace steps into a clean checklist summary + collapsible <details> stage cards."""
+    zh = lang == "zh"
+    if not steps:
+        return (
+            f"**即時狀態：** {status_banner}"
+            if (zh and status_banner)
+            else (f"**Live Status:** {status_banner}" if status_banner else "Starting 5-stage diagnostic pipeline...")
+        )
+
+    out: list[str] = []
+    if status_banner:
+        out.append(f"> **{'即時狀態' if zh else 'Status'}:** {status_banner}\n")
+
+    # Build a 1-glance Stage Checklist table at the top
+    out.append(
+        "| 階段 | 狀態 | 執行摘要 |\n| :--- | :---: | :--- |"
+        if zh
+        else "| Stage Step | Status | Highlights |\n| :--- | :---: | :--- |"
+    )
+    parsed_cards: list[tuple[str, str]] = []
+    for idx, raw in enumerate(steps, start=1):
+        lines = [ln.strip() for ln in raw.strip().splitlines() if ln.strip()]
+        heading = re.sub(r"^[#*>\-\s]+", "", lines[0]) if lines else f"Step {idx}"
+        heading_clean = heading.replace("**", "").replace("*", "").replace("|", "/").strip()
+        short_heading = re.sub(r"\s*\([^)]*ms\)\s*$", "", heading_clean).strip()
+        if len(short_heading) > 68:
+            short_heading = short_heading[:67].rstrip() + "…"
+        body = "\n".join(raw.strip().splitlines()[1:]).strip() if len(lines) > 1 else raw.strip()
+        # Extract first short meaningful detail line for the summary table (stripped of unbalanced markdown)
+        snippet = ""
+        for ln in lines[1:]:
+            cleaned = re.sub(r"^[•\-\s]+", "", ln).replace("**", "").replace("*", "").replace("|", "/").strip()
+            if cleaned and not cleaned.startswith(("Initial Differentials:", "Tools Invoked:", "Structured Evidence")):
+                snippet = cleaned[:115] + ("…" if len(cleaned) > 115 else "")
+                break
+        if not snippet:
+            snippet = "Completed" if not zh else "已完成"
+        out.append(f"| **{short_heading}** | ✅ | {snippet} |")
+        parsed_cards.append((heading_clean, body))
+
+    out.append("")
+    out.append(
+        f"#### {'詳細推理與工具呼叫紀錄（點擊各階段展開）' if zh else 'Detailed Stage Logs (Click any stage to expand)'}"
+    )
+    for idx, (heading_clean, body) in enumerate(parsed_cards):
+        is_last = idx == len(parsed_cards) - 1
+        open_attr = " open" if is_last else ""
+        out.append(
+            f"<details{open_attr}><summary><b>✅ {heading_clean}</b></summary>\n\n{body}\n\n</details>"
+        )
+    return "\n".join(out)
+
+
 def _format_outputs_for_state(
     case_dir: Path,
     state: dict[str, Any],
@@ -757,9 +811,7 @@ def _format_outputs_for_state(
     ev_graph = build_evidence_graph_figure(state, theme=theme) if rebuild_3d else gr.update()
 
     steps = list(state.get("trace_steps", []))
-    if status_banner:
-        steps = [f"**{'即時狀態' if lang == 'zh' else 'Live Status'}:** {status_banner}"] + steps
-    trace_md = "\n\n---\n\n".join(steps) or "Starting 5-stage diagnostic pipeline..."
+    trace_md = _format_trace_markdown(steps, status_banner=status_banner, lang=lang)
 
     has_report = state.get("case_state", {}).get("final_report") is not None
     report_md = (
@@ -1157,17 +1209,9 @@ def build_demo() -> gr.Blocks:
                     label="Interactive Cross-Modal Evidence Graph (Hover Nodes for Findings, Specialist Probabilities & Support Links)"
                 )
 
-                with gr.Row():
-                    with gr.Column(scale=5):
-                        with gr.Group():
-                            gr.Markdown("### 5-Stage Agent Execution Trace")
-                            trace_md = gr.Markdown(label="5-Stage Agent Reasoning & Tool Trace (Live Streaming)")
-                        with gr.Accordion("Raw Specialist JSON Output (Audit / Developer View)", open=False):
-                            specialist_code = gr.Code(
-                                label="Specialist Vision & Temporal Outputs (TorchXRayVision / BiomedCLIP / Nodule3D_HU / TemporalDelta)",
-                                language="json",
-                            )
-                    with gr.Column(scale=7):
+                # Full-Width Organized Report, Collapsible 5-Stage Trace & Audit Tabs
+                with gr.Tabs():
+                    with gr.Tab("Clinical Diagnostic Report & Physician Sign-Off"):
                         with gr.Group():
                             report_md = gr.Markdown(label="Evidence-Grounded Report & Scorecard")
                         with gr.Row():
@@ -1204,6 +1248,16 @@ def build_demo() -> gr.Blocks:
                             )
                             signoff_btn = gr.Button("Archive Physician Sign-Off & Refresh Export", variant="secondary", size="sm")
                             signoff_status_md = gr.Markdown(_format_signoff_status(default_case, "en"))
+
+                    with gr.Tab("5-Stage Agent Reasoning Trace"):
+                        with gr.Group():
+                            trace_md = gr.Markdown(label="5-Stage Agent Reasoning & Tool Trace (Live Streaming)")
+
+                    with gr.Tab("Specialist Model Audit (JSON)"):
+                        specialist_code = gr.Code(
+                            label="Specialist Vision & Temporal Outputs (TorchXRayVision / BiomedCLIP / Nodule3D_HU / TemporalDelta)",
+                            language="json",
+                        )
 
                 # Evidence-Grounded Follow-Up Clinical Q&A Section
                 with gr.Accordion("Ask Follow-Up Clinical Questions (Evidence-Grounded Consultation)", open=True):
@@ -1466,20 +1520,19 @@ def build_demo() -> gr.Blocks:
                         )
 
                 up_ev_graph = gr.Plot(label="Interactive Cross-Modal Evidence Graph")
-                with gr.Row():
-                    with gr.Column(scale=5):
-                        with gr.Group():
-                            gr.Markdown("### 5-Stage Agent Execution Trace")
-                            up_trace = gr.Markdown(label="5-Stage Agent Trace (Live Streaming)")
-                        with gr.Accordion("Raw Specialist JSON Output (Audit / Developer View)", open=False):
-                            up_spec = gr.Code(label="Specialist Outputs", language="json")
-                    with gr.Column(scale=7):
+                with gr.Tabs():
+                    with gr.Tab("Clinical Diagnostic Report & Export"):
                         with gr.Group():
                             up_report = gr.Markdown(label="Evidence-Grounded Report")
                         up_advisory = gr.Markdown(_format_advisory_markdown(None, "en"))
                         with gr.Row():
                             up_dl_html = gr.DownloadButton("Download Printable Report (HTML)", visible=False)
                             up_dl_json = gr.DownloadButton("Download FHIR JSON Bundle", visible=False)
+                    with gr.Tab("5-Stage Agent Reasoning Trace"):
+                        with gr.Group():
+                            up_trace = gr.Markdown(label="5-Stage Agent Trace (Live Streaming)")
+                    with gr.Tab("Specialist Model Audit (JSON)"):
+                        up_spec = gr.Code(label="Specialist Outputs", language="json")
 
                 up_btn.click(
                     fn=run_custom_upload_stream,
