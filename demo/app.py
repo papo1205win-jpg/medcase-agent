@@ -1158,14 +1158,18 @@ def build_demo() -> gr.Blocks:
                 )
 
                 with gr.Row():
-                    with gr.Column(scale=1):
-                        trace_md = gr.Markdown(label="5-Stage Agent Reasoning & Tool Trace (Live Streaming)")
-                        specialist_code = gr.Code(
-                            label="Specialist Vision & Temporal Outputs (TorchXRayVision / BiomedCLIP / Nodule3D_HU / TemporalDelta)",
-                            language="json",
-                        )
-                    with gr.Column(scale=1):
-                        report_md = gr.Markdown(label="Evidence-Grounded Report & Scorecard")
+                    with gr.Column(scale=5):
+                        with gr.Group():
+                            gr.Markdown("### 5-Stage Agent Execution Trace")
+                            trace_md = gr.Markdown(label="5-Stage Agent Reasoning & Tool Trace (Live Streaming)")
+                        with gr.Accordion("Raw Specialist JSON Output (Audit / Developer View)", open=False):
+                            specialist_code = gr.Code(
+                                label="Specialist Vision & Temporal Outputs (TorchXRayVision / BiomedCLIP / Nodule3D_HU / TemporalDelta)",
+                                language="json",
+                            )
+                    with gr.Column(scale=7):
+                        with gr.Group():
+                            report_md = gr.Markdown(label="Evidence-Grounded Report & Scorecard")
                         with gr.Row():
                             dl_html_btn = gr.DownloadButton(
                                 "Download Printable Clinical Report (HTML / Save as PDF)",
@@ -1463,11 +1467,15 @@ def build_demo() -> gr.Blocks:
 
                 up_ev_graph = gr.Plot(label="Interactive Cross-Modal Evidence Graph")
                 with gr.Row():
-                    with gr.Column(scale=1):
-                        up_trace = gr.Markdown(label="5-Stage Agent Trace (Live Streaming)")
-                        up_spec = gr.Code(label="Specialist Outputs", language="json")
-                    with gr.Column(scale=1):
-                        up_report = gr.Markdown(label="Evidence-Grounded Report")
+                    with gr.Column(scale=5):
+                        with gr.Group():
+                            gr.Markdown("### 5-Stage Agent Execution Trace")
+                            up_trace = gr.Markdown(label="5-Stage Agent Trace (Live Streaming)")
+                        with gr.Accordion("Raw Specialist JSON Output (Audit / Developer View)", open=False):
+                            up_spec = gr.Code(label="Specialist Outputs", language="json")
+                    with gr.Column(scale=7):
+                        with gr.Group():
+                            up_report = gr.Markdown(label="Evidence-Grounded Report")
                         up_advisory = gr.Markdown(_format_advisory_markdown(None, "en"))
                         with gr.Row():
                             up_dl_html = gr.DownloadButton("Download Printable Report (HTML)", visible=False)
