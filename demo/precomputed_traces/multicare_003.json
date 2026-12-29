@@ -30,6 +30,15 @@
         "file_path": "img_02_pathology.png",
         "num_slices": null,
         "description": "Pathology (histopathology)"
+      },
+      {
+        "study_id": "MRI_BRAIN_2021",
+        "modality": "MRI",
+        "view_or_phase": "brain_axial",
+        "exam_date": "2021-03-27",
+        "file_path": "pacs_prior_brain_mri_2021.png",
+        "num_slices": null,
+        "description": "Historical brain MRI (2021-03-27, benign vertigo evaluation)"
       }
     ],
     "ground_truth_diagnosis": "[CT_01] Contrast-enhanced computed tomography abdomen showing recurrence in abdominal wall scar.; [PATHOLOGY_02] Histology of metastatic adrenocortical carcinoma.",
@@ -44,10 +53,10 @@
     "differentials": [
       {
         "diagnosis": "Metastatic Adrenocortical Carcinoma",
-        "rationale": "The history mentions a soft tissue mass lesion in the anterior abdominal wall at the umbilical level, consistent with the imaging findings. The pathology report confirms the diagnosis.",
+        "rationale": "The patient has a soft tissue mass lesion in the anterior abdominal wall at the umbilical level, which is consistent with the clinical presentation of metastatic adrenocortical carcinoma.",
         "priority": "high",
         "needed_evidence": [
-          "study_id"
+          "CT_01"
         ]
       }
     ],
@@ -71,12 +80,12 @@
         "study_id": "CT_01",
         "modality": "CT",
         "view_or_slice": "ct_view",
-        "finding": "Soft tissue mass lesion in the anterior abdominal wall at the umbilical level, involving the anterior abdominal wall muscle, subcutaneous tissues, and overlying skin with small calcific foci, measuring 64.7x66x54 mm.",
+        "finding": "Soft tissue mass lesion in the anterior abdominal wall at the umbilical level, involving the anterior abdominal wall muscle and subcutaneous tissues with small calcific foci, measuring 64.7x66x54 mm.",
         "supports": [
           "Metastatic Adrenocortical Carcinoma"
         ],
         "contradicts": [],
-        "confidence": 0.9
+        "confidence": 0.89
       },
       {
         "evidence_id": "E2",
@@ -88,7 +97,7 @@
           "Metastatic Adrenocortical Carcinoma"
         ],
         "contradicts": [],
-        "confidence": 0.9
+        "confidence": 0.89
       },
       {
         "evidence_id": "E3",
@@ -100,7 +109,7 @@
           "Metastatic Adrenocortical Carcinoma"
         ],
         "contradicts": [],
-        "confidence": 0.9
+        "confidence": 0.89
       },
       {
         "evidence_id": "E4",
@@ -112,7 +121,31 @@
           "Metastatic Adrenocortical Carcinoma"
         ],
         "contradicts": [],
-        "confidence": 0.95
+        "confidence": 0.72
+      },
+      {
+        "evidence_id": "E5",
+        "study_id": "PATHOLOGY_02",
+        "modality": "Pathology",
+        "view_or_slice": "histopathology",
+        "finding": "No evidence of normal tissue architecture or benign cellular features.",
+        "supports": [
+          "Metastatic Adrenocortical Carcinoma"
+        ],
+        "contradicts": [],
+        "confidence": 0.72
+      },
+      {
+        "evidence_id": "E6",
+        "study_id": "PATHOLOGY_02",
+        "modality": "Pathology",
+        "view_or_slice": "histopathology",
+        "finding": "No evidence of benign cellular features or normal tissue architecture.",
+        "supports": [
+          "Metastatic Adrenocortical Carcinoma"
+        ],
+        "contradicts": [],
+        "confidence": 0.72
       }
     ],
     "tool_logs": [
@@ -122,7 +155,7 @@
         "arguments": {},
         "images_loaded": 0,
         "latency_ms": 0.0,
-        "summary": "Listed 2 studies"
+        "summary": "Listed 3 studies"
       },
       {
         "step": 2,
@@ -131,58 +164,88 @@
           "study_id": "CT_01"
         },
         "images_loaded": 1,
-        "latency_ms": 2.3,
+        "latency_ms": 2.8,
         "summary": "Loaded CT (ct_view)"
       },
       {
         "step": 3,
+        "tool_name": "run_multimodal_specialist",
+        "arguments": {
+          "study_id": "CT_01",
+          "candidates": 1
+        },
+        "images_loaded": 0,
+        "latency_ms": 4351.1,
+        "summary": "BiomedCLIP differential match: Metastatic Adrenocortical Carcinoma=0.89, Normal / No Abnormality=0.11"
+      },
+      {
+        "step": 4,
         "tool_name": "fetch_image_view",
         "arguments": {
           "study_id": "PATHOLOGY_02"
         },
         "images_loaded": 1,
-        "latency_ms": 3.8,
+        "latency_ms": 3.3,
         "summary": "Loaded Pathology (histopathology)"
+      },
+      {
+        "step": 5,
+        "tool_name": "run_multimodal_specialist",
+        "arguments": {
+          "study_id": "PATHOLOGY_02",
+          "candidates": 1
+        },
+        "images_loaded": 0,
+        "latency_ms": 4336.1,
+        "summary": "BiomedCLIP differential match: Metastatic Adrenocortical Carcinoma=0.72, Normal / No Abnormality=0.28"
       }
     ],
     "unresolved_conflicts": [],
     "tool_rounds_used": 2,
     "total_images_loaded": 2,
-    "total_prompt_tokens": 6434,
-    "total_completion_tokens": 1197,
+    "total_prompt_tokens": 7455,
+    "total_completion_tokens": 1194,
     "final_report": {
       "primary_diagnosis": "Metastatic Adrenocortical Carcinoma",
       "differential_diagnoses": [
-        "Other Metastatic Tumors"
+        "Normal / No Abnormality"
       ],
-      "clinical_indication": "Imaging evaluation of a soft tissue mass lesion in the anterior abdominal wall at the umbilical level",
-      "comparison": "No comparison to prior imaging available",
+      "clinical_indication": "CECT thorax and abdomen",
+      "comparison": "BiomedCLIP-Differential",
       "findings": [
         {
-          "statement": "A soft tissue mass lesion is present in the anterior abdominal wall at the umbilical level, involving the anterior abdominal wall muscle, subcutaneous tissues, and overlying skin with small calcific foci, measuring 64.7x66x54 mm.",
+          "statement": "Soft tissue mass lesion in the anterior abdominal wall at the umbilical level, involving the anterior abdominal wall muscle and subcutaneous tissues with small calcific foci, measuring 64.7x66x54 mm.",
           "evidence_ids": [
-            "E1",
-            "E0"
+            "E1"
           ]
         }
       ],
       "impression": [
         {
-          "statement": "The imaging findings are consistent with a soft tissue mass lesion in the anterior abdominal wall at the umbilical level, involving the anterior abdominal wall muscle, subcutaneous tissues, and overlying skin with small calcific foci, measuring 64.7x66x54 mm.",
+          "statement": "The findings are consistent with metastatic adrenocortical carcinoma.",
           "evidence_ids": [
             "E1",
-            "E0"
-          ]
-        },
-        {
-          "statement": "The cytological features are consistent with metastatic adrenocortical carcinoma.",
-          "evidence_ids": [
             "E4"
           ]
         }
       ],
-      "cross_modal_consistency_notes": "The imaging findings are consistent with the clinical history and pathology report.",
-      "confidence": 0.82
+      "cross_modal_consistency_notes": "The findings from the CT scan and pathology report are consistent with metastatic adrenocortical carcinoma.",
+      "confidence": 0.82,
+      "doctor_consultation": {
+        "required": true,
+        "alert_level": "review_recommended",
+        "conflict_summary": "Clinically actionable abnormality identified (confidence 82%) — attending review & sign-off recommended.",
+        "recommended_next_exams": [
+          "Thin-slice contrast CT / PET-CT or tissue biopsy & MDT tumor board review (per Fleischner / oncology guidelines)",
+          "Transthoracic echocardiography, BNP / NT-proBNP, and volume-status assessment",
+          "Correlate with inflammatory markers (WBC / CRP / procalcitonin) and repeat CXR in 4–6 weeks to confirm resolution"
+        ],
+        "questions_for_doctor": [
+          "Does this lesion warrant tissue biopsy or short-interval thin-slice CT surveillance?",
+          "Should diuretic therapy or diagnostic thoracentesis be considered?",
+          "Do the interval findings represent acute infection vs. atelectasis, and is empiric therapy indicated?"
+        ]
+      }
     }
   },
   "catalog": [
@@ -201,6 +264,14 @@
       "exam_date": "2023-01-01",
       "num_slices": null,
       "description": "Pathology (histopathology)"
+    },
+    {
+      "study_id": "MRI_BRAIN_2021",
+      "modality": "MRI",
+      "view_or_phase": "brain_axial",
+      "exam_date": "2021-03-27",
+      "num_slices": null,
+      "description": "Historical brain MRI (2021-03-27, benign vertigo evaluation)"
     }
   ],
   "planned_actions": [],
@@ -216,33 +287,69 @@
       "study_id": "PATHOLOGY_02"
     }
   ],
-  "specialist_outputs": [],
+  "specialist_outputs": [
+    {
+      "round": 1,
+      "tool": "BiomedCLIP-Differential",
+      "study_id": "CT_01",
+      "results": [
+        {
+          "diagnosis": "Metastatic Adrenocortical Carcinoma",
+          "probability": 0.8927,
+          "similarity": 0.3773
+        },
+        {
+          "diagnosis": "Normal / No Abnormality",
+          "probability": 0.1073,
+          "similarity": 0.2361
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "tool": "BiomedCLIP-Differential",
+      "study_id": "PATHOLOGY_02",
+      "results": [
+        {
+          "diagnosis": "Metastatic Adrenocortical Carcinoma",
+          "probability": 0.7245,
+          "similarity": 0.4055
+        },
+        {
+          "diagnosis": "Normal / No Abnormality",
+          "probability": 0.2755,
+          "similarity": 0.341
+        }
+      ]
+    }
+  ],
   "trace_steps": [
-    "### Stage 1: Triage & Differential Planning *(0 images loaded, 2225 ms)*\n**Initial Differentials:**\n  - **Metastatic Adrenocortical Carcinoma** (*high*): The history mentions a soft tissue mass lesion in the anterior abdominal wall at the umbilical level, consistent with the imaging findings. The pathology report confirms the diagnosis.\n\n**Planned Round 1 Actions:** `fetch_image_view(CT_01)`",
-    "### Stage 2 (Round 1): On-Demand Retrieval & Evidence Extraction\n**Tools Invoked:**\n- `fetch_image_view(CT_01)` → loaded CT (ct_view)\n\n**Structured Evidence Logged:**\n  - **`[E1]`** (CT_01 / ct_view): Soft tissue mass lesion in the anterior abdominal wall at the umbilical level, involving the anterior abdominal wall muscle, subcutaneous tissues, and overlying skin with small calcific foci, measuring 64.7x66x54 mm.\n  - **`[E2]`** (CT_01 / ct_view): No focal subcentimeter/small pulmonary nodules, ground-glass opacities, consolidation, masses, emphysema, pleural effusion, or mediastinal lymphadenopathy observed in the lung lobes.\n  - **`[E3]`** (CT_01 / ct_view): No evidence of pleural effusion.",
-    "### Stage 3 (After Round 1): Cross-Modal Verifier\n- **Consistency:** The symptoms, imaging findings, and pathology are consistent with a diagnosis of metastatic adrenocortical carcinoma. The soft tissue mass lesion in the anterior abdominal wall, subcutaneous tissues, and overlying skin with small calcific foci is supported by the CT findings and pathology.\n- **Conflicts Flagged:** None\n- **Decision:** **ESCALATE → `fetch_image_view(PATHOLOGY_02)`** — Escalating to `PATHOLOGY_02` (Pathology) for cross-modal histological confirmation.",
-    "### Stage 2 (Round 2): On-Demand Retrieval & Evidence Extraction\n**Tools Invoked:**\n- `fetch_image_view(PATHOLOGY_02)` → loaded Pathology (histopathology)\n\n**Structured Evidence Logged:**\n  - **`[E4]`** (PATHOLOGY_02 / histopathology): Presence of atypical cells with pleomorphic nuclei and abundant cytoplasm, consistent with metastatic adrenocortical carcinoma.",
-    "### Stage 3 (After Round 2): Cross-Modal Verifier\n- **Consistency:** The symptoms, imaging findings, and pathology all support the diagnosis of metastatic adrenocortical carcinoma. There are no contradictions.\n- **Conflicts Flagged:** None\n- **Decision:** **STOP & SYNTHESIZE (sufficient cross-modal evidence)** — The primary diagnosis is clear and consistent with the evidence gathered so far.",
-    "### Stage 4: Grounded Report Synthesis *(2865 ms)*\n- Synthesized `1` cited finding claims and `2` impression claims.",
-    "### Stage 5: Grounding Guardrail & Efficiency Audit\n- **Studies Retrieved:** `2/2` | **Images Loaded:** `2` | **Tool Calls:** `3`\n- **Citation Grounding:** `100%` → `100%` (`0` repaired)\n- **Retrieval Precision / Recall:** `1.00` / `1.00`"
+    "### Stage 1: Triage & Differential Planning *(0 images loaded, 1864 ms)*\n**Initial Differentials:**\n  - **Metastatic Adrenocortical Carcinoma** (*high*): The patient has a soft tissue mass lesion in the anterior abdominal wall at the umbilical level, which is consistent with the clinical presentation of metastatic adrenocortical carcinoma.\n\n**Planned Round 1 Actions:** `fetch_image_view(CT_01)`",
+    "### Stage 2 (Round 1): On-Demand Retrieval & Evidence Extraction\n**Tools Invoked:**\n- `fetch_image_view(CT_01)` → loaded CT (ct_view)\n- `run_multimodal_specialist(CT_01)` → Metastatic Adrenocortical Carcinoma: 0.89, Normal / No Abnormality: 0.11\n\n**Structured Evidence Logged:**\n  - **`[E1]`** (CT_01 / ct_view): Soft tissue mass lesion in the anterior abdominal wall at the umbilical level, involving the anterior abdominal wall muscle and subcutaneous tissues with small calcific foci, measuring 64.7x66x54 mm.\n  - **`[E2]`** (CT_01 / ct_view): No focal subcentimeter/small pulmonary nodules, ground-glass opacities, consolidation, masses, emphysema, pleural effusion, or mediastinal lymphadenopathy observed in the lung lobes.\n  - **`[E3]`** (CT_01 / ct_view): No evidence of pleural effusion.",
+    "### Stage 3 (After Round 1): Cross-Modal Verifier\n- **Consistency:** The clinical history, imaging findings, and specialist outputs are consistent. The imaging findings support the diagnosis of Metastatic Adrenocortical Carcinoma, and the specialist output has a high probability of this diagnosis.\n- **Conflicts Flagged:** None\n- **Decision:** **ESCALATE → `fetch_image_view(PATHOLOGY_02)`** — Escalating to `PATHOLOGY_02` (Pathology) for cross-modal histological confirmation.",
+    "### Stage 2 (Round 2): On-Demand Retrieval & Evidence Extraction\n**Tools Invoked:**\n- `fetch_image_view(PATHOLOGY_02)` → loaded Pathology (histopathology)\n- `run_multimodal_specialist(PATHOLOGY_02)` → Metastatic Adrenocortical Carcinoma: 0.72, Normal / No Abnormality: 0.28\n\n**Structured Evidence Logged:**\n  - **`[E4]`** (PATHOLOGY_02 / histopathology): Presence of atypical cells with pleomorphic nuclei and abundant cytoplasm, consistent with metastatic adrenocortical carcinoma.\n  - **`[E5]`** (PATHOLOGY_02 / histopathology): No evidence of normal tissue architecture or benign cellular features.\n  - **`[E6]`** (PATHOLOGY_02 / histopathology): No evidence of benign cellular features or normal tissue architecture.",
+    "### Stage 3 (After Round 2): Cross-Modal Verifier\n- **Consistency:** The clinical history, imaging findings, and pathology findings are consistent with a diagnosis of metastatic adrenocortical carcinoma. The imaging findings and pathology findings support the diagnosis, and the specialist outputs also indicate a high probability of this diagnosis.\n- **Conflicts Flagged:** None\n- **Decision:** **STOP & SYNTHESIZE (sufficient cross-modal evidence)** — The primary diagnosis is clear, consistent, and no new modality or orthogonal view is needed.",
+    "### Stage 4: Grounded Report Synthesis *(2017 ms)*\n- Synthesized `1` cited finding claims and `1` impression claims.",
+    "### Stage 5: Grounding Guardrail & Efficiency Audit\n- **Studies Retrieved:** `2/3` | **Images Loaded:** `2` | **Tool Calls:** `5`\n- **Citation Grounding:** `100%` → `100%` (`0` repaired)\n- **Retrieval Precision / Recall:** `1.00` / `1.00`"
   ],
   "needs_followup": false,
   "max_tool_rounds": 4,
   "max_images": 8,
+  "language": "en",
   "metrics": {
-    "tool_calls": 3,
+    "tool_calls": 5,
     "tool_rounds": 2,
     "images_loaded": 2,
-    "total_tokens": 7631,
-    "tool_latency_ms": 6.1,
+    "total_tokens": 8649,
+    "tool_latency_ms": 8693.3,
     "retrieval_precision": 1.0,
     "retrieval_recall": 1.0,
     "retrieval_f1": 1.0,
     "pre_guardrail_grounding_rate": 1.0,
     "citation_grounding_rate": 1.0,
-    "total_claims": 3,
+    "total_claims": 2,
     "citations_repaired": 0,
     "studies_retrieved": 2,
-    "studies_available": 2
+    "studies_available": 3
   }
 }

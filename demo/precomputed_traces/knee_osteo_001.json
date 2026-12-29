@@ -39,7 +39,7 @@
     "differentials": [
       {
         "diagnosis": "Osteoporosis",
-        "rationale": "The patient is post-menopausal and has a BMI indicating obesity, which are risk factors for osteoporosis. The chief complaint of knee joint discomfort and the need for bone mineral density screening further support this diagnosis.",
+        "rationale": "The patient is a postmenopausal woman with a BMI indicating obesity, which are risk factors for osteoporosis. The chief complaint of knee joint discomfort and the need for bone mineral density screening further support this differential.",
         "priority": "high",
         "needed_evidence": [
           "XRAY_KNEE_AP"
@@ -83,26 +83,26 @@
           "BiomedCLIP"
         ],
         "contradicts": [],
-        "confidence": 0.58
+        "confidence": 0.49
       },
       {
         "evidence_id": "E3",
         "study_id": "XRAY_KNEE_AP",
         "modality": "XRay",
         "view_or_slice": "knee_ap_radiograph",
-        "finding": "No significant joint space narrowing",
+        "finding": "Joint space narrowing",
         "supports": [
-          "BiomedCLIP"
+          "KneeOsteoporosisNet"
         ],
         "contradicts": [],
-        "confidence": 0.51
+        "confidence": 0.58
       },
       {
         "evidence_id": "E4",
         "study_id": "XRAY_KNEE_AP",
         "modality": "XRay",
         "view_or_slice": "knee_ap_radiograph",
-        "finding": "No evidence of fractures or dislocations",
+        "finding": "No significant subchondral bone sclerosis",
         "supports": [
           "BiomedCLIP"
         ],
@@ -126,7 +126,7 @@
           "study_id": "XRAY_KNEE_AP"
         },
         "images_loaded": 1,
-        "latency_ms": 11.7,
+        "latency_ms": 5.6,
         "summary": "Loaded XRay (knee_ap_radiograph)"
       },
       {
@@ -136,7 +136,7 @@
           "study_id": "XRAY_KNEE_AP"
         },
         "images_loaded": 0,
-        "latency_ms": 3166.0,
+        "latency_ms": 472.6,
         "summary": "KneeOsteoporosisNet: Osteoporosis=0.58, Osteopenia=0.39, Normal=0.04"
       },
       {
@@ -147,15 +147,15 @@
           "candidates": 1
         },
         "images_loaded": 0,
-        "latency_ms": 25796.4,
+        "latency_ms": 4684.5,
         "summary": "BiomedCLIP differential match: Normal / No Abnormality=0.51, Osteoporosis=0.49"
       }
     ],
     "unresolved_conflicts": [],
     "tool_rounds_used": 1,
     "total_images_loaded": 1,
-    "total_prompt_tokens": 4164,
-    "total_completion_tokens": 847,
+    "total_prompt_tokens": 4165,
+    "total_completion_tokens": 943,
     "final_report": {
       "primary_diagnosis": "Osteoporosis",
       "differential_diagnoses": [
@@ -163,7 +163,7 @@
         "Normal"
       ],
       "clinical_indication": "Musculoskeletal outpatient knee radiograph evaluation for suspected reduced bone mineral density",
-      "comparison": "Comparison of radiographic findings with clinical history and laboratory results",
+      "comparison": "Comparison of radiographic findings with clinical history and specialist outputs",
       "findings": [
         {
           "statement": "Trained Knee Osteoporosis CNN predicted Osteoporosis (p=0.58; full distribution: Osteoporosis: 0.58, Osteopenia: 0.39, Normal: 0.04).",
@@ -172,19 +172,19 @@
           ]
         },
         {
-          "statement": "Reduced bone density with possible osteoporosis.",
+          "statement": "Reduced bone density with possible osteoporosis",
           "evidence_ids": [
             "E2"
           ]
         },
         {
-          "statement": "No significant joint space narrowing.",
+          "statement": "Joint space narrowing",
           "evidence_ids": [
             "E3"
           ]
         },
         {
-          "statement": "No evidence of fractures or dislocations.",
+          "statement": "No significant subchondral bone sclerosis",
           "evidence_ids": [
             "E4"
           ]
@@ -192,14 +192,20 @@
       ],
       "impression": [
         {
-          "statement": "The radiographic findings are consistent with the prediction of Osteoporosis by the Knee OsteoporosisNet model.",
+          "statement": "The radiographic findings are consistent with Osteoporosis.",
           "evidence_ids": [
             "E1",
             "E2"
           ]
+        },
+        {
+          "statement": "The presence of joint space narrowing is noted.",
+          "evidence_ids": [
+            "E3"
+          ]
         }
       ],
-      "cross_modal_consistency_notes": "The findings from the X-ray are consistent with the clinical history and the prediction from the Knee OsteoporosisNet model.",
+      "cross_modal_consistency_notes": "The findings from the X-ray are consistent with the clinical history and specialist outputs.",
       "confidence": 0.82,
       "doctor_consultation": {
         "required": true,
@@ -276,10 +282,10 @@
     }
   ],
   "trace_steps": [
-    "### Stage 1: Triage & Differential Planning *(0 images loaded, 5289 ms)*\n**Initial Differentials:**\n  - **Osteoporosis** (*high*): The patient is post-menopausal and has a BMI indicating obesity, which are risk factors for osteoporosis. The chief complaint of knee joint discomfort and the need for bone mineral density screening further support this diagnosis.\n\n**Planned Round 1 Actions:** `fetch_image_view(XRAY_KNEE_AP)`",
-    "### Stage 2 (Round 1): On-Demand Retrieval & Evidence Extraction\n**Tools Invoked:**\n- `fetch_image_view(XRAY_KNEE_AP)` → loaded XRay (knee_ap_radiograph)\n- `run_knee_xray_specialist(XRAY_KNEE_AP)` → Osteoporosis: 0.58, Osteopenia: 0.39, Normal: 0.04 *(+ Knee Grad-CAM saved)*\n- `run_multimodal_specialist(XRAY_KNEE_AP)` → Normal / No Abnormality: 0.51, Osteoporosis: 0.49\n\n**Structured Evidence Logged:**\n  - **`[E2]`** (XRAY_KNEE_AP / knee_ap_radiograph): Reduced bone density with possible osteoporosis\n  - **`[E3]`** (XRAY_KNEE_AP / knee_ap_radiograph): No significant joint space narrowing\n  - **`[E4]`** (XRAY_KNEE_AP / knee_ap_radiograph): No evidence of fractures or dislocations",
-    "### Stage 3 (After Round 1): Cross-Modal Verifier\n- **Consistency:** The symptoms, imaging findings, and specialist probabilities are consistent with a diagnosis of osteoporosis. The knee pain and reduced bone density are supported by the X-ray findings and the specialist outputs.\n- **Conflicts Flagged:** None\n- **Decision:** **STOP & SYNTHESIZE (sufficient cross-modal evidence)** — The primary diagnosis of osteoporosis is clear and consistent with the available evidence. No new modality or orthogonal view is needed.",
-    "### Stage 4: Grounded Report Synthesis *(2924 ms)*\n- Synthesized `4` cited finding claims and `1` impression claims.",
+    "### Stage 1: Triage & Differential Planning *(0 images loaded, 2459 ms)*\n**Initial Differentials:**\n  - **Osteoporosis** (*high*): The patient is a postmenopausal woman with a BMI indicating obesity, which are risk factors for osteoporosis. The chief complaint of knee joint discomfort and the need for bone mineral density screening further support this differential.\n\n**Planned Round 1 Actions:** `fetch_image_view(XRAY_KNEE_AP)`",
+    "### Stage 2 (Round 1): On-Demand Retrieval & Evidence Extraction\n**Tools Invoked:**\n- `fetch_image_view(XRAY_KNEE_AP)` → loaded XRay (knee_ap_radiograph)\n- `run_knee_xray_specialist(XRAY_KNEE_AP)` → Osteoporosis: 0.58, Osteopenia: 0.39, Normal: 0.04 *(+ Knee Grad-CAM saved)*\n- `run_multimodal_specialist(XRAY_KNEE_AP)` → Normal / No Abnormality: 0.51, Osteoporosis: 0.49\n\n**Structured Evidence Logged:**\n  - **`[E2]`** (XRAY_KNEE_AP / knee_ap_radiograph): Reduced bone density with possible osteoporosis\n  - **`[E3]`** (XRAY_KNEE_AP / knee_ap_radiograph): Joint space narrowing\n  - **`[E4]`** (XRAY_KNEE_AP / knee_ap_radiograph): No significant subchondral bone sclerosis",
+    "### Stage 3 (After Round 1): Cross-Modal Verifier\n- **Consistency:** The findings from the X-ray images and the specialist outputs are consistent with the clinical history. The presence of reduced bone density and joint space narrowing supports the diagnosis of osteoporosis, which is predicted by both the KneeOsteoporosisNet and BiomedCLIP-Differential tools.\n- **Conflicts Flagged:** None\n- **Decision:** **STOP & SYNTHESIZE (sufficient cross-modal evidence)** — The primary diagnosis of osteoporosis is clear and consistent with the clinical history and imaging findings. No new modality or orthogonal view is needed.",
+    "### Stage 4: Grounded Report Synthesis *(3073 ms)*\n- Synthesized `4` cited finding claims and `2` impression claims.",
     "### Stage 5: Grounding Guardrail & Efficiency Audit\n- **Studies Retrieved:** `1/1` | **Images Loaded:** `1` | **Tool Calls:** `4`\n- **Citation Grounding:** `100%` → `100%` (`0` repaired)\n- **Retrieval Precision / Recall:** `1.00` / `1.00`"
   ],
   "needs_followup": false,
@@ -290,14 +296,14 @@
     "tool_calls": 4,
     "tool_rounds": 1,
     "images_loaded": 1,
-    "total_tokens": 5011,
-    "tool_latency_ms": 28974.1,
+    "total_tokens": 5108,
+    "tool_latency_ms": 5162.7,
     "retrieval_precision": 1.0,
     "retrieval_recall": 1.0,
     "retrieval_f1": 1.0,
     "pre_guardrail_grounding_rate": 1.0,
     "citation_grounding_rate": 1.0,
-    "total_claims": 5,
+    "total_claims": 6,
     "citations_repaired": 0,
     "studies_retrieved": 1,
     "studies_available": 1

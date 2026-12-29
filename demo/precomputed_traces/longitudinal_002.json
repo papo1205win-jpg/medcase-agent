@@ -1,0 +1,358 @@
+{
+  "case_dir": "data/cases/longitudinal_002",
+  "artifacts_dir": "demo/precomputed_traces/longitudinal_002_artifacts",
+  "manifest": {
+    "case_id": "longitudinal_002",
+    "dataset_source": "MultiCaRe Same-Patient Longitudinal (PMC patient=PMC8492411_01)",
+    "clinical_context": {
+      "age": null,
+      "sex": null,
+      "chief_complaint": "Postoperative imaging demonstrated a reduction in the amount of ventricular dilatation [Figure 2].",
+      "history": "Postoperative imaging demonstrated a reduction in the amount of ventricular dilatation [Figure 2]. Computed tomography (CT) and magnetic resonance imaging were performed which demonstrated prominent lateral ventricles out of proportion to the degree of cortical sulcal markings [Figure 1].",
+      "symptoms": [
+        "longitudinal follow-up assessment"
+      ],
+      "labs_and_vitals": {}
+    },
+    "studies": [
+      {
+        "study_id": "CT_CURRENT_FOLLOWUP",
+        "modality": "CT",
+        "view_or_phase": "followup_exam",
+        "exam_date": "2024-09-15",
+        "file_path": "current_ct.png",
+        "num_slices": null,
+        "description": "Same-patient CT (followup exam, 2024-09-15)"
+      },
+      {
+        "study_id": "CT_PRIOR_BASELINE",
+        "modality": "CT",
+        "view_or_phase": "baseline_exam",
+        "exam_date": "2024-03-15",
+        "file_path": "prior_ct.png",
+        "num_slices": null,
+        "description": "Same-patient CT (baseline exam, 2024-03-15)"
+      }
+    ],
+    "ground_truth_diagnosis": "[CT_CURRENT_FOLLOWUP] Postoperative non-contrast axial computed tomography demonstrating the placement of a right parietal approach ventriculoperitoneal shunt with a reduction in hydrocephalus as compared to prior scan.; [CT_PRIOR_BASELINE] Preoperative T1-weighted non-contrast axial magnetic resona",
+    "reference_report": "[CT_CURRENT_FOLLOWUP] Postoperative non-contrast axial computed tomography demonstrating the placement of a right parietal approach ventriculoperitoneal shunt with a reduction in hydrocephalus as compared to prior scan.\n[CT_PRIOR_BASELINE] Preoperative T1-weighted non-contrast axial magnetic resonance imaging (a) and non-contrast axial computed tomography (b) demonstrating prominent lateral ventricles out of proportion to degree of cortical sulcal markings suggestive of hydrocephalus.",
+    "required_evidence_ids": [
+      "CT_CURRENT_FOLLOWUP",
+      "CT_PRIOR_BASELINE"
+    ]
+  },
+  "case_state": {
+    "case_id": "longitudinal_002",
+    "differentials": [
+      {
+        "diagnosis": "Normal ventricular size",
+        "rationale": "The patient's postoperative imaging showed a reduction in ventricular dilatation, which suggests that the ventricles are now within normal limits.",
+        "priority": "low",
+        "needed_evidence": [
+          "CT_CURRENT_FOLLOWUP"
+        ]
+      },
+      {
+        "diagnosis": "Postoperative ventriculomegaly",
+        "rationale": "The patient's history indicates a reduction in ventricular dilatation, which could suggest that the ventricles were previously enlarged and have now returned to normal size.",
+        "priority": "medium",
+        "needed_evidence": [
+          "CT_CURRENT_FOLLOWUP"
+        ]
+      }
+    ],
+    "retrieved_study_ids": [
+      "CT_CURRENT_FOLLOWUP",
+      "CT_PRIOR_BASELINE"
+    ],
+    "evidence_table": [
+      {
+        "evidence_id": "E0",
+        "study_id": "CLINICAL_HISTORY",
+        "modality": "ClinicalNote",
+        "view_or_slice": "patient_history",
+        "finding": "Postoperative imaging demonstrated a reduction in the amount of ventricular dilatation [Figure 2]. Computed tomography (CT) and magnetic resonance imaging were performed which demonstrated prominent lateral ventricles out of proportion to the degree of cortical sulcal markings [Figure 1].",
+        "supports": [],
+        "contradicts": [],
+        "confidence": 1.0
+      },
+      {
+        "evidence_id": "E1",
+        "study_id": "CT_CURRENT_FOLLOWUP",
+        "modality": "CT",
+        "view_or_slice": "followup_exam",
+        "finding": "Prominent lateral ventricles out of proportion to the degree of cortical sulcal markings",
+        "supports": [
+          "Normal ventricular size: 0.45",
+          "Postoperative ventriculomegaly: 0.37"
+        ],
+        "contradicts": [],
+        "confidence": 0.7
+      },
+      {
+        "evidence_id": "E2",
+        "study_id": "CT_CURRENT_FOLLOWUP",
+        "modality": "CT",
+        "view_or_slice": "followup_exam",
+        "finding": "No focal subcentimeter/small pulmonary nodules, ground-glass opacities, consolidation, masses, emphysema, pleural effusion, or mediastinal lymphadenopathy",
+        "supports": [
+          "Normal / No Abnormality: 0.18"
+        ],
+        "contradicts": [],
+        "confidence": 0.8
+      },
+      {
+        "evidence_id": "E3",
+        "study_id": "CT_CURRENT_FOLLOWUP",
+        "modality": "CT",
+        "view_or_slice": "followup_exam",
+        "finding": "No evidence of acute intracranial hemorrhage or midline shift",
+        "supports": [
+          "Normal ventricular size: 0.45",
+          "Postoperative ventriculomegaly: 0.37"
+        ],
+        "contradicts": [],
+        "confidence": 0.7
+      },
+      {
+        "evidence_id": "E4",
+        "study_id": "CT_PRIOR_BASELINE",
+        "modality": "CT",
+        "view_or_slice": "temporal_2024-03-15_to_2024-09-15",
+        "finding": "Longitudinal comparison (2024-03-15 -> 2024-09-15): Visual interval comparison.",
+        "supports": [],
+        "contradicts": [],
+        "confidence": 0.85
+      },
+      {
+        "evidence_id": "E5",
+        "study_id": "CT_CURRENT_FOLLOWUP",
+        "modality": "CT",
+        "view_or_slice": "temporal_CT_PRIOR_BASELINE_to_CT_CURRENT_FOLLOWUP",
+        "finding": "Reduction in ventricular size",
+        "supports": [
+          "Normal ventricular size"
+        ],
+        "contradicts": [],
+        "confidence": 0.9
+      },
+      {
+        "evidence_id": "E6",
+        "study_id": "CT_CURRENT_FOLLOWUP",
+        "modality": "CT",
+        "view_or_slice": "temporal_CT_PRIOR_BASELINE_to_CT_CURRENT_FOLLOWUP",
+        "finding": "Prominent lateral ventricles",
+        "supports": [
+          "Postoperative ventriculomegaly"
+        ],
+        "contradicts": [],
+        "confidence": 0.8
+      },
+      {
+        "evidence_id": "E7",
+        "study_id": "CT_CURRENT_FOLLOWUP",
+        "modality": "CT",
+        "view_or_slice": "temporal_CT_PRIOR_BASELINE_to_CT_CURRENT_FOLLOWUP",
+        "finding": "No focal subcentimeter/small pulmonary nodules, ground-glass opacities, consolidation, masses, emphysema, pleural effusion, or mediastinal lymphadenopathy",
+        "supports": [
+          "Normal ventricular size"
+        ],
+        "contradicts": [],
+        "confidence": 0.9
+      }
+    ],
+    "tool_logs": [
+      {
+        "step": 1,
+        "tool_name": "list_patient_studies",
+        "arguments": {},
+        "images_loaded": 0,
+        "latency_ms": 0.0,
+        "summary": "Listed 2 studies"
+      },
+      {
+        "step": 2,
+        "tool_name": "fetch_image_view",
+        "arguments": {
+          "study_id": "CT_CURRENT_FOLLOWUP"
+        },
+        "images_loaded": 1,
+        "latency_ms": 6.4,
+        "summary": "Loaded CT (followup_exam)"
+      },
+      {
+        "step": 3,
+        "tool_name": "run_multimodal_specialist",
+        "arguments": {
+          "study_id": "CT_CURRENT_FOLLOWUP",
+          "candidates": 2
+        },
+        "images_loaded": 0,
+        "latency_ms": 5091.1,
+        "summary": "BiomedCLIP differential match: Normal ventricular size=0.45, Postoperative ventriculomegaly=0.37, Normal / No Abnormality=0.18"
+      },
+      {
+        "step": 4,
+        "tool_name": "compare_temporal_exam",
+        "arguments": {
+          "current_study_id": "CT_CURRENT_FOLLOWUP",
+          "prior_study_id": "CT_PRIOR_BASELINE"
+        },
+        "images_loaded": 1,
+        "latency_ms": 36.3,
+        "summary": "Temporal (2024-03-15->2024-09-15): Visual interval comparison"
+      }
+    ],
+    "unresolved_conflicts": [],
+    "tool_rounds_used": 2,
+    "total_images_loaded": 2,
+    "total_prompt_tokens": 7142,
+    "total_completion_tokens": 1337,
+    "final_report": {
+      "primary_diagnosis": "Postoperative ventriculomegaly",
+      "differential_diagnoses": [
+        "Normal ventricular size",
+        "Normal / No Abnormality"
+      ],
+      "clinical_indication": "Longitudinal follow-up assessment",
+      "comparison": "Visual interval comparison (2024-03-15 -> 2024-09-15)",
+      "findings": [
+        {
+          "statement": "Prominent lateral ventricles out of proportion to the degree of cortical sulcal markings",
+          "evidence_ids": [
+            "E1"
+          ]
+        },
+        {
+          "statement": "Reduction in ventricular size",
+          "evidence_ids": [
+            "E5"
+          ]
+        }
+      ],
+      "impression": [
+        {
+          "statement": "The patient demonstrates prominent lateral ventricles out of proportion to the degree of cortical sulcal markings, which is suggestive of postoperative ventriculomegaly.",
+          "evidence_ids": [
+            "E1",
+            "E2"
+          ]
+        },
+        {
+          "statement": "There is a reduction in ventricular size compared to the prior baseline examination.",
+          "evidence_ids": [
+            "E5"
+          ]
+        }
+      ],
+      "cross_modal_consistency_notes": "The findings are consistent across the CT examinations, with no focal subcentimeter/small pulmonary nodules, ground-glass opacities, consolidation, masses, emphysema, pleural effusion, or mediastinal lymphadenopathy.",
+      "confidence": 0.82,
+      "doctor_consultation": {
+        "required": true,
+        "alert_level": "review_recommended",
+        "conflict_summary": "Clinically actionable abnormality identified (confidence 82%) — attending review & sign-off recommended.",
+        "recommended_next_exams": [
+          "Thin-slice contrast CT / PET-CT or tissue biopsy & MDT tumor board review (per Fleischner / oncology guidelines)",
+          "Transthoracic echocardiography, BNP / NT-proBNP, and volume-status assessment",
+          "Correlate with inflammatory markers (WBC / CRP / procalcitonin) and repeat CXR in 4–6 weeks to confirm resolution"
+        ],
+        "questions_for_doctor": [
+          "Does this lesion warrant tissue biopsy or short-interval thin-slice CT surveillance?",
+          "Should diuretic therapy or diagnostic thoracentesis be considered?",
+          "Do the interval findings represent acute infection vs. atelectasis, and is empiric therapy indicated?"
+        ]
+      }
+    }
+  },
+  "catalog": [
+    {
+      "study_id": "CT_CURRENT_FOLLOWUP",
+      "modality": "CT",
+      "view_or_phase": "followup_exam",
+      "exam_date": "2024-09-15",
+      "num_slices": null,
+      "description": "Same-patient CT (followup exam, 2024-09-15)"
+    },
+    {
+      "study_id": "CT_PRIOR_BASELINE",
+      "modality": "CT",
+      "view_or_phase": "baseline_exam",
+      "exam_date": "2024-03-15",
+      "num_slices": null,
+      "description": "Same-patient CT (baseline exam, 2024-03-15)"
+    }
+  ],
+  "planned_actions": [],
+  "retrieved_visuals": [
+    {
+      "path": "demo/precomputed_traces/longitudinal_002_artifacts/r1_CT_CURRENT_FOLLOWUP.png",
+      "caption": "R1 | CT_CURRENT_FOLLOWUP (CT: followup_exam)",
+      "study_id": "CT_CURRENT_FOLLOWUP"
+    },
+    {
+      "path": "demo/precomputed_traces/longitudinal_002_artifacts/r2_temporal_CT_PRIOR_BASELINE_vs_CT_CURRENT_FOLLOWUP.png",
+      "caption": "R2 | Temporal Comparison: CT_PRIOR_BASELINE (2024-03-15) -> CT_CURRENT_FOLLOWUP (2024-09-15)",
+      "study_id": "CT_PRIOR_BASELINE"
+    }
+  ],
+  "specialist_outputs": [
+    {
+      "round": 1,
+      "tool": "BiomedCLIP-Differential",
+      "study_id": "CT_CURRENT_FOLLOWUP",
+      "results": [
+        {
+          "diagnosis": "Normal ventricular size",
+          "probability": 0.4532,
+          "similarity": 0.4186
+        },
+        {
+          "diagnosis": "Postoperative ventriculomegaly",
+          "probability": 0.3698,
+          "similarity": 0.405
+        },
+        {
+          "diagnosis": "Normal / No Abnormality",
+          "probability": 0.177,
+          "similarity": 0.3559
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "tool": "TemporalDelta",
+      "study_id": "CT_PRIOR_BASELINE->CT_CURRENT_FOLLOWUP",
+      "results": [],
+      "summary": "Visual interval comparison"
+    }
+  ],
+  "trace_steps": [
+    "### Stage 1: Triage & Differential Planning *(0 images loaded, 5438 ms)*\n**Initial Differentials:**\n  - **Normal ventricular size** (*low*): The patient's postoperative imaging showed a reduction in ventricular dilatation, which suggests that the ventricles are now within normal limits.\n  - **Postoperative ventriculomegaly** (*medium*): The patient's history indicates a reduction in ventricular dilatation, which could suggest that the ventricles were previously enlarged and have now returned to normal size.\n\n**Planned Round 1 Actions:** `fetch_image_view(CT_CURRENT_FOLLOWUP)`",
+    "### Stage 2 (Round 1): On-Demand Retrieval & Evidence Extraction\n**Tools Invoked:**\n- `fetch_image_view(CT_CURRENT_FOLLOWUP)` → loaded CT (followup_exam)\n- `run_multimodal_specialist(CT_CURRENT_FOLLOWUP)` → Normal ventricular size: 0.45, Postoperative ventriculomegaly: 0.37, Normal / No Abnormality: 0.18\n\n**Structured Evidence Logged:**\n  - **`[E1]`** (CT_CURRENT_FOLLOWUP / followup_exam): Prominent lateral ventricles out of proportion to the degree of cortical sulcal markings\n  - **`[E2]`** (CT_CURRENT_FOLLOWUP / followup_exam): No focal subcentimeter/small pulmonary nodules, ground-glass opacities, consolidation, masses, emphysema, pleural effusion, or mediastinal lymphadenopathy\n  - **`[E3]`** (CT_CURRENT_FOLLOWUP / followup_exam): No evidence of acute intracranial hemorrhage or midline shift",
+    "### Stage 3 (After Round 1): Cross-Modal Verifier\n- **Consistency:** The evidence and specialist outputs are consistent with a reduction in ventricular dilatation postoperatively. The imaging findings support the clinical history and specialist scores.\n- **Conflicts Flagged:** None\n- **Decision:** **ESCALATE → `compare_temporal_exam(CT_CURRENT_FOLLOWUP)`** — Found prior baseline `CT_PRIOR_BASELINE` (2024-03-15) — running longitudinal temporal comparison.",
+    "### Stage 2 (Round 2): On-Demand Retrieval & Evidence Extraction\n**Tools Invoked:**\n- `compare_temporal_exam(CT_CURRENT_FOLLOWUP, CT_PRIOR_BASELINE)` → Visual interval comparison\n\n**Structured Evidence Logged:**\n  - **`[E5]`** (CT_CURRENT_FOLLOWUP / temporal_CT_PRIOR_BASELINE_to_CT_CURRENT_FOLLOWUP): Reduction in ventricular size\n  - **`[E6]`** (CT_CURRENT_FOLLOWUP / temporal_CT_PRIOR_BASELINE_to_CT_CURRENT_FOLLOWUP): Prominent lateral ventricles\n  - **`[E7]`** (CT_CURRENT_FOLLOWUP / temporal_CT_PRIOR_BASELINE_to_CT_CURRENT_FOLLOWUP): No focal subcentimeter/small pulmonary nodules, ground-glass opacities, consolidation, masses, emphysema, pleural effusion, or mediastinal lymphadenopathy",
+    "### Stage 3 (After Round 2): Cross-Modal Verifier\n- **Consistency:** The evidence and specialist outputs are consistent with a reduction in ventricular size and postoperative ventriculomegaly. The imaging findings support the clinical history and specialist probabilities.\n- **Conflicts Flagged:** None\n- **Decision:** **STOP & SYNTHESIZE (sufficient cross-modal evidence)** — The primary diagnosis is clear and consistent with the evidence and specialist outputs. No new modality or orthogonal view is needed.",
+    "### Stage 4: Grounded Report Synthesis *(2865 ms)*\n- Synthesized `2` cited finding claims and `2` impression claims.",
+    "### Stage 5: Grounding Guardrail & Efficiency Audit\n- **Studies Retrieved:** `2/2` | **Images Loaded:** `2` | **Tool Calls:** `4`\n- **Citation Grounding:** `100%` → `100%` (`0` repaired)\n- **Retrieval Precision / Recall:** `1.00` / `1.00`"
+  ],
+  "needs_followup": false,
+  "max_tool_rounds": 4,
+  "max_images": 8,
+  "language": "en",
+  "metrics": {
+    "tool_calls": 4,
+    "tool_rounds": 2,
+    "images_loaded": 2,
+    "total_tokens": 8479,
+    "tool_latency_ms": 5133.8,
+    "retrieval_precision": 1.0,
+    "retrieval_recall": 1.0,
+    "retrieval_f1": 1.0,
+    "pre_guardrail_grounding_rate": 1.0,
+    "citation_grounding_rate": 1.0,
+    "total_claims": 4,
+    "citations_repaired": 0,
+    "studies_retrieved": 2,
+    "studies_available": 2
+  }
+}

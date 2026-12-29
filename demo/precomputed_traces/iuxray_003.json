@@ -1,0 +1,385 @@
+{
+  "case_dir": "data/cases/iuxray_003",
+  "artifacts_dir": "demo/precomputed_traces/iuxray_003_artifacts",
+  "manifest": {
+    "case_id": "iuxray_003",
+    "dataset_source": "IU-XRay (OpenI uid=4)",
+    "clinical_context": {
+      "age": null,
+      "sex": null,
+      "chief_complaint": "XXXX-year-old XXXX with XXXX.",
+      "history": "Clinical indication: XXXX-year-old XXXX with XXXX.. Prior comparison noted: None available",
+      "symptoms": [
+        "XXXX-year-old XXXX with XXXX."
+      ],
+      "labs_and_vitals": {}
+    },
+    "studies": [
+      {
+        "study_id": "CXR_FRONTAL",
+        "modality": "CXR",
+        "view_or_phase": "frontal",
+        "exam_date": "2020-01-01",
+        "file_path": "cxr_frontal.png",
+        "num_slices": null,
+        "description": "Frontal chest radiograph (PA/AP view)"
+      },
+      {
+        "study_id": "CXR_LATERAL",
+        "modality": "CXR",
+        "view_or_phase": "lateral",
+        "exam_date": "2020-01-01",
+        "file_path": "cxr_lateral.png",
+        "num_slices": null,
+        "description": "Lateral chest radiograph"
+      },
+      {
+        "study_id": "MRI_BRAIN_2021",
+        "modality": "MRI",
+        "view_or_phase": "brain_axial",
+        "exam_date": "2021-11-03",
+        "file_path": "pacs_prior_brain_mri_2021.png",
+        "num_slices": null,
+        "description": "Historical brain MRI (2021-11-03, dizziness evaluation)"
+      }
+    ],
+    "ground_truth_diagnosis": "Pulmonary Disease, Chronic Obstructive;Bullous Emphysema;Pulmonary Fibrosis;Cicatrix;Opacity;Opacity;Opacity;Opacity",
+    "reference_report": "FINDINGS: There are diffuse bilateral interstitial and alveolar opacities consistent with chronic obstructive lung disease and bullous emphysema. There are irregular opacities in the left lung apex, that could represent a cavitary lesion in the left lung apex.There are streaky opacities in the right upper lobe, XXXX scarring. The cardiomediastinal silhouette is normal in size and contour. There is no pneumothorax or large pleural effusion.\nIMPRESSION: 1. Bullous emphysema and interstitial fibrosis. 2. Probably scarring in the left apex, although difficult to exclude a cavitary lesion. 3. Opacities in the bilateral upper lobes could represent scarring, however the absence of comparison exam, recommend short interval followup radiograph or CT thorax to document resolution.",
+    "required_evidence_ids": [
+      "CXR_FRONTAL",
+      "CXR_LATERAL"
+    ]
+  },
+  "case_state": {
+    "case_id": "iuxray_003",
+    "differentials": [
+      {
+        "diagnosis": "Pneumonia",
+        "rationale": "The patient is presenting with symptoms suggestive of pneumonia, and a frontal chest radiograph is the primary imaging modality to evaluate for this condition.",
+        "priority": "high",
+        "needed_evidence": [
+          "CXR_FRONTAL"
+        ]
+      },
+      {
+        "diagnosis": "Cardiac abnormality",
+        "rationale": "A frontal chest radiograph can provide initial insights into the heart size and lung fields, which are important for evaluating cardiac abnormalities.",
+        "priority": "high",
+        "needed_evidence": [
+          "CXR_FRONTAL"
+        ]
+      }
+    ],
+    "retrieved_study_ids": [
+      "CXR_FRONTAL",
+      "CXR_LATERAL"
+    ],
+    "evidence_table": [
+      {
+        "evidence_id": "E0",
+        "study_id": "CLINICAL_HISTORY",
+        "modality": "ClinicalNote",
+        "view_or_slice": "patient_history",
+        "finding": "Clinical indication: XXXX-year-old XXXX with XXXX.. Prior comparison noted: None available",
+        "supports": [],
+        "contradicts": [],
+        "confidence": 1.0
+      },
+      {
+        "evidence_id": "E1",
+        "study_id": "CXR_FRONTAL",
+        "modality": "CXR",
+        "view_or_slice": "TorchXRayVision_DenseNet",
+        "finding": "Calibrated CXR specialist flagged positive probabilities: Lung Opacity (p=0.72), Consolidation (p=0.66), Effusion (p=0.61), Infiltration (p=0.60).",
+        "supports": [
+          "Lung Opacity",
+          "Consolidation",
+          "Effusion"
+        ],
+        "contradicts": [],
+        "confidence": 0.72
+      },
+      {
+        "evidence_id": "E2",
+        "study_id": "CXR_FRONTAL",
+        "modality": "CXR",
+        "view_or_slice": "frontal",
+        "finding": "Increased lung markings bilaterally, suggestive of interstitial lung disease.",
+        "supports": [
+          "TorchXRayVision Lung Opacity (p=0.72)",
+          "TorchXRayVision Consolidation (p=0.66)"
+        ],
+        "contradicts": [],
+        "confidence": 0.8
+      },
+      {
+        "evidence_id": "E3",
+        "study_id": "CXR_FRONTAL",
+        "modality": "CXR",
+        "view_or_slice": "frontal",
+        "finding": "No evidence of pneumothorax.",
+        "supports": [
+          "TorchXRayVision Effusion (p=0.61)",
+          "TorchXRayVision Infiltration (p=0.60)"
+        ],
+        "contradicts": [],
+        "confidence": 0.8
+      },
+      {
+        "evidence_id": "E4",
+        "study_id": "CXR_FRONTAL",
+        "modality": "CXR",
+        "view_or_slice": "frontal",
+        "finding": "No significant cardiac silhouette enlargement.",
+        "supports": [
+          "TorchXRayVision Lung Opacity (p=0.72)",
+          "TorchXRayVision Consolidation (p=0.66)"
+        ],
+        "contradicts": [],
+        "confidence": 0.8
+      },
+      {
+        "evidence_id": "E5",
+        "study_id": "CXR_LATERAL",
+        "modality": "CXR",
+        "view_or_slice": "lateral",
+        "finding": "No evidence of cardiomegaly or pulmonary vasculature abnormalities.",
+        "supports": [
+          "Pneumonia"
+        ],
+        "contradicts": [
+          "Cardiac abnormality"
+        ],
+        "confidence": 0.8
+      },
+      {
+        "evidence_id": "E6",
+        "study_id": "CXR_LATERAL",
+        "modality": "CXR",
+        "view_or_slice": "lateral",
+        "finding": "No consolidation, atelectasis, or emphysema/hyperinflation noted in the lung fields.",
+        "supports": [
+          "Pneumonia"
+        ],
+        "contradicts": [
+          "Cardiac abnormality"
+        ],
+        "confidence": 0.8
+      },
+      {
+        "evidence_id": "E7",
+        "study_id": "CXR_LATERAL",
+        "modality": "CXR",
+        "view_or_slice": "lateral",
+        "finding": "No pleural effusion or pneumothorax observed.",
+        "supports": [
+          "Pneumonia"
+        ],
+        "contradicts": [
+          "Cardiac abnormality"
+        ],
+        "confidence": 0.8
+      }
+    ],
+    "tool_logs": [
+      {
+        "step": 1,
+        "tool_name": "list_patient_studies",
+        "arguments": {},
+        "images_loaded": 0,
+        "latency_ms": 0.0,
+        "summary": "Listed 3 studies"
+      },
+      {
+        "step": 2,
+        "tool_name": "fetch_image_view",
+        "arguments": {
+          "study_id": "CXR_FRONTAL"
+        },
+        "images_loaded": 1,
+        "latency_ms": 73.5,
+        "summary": "Loaded CXR (frontal)"
+      },
+      {
+        "step": 3,
+        "tool_name": "run_cxr_specialist",
+        "arguments": {
+          "study_id": "CXR_FRONTAL",
+          "top_k": 6
+        },
+        "images_loaded": 0,
+        "latency_ms": 3695.0,
+        "summary": "TorchXRayVision top3: Lung Opacity=0.72, Consolidation=0.66, Effusion=0.61"
+      },
+      {
+        "step": 4,
+        "tool_name": "fetch_image_view",
+        "arguments": {
+          "study_id": "CXR_LATERAL"
+        },
+        "images_loaded": 1,
+        "latency_ms": 68.7,
+        "summary": "Loaded CXR (lateral)"
+      }
+    ],
+    "unresolved_conflicts": [],
+    "tool_rounds_used": 2,
+    "total_images_loaded": 2,
+    "total_prompt_tokens": 6904,
+    "total_completion_tokens": 1302,
+    "final_report": {
+      "primary_diagnosis": "Interstitial Lung Disease",
+      "differential_diagnoses": [
+        "Pneumonia",
+        "Pulmonary Edema",
+        "Pulmonary Fibrosis"
+      ],
+      "clinical_indication": "XXXX-year-old XXXX with XXXX.",
+      "comparison": "None available",
+      "findings": [
+        {
+          "statement": "Calibrated CXR specialist flagged positive probabilities for Lung Opacity (p=0.72), Consolidation (p=0.66), Effusion (p=0.61), and Infiltration (p=0.60).",
+          "evidence_ids": [
+            "E1"
+          ]
+        },
+        {
+          "statement": "Increased lung markings bilaterally, suggestive of interstitial lung disease.",
+          "evidence_ids": [
+            "E2"
+          ]
+        }
+      ],
+      "impression": [
+        {
+          "statement": "The findings are consistent with interstitial lung disease.",
+          "evidence_ids": [
+            "E1",
+            "E2"
+          ]
+        }
+      ],
+      "cross_modal_consistency_notes": "The findings from the frontal and lateral CXR images are consistent with interstitial lung disease, with no evidence of pneumothorax, cardiomegaly, or pulmonary vasculature abnormalities.",
+      "confidence": 0.82,
+      "doctor_consultation": {
+        "required": true,
+        "alert_level": "urgent",
+        "conflict_summary": "High-acuity vascular/emergent finding detected — immediate attending review recommended.",
+        "recommended_next_exams": [
+          "Transthoracic echocardiography, BNP / NT-proBNP, and volume-status assessment",
+          "Correlate with inflammatory markers (WBC / CRP / procalcitonin) and repeat CXR in 4–6 weeks to confirm resolution"
+        ],
+        "questions_for_doctor": [
+          "Should diuretic therapy or diagnostic thoracentesis be considered?",
+          "Do the interval findings represent acute infection vs. atelectasis, and is empiric therapy indicated?"
+        ]
+      }
+    }
+  },
+  "catalog": [
+    {
+      "study_id": "CXR_FRONTAL",
+      "modality": "CXR",
+      "view_or_phase": "frontal",
+      "exam_date": "2020-01-01",
+      "num_slices": null,
+      "description": "Frontal chest radiograph (PA/AP view)"
+    },
+    {
+      "study_id": "CXR_LATERAL",
+      "modality": "CXR",
+      "view_or_phase": "lateral",
+      "exam_date": "2020-01-01",
+      "num_slices": null,
+      "description": "Lateral chest radiograph"
+    },
+    {
+      "study_id": "MRI_BRAIN_2021",
+      "modality": "MRI",
+      "view_or_phase": "brain_axial",
+      "exam_date": "2021-11-03",
+      "num_slices": null,
+      "description": "Historical brain MRI (2021-11-03, dizziness evaluation)"
+    }
+  ],
+  "planned_actions": [],
+  "retrieved_visuals": [
+    {
+      "path": "demo/precomputed_traces/iuxray_003_artifacts/r1_CXR_FRONTAL.png",
+      "caption": "R1 | CXR_FRONTAL (CXR: frontal)",
+      "study_id": "CXR_FRONTAL"
+    },
+    {
+      "path": "demo/precomputed_traces/iuxray_003_artifacts/r1_CXR_FRONTAL_gradcam.png",
+      "caption": "R1 | CXR_FRONTAL Grad-CAM: Lung Opacity (p=0.72)",
+      "study_id": "CXR_FRONTAL"
+    },
+    {
+      "path": "demo/precomputed_traces/iuxray_003_artifacts/r2_CXR_LATERAL.png",
+      "caption": "R2 | CXR_LATERAL (CXR: lateral)",
+      "study_id": "CXR_LATERAL"
+    }
+  ],
+  "specialist_outputs": [
+    {
+      "round": 1,
+      "tool": "TorchXRayVision",
+      "study_id": "CXR_FRONTAL",
+      "results": [
+        {
+          "pathology": "Lung Opacity",
+          "probability": 0.7173
+        },
+        {
+          "pathology": "Consolidation",
+          "probability": 0.6578
+        },
+        {
+          "pathology": "Effusion",
+          "probability": 0.6087
+        },
+        {
+          "pathology": "Infiltration",
+          "probability": 0.597
+        },
+        {
+          "pathology": "Pleural_Thickening",
+          "probability": 0.5619
+        },
+        {
+          "pathology": "Fibrosis",
+          "probability": 0.5542
+        }
+      ]
+    }
+  ],
+  "trace_steps": [
+    "### Stage 1: Triage & Differential Planning *(0 images loaded, 6044 ms)*\n**Initial Differentials:**\n  - **Pneumonia** (*high*): The patient is presenting with symptoms suggestive of pneumonia, and a frontal chest radiograph is the primary imaging modality to evaluate for this condition.\n  - **Cardiac abnormality** (*high*): A frontal chest radiograph can provide initial insights into the heart size and lung fields, which are important for evaluating cardiac abnormalities.\n\n**Planned Round 1 Actions:** `fetch_image_view(CXR_FRONTAL)`, `run_cxr_specialist(CXR_FRONTAL)`",
+    "### Stage 2 (Round 1): On-Demand Retrieval & Evidence Extraction\n**Tools Invoked:**\n- `fetch_image_view(CXR_FRONTAL)` → loaded CXR (frontal)\n- `run_cxr_specialist(CXR_FRONTAL)` → POSITIVE: Lung Opacity (p=0.72), Consolidation (p=0.66), Effusion (p=0.61), Infiltration (p=0.60) *(+ Grad-CAM saved)*\n\n**Structured Evidence Logged:**\n  - **`[E2]`** (CXR_FRONTAL / frontal): Increased lung markings bilaterally, suggestive of interstitial lung disease.\n  - **`[E3]`** (CXR_FRONTAL / frontal): No evidence of pneumothorax.\n  - **`[E4]`** (CXR_FRONTAL / frontal): No significant cardiac silhouette enlargement.",
+    "### Stage 3 (After Round 1): Cross-Modal Verifier\n- **Consistency:** The clinical history, imaging findings, and specialist probabilities are consistent. The clinical indication and symptoms align with the imaging findings and specialist outputs.\n- **Conflicts Flagged:** None\n- **Decision:** **ESCALATE → `fetch_image_view(CXR_LATERAL)`** — Calibrated TorchXRayVision flagged Lung Opacity (p=0.72) — escalating to `CXR_LATERAL` for 2-view cross-verification.",
+    "### Stage 2 (Round 2): On-Demand Retrieval & Evidence Extraction\n**Tools Invoked:**\n- `fetch_image_view(CXR_LATERAL)` → loaded CXR (lateral)\n\n**Structured Evidence Logged:**\n  - **`[E5]`** (CXR_LATERAL / lateral): No evidence of cardiomegaly or pulmonary vasculature abnormalities.\n  - **`[E6]`** (CXR_LATERAL / lateral): No consolidation, atelectasis, or emphysema/hyperinflation noted in the lung fields.\n  - **`[E7]`** (CXR_LATERAL / lateral): No pleural effusion or pneumothorax observed.",
+    "### Stage 3 (After Round 2): Cross-Modal Verifier\n- **Consistency:** The clinical history, imaging findings, and specialist probabilities are consistent. The clinical indication and symptoms align with the imaging findings and specialist outputs. There are no contradictions between the evidence.\n- **Conflicts Flagged:** None\n- **Decision:** **STOP & SYNTHESIZE (sufficient cross-modal evidence)** — The primary diagnosis is clear, consistent, and no new modality/orthogonal view is needed.",
+    "### Stage 4: Grounded Report Synthesis *(2513 ms)*\n- Synthesized `2` cited finding claims and `1` impression claims.",
+    "### Stage 5: Grounding Guardrail & Efficiency Audit\n- **Studies Retrieved:** `2/3` | **Images Loaded:** `2` | **Tool Calls:** `4`\n- **Citation Grounding:** `100%` → `100%` (`0` repaired)\n- **Retrieval Precision / Recall:** `1.00` / `1.00`"
+  ],
+  "needs_followup": false,
+  "max_tool_rounds": 4,
+  "max_images": 8,
+  "language": "en",
+  "metrics": {
+    "tool_calls": 4,
+    "tool_rounds": 2,
+    "images_loaded": 2,
+    "total_tokens": 8206,
+    "tool_latency_ms": 3837.2,
+    "retrieval_precision": 1.0,
+    "retrieval_recall": 1.0,
+    "retrieval_f1": 1.0,
+    "pre_guardrail_grounding_rate": 1.0,
+    "citation_grounding_rate": 1.0,
+    "total_claims": 3,
+    "citations_repaired": 0,
+    "studies_retrieved": 2,
+    "studies_available": 3
+  }
+}
