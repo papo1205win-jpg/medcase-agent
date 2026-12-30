@@ -302,7 +302,9 @@ def _extract_top_nodule_xy(state: dict[str, Any] | None) -> tuple[int | None, in
 def _load_study_preview_images(case_dir: Path, manifest: CaseManifest) -> tuple[list[tuple[Image.Image, str]], list[str]]:
     gallery: list[tuple[Image.Image, str]] = []
     paths: list[str] = []
-    for s in manifest.studies:
+    # Show only primary current-visit exam previews in the gallery (unrelated historical PACS studies stay metadata-only in the catalog table!)
+    primary_studies = [s for s in manifest.studies if "historical" not in s.description.lower()] or list(manifest.studies)
+    for s in primary_studies:
         fpath = case_dir / s.file_path
         if fpath.name.endswith((".nii", ".nii.gz")):
             preview_png = case_dir / "ct_lung_montage_preview.png"

@@ -1,23 +1,23 @@
 {
   "case_id": "multicare_005",
-  "dataset_source": "MultiCaRe (PMC patient=PMC10228719_01)",
+  "dataset_source": "MultiCaRe (PMC patient=PMC4900105_01)",
   "clinical_context": {
     "age": null,
     "sex": null,
-    "chief_complaint": "The therapy options, disease response, and PFS for each treatment line are summarized in Figure 2 .",
-    "history": "The therapy options, disease response, and PFS for each treatment line are summarized in Figure 2 . This location was the site of the biopsy, which revealed lung squamous cell carcinoma ( Figure 1A ). TTF-1 (-) ( Figures 1B-F ) in immunohistochemistry. The patient ceased chemotherapy because he could not endure the adverse effects of nausea and vomiting after one cycle of perfusion chemotherapy (40 mg nedaplatin via bronchial artery infusion administration) and paclitaxel systemic intravenous treatment.",
+    "chief_complaint": "T2-weighted MRI (Figs. 1A, 1B), which had increased in size from prior studies. The histopathology showed a largely circumscribed astrocytoma with associated macrocysts, microcalci...",
+    "history": "T2-weighted MRI (Figs. 1A, 1B), which had increased in size from prior studies. The histopathology showed a largely circumscribed astrocytoma with associated macrocysts, microcalcifications, eosinophilic granular bodies, and rare Rosenthal fibers, consistent with a benign entity such as a pilocytic astrocytoma (PA) (Fig. 4).",
     "symptoms": [],
     "labs_and_vitals": {}
   },
   "studies": [
     {
-      "study_id": "CT_01",
-      "modality": "CT",
-      "view_or_phase": "ct_view",
+      "study_id": "MRI_01",
+      "modality": "MRI",
+      "view_or_phase": "mri_view",
       "exam_date": "2024-01-01",
-      "file_path": "img_01_ct.png",
+      "file_path": "img_01_mri.png",
       "num_slices": null,
-      "description": "CT (primary view)"
+      "description": "MRI (mri view)"
     },
     {
       "study_id": "PATHOLOGY_02",
@@ -27,21 +27,12 @@
       "file_path": "img_02_pathology.png",
       "num_slices": null,
       "description": "Pathology (histopathology)"
-    },
-    {
-      "study_id": "CT_LUMBAR_2021",
-      "modality": "CT",
-      "view_or_phase": "lumbar_spine",
-      "exam_date": "2021-04-19",
-      "file_path": "pacs_prior_lumbar_ct_2021.png",
-      "num_slices": null,
-      "description": "Historical lumbar spine CT (2021-04-19, mechanical low back pain)"
     }
   ],
-  "ground_truth_diagnosis": "[CT_01] The clinical course schedule of this patient includes the treatment plan received by the patient and the chest CT of the disease response on each treatment route.; [PATHOLOGY_02] (A) Fiberoptic bronchoscopy shows cauliflower-like new organisms blocking the left main bronchus and oozing blood",
-  "reference_report": "[CT_01] The clinical course schedule of this patient includes the treatment plan received by the patient and the chest CT of the disease response on each treatment route.\n[PATHOLOGY_02] (A) Fiberoptic bronchoscopy shows cauliflower-like new organisms blocking the left main bronchus and oozing blood on the surface of the new organisms. The pathological classification of lung squamous cell carcinoma was confirmed by multi-biomarker immunohistochemistry. (B) HEx100, (C) HEx400, (D) ki-67, (E) P40, (F) TTF-1.",
+  "ground_truth_diagnosis": "[MRI_01] 57-year-old female with a midline cerebellar pilocytic astrocytoma with anaplastic features. Conventional MRI T2-weighted scans show a solid and cystic cerebellar mass with surrounding edema on two contiguous slices (A, B).; [PATHOLOGY_02] 57-year-old female with a midline cerebellar pilocy",
+  "reference_report": "[MRI_01] 57-year-old female with a midline cerebellar pilocytic astrocytoma with anaplastic features. Conventional MRI T2-weighted scans show a solid and cystic cerebellar mass with surrounding edema on two contiguous slices (A, B).\n[PATHOLOGY_02] 57-year-old female with a midline cerebellar pilocytic astrocytoma with anaplastic features. Tumor histology in patient shows features (arrows). A. Dense and loose zones with microcysts. B. Rosenthal fibers and hemosiderin. C. Eosinophilic granular bodies. D. Microcalcifications.",
   "required_evidence_ids": [
-    "CT_01",
+    "MRI_01",
     "PATHOLOGY_02"
   ]
 }
