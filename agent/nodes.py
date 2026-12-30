@@ -96,14 +96,20 @@ def _fallback_initial_actions(catalog: list[dict[str, Any]], clinical_text: str)
     """Deterministic safe fallback if a 7B model emits malformed action JSON on Round 1."""
     if not catalog:
         return []
+    # Never let fallback pick an unrelated historical routine/screening distractor when current-visit exams exist
+    active_catalog = [
+        s for s in catalog
+        if "historical" not in (s.get("description") or "").lower()
+        and "routine" not in (s.get("study_id") or "").lower()
+    ] or catalog
     # Prefer frontal CXR first (with specialist), or 3D CT montage + BiomedCLIP, or first radiology study
-    for s in catalog:
+    for s in active_catalog:
         if s["modality"] == "CXR" and "front" in s["view_or_phase"].lower():
             return [
                 {"tool": "fetch_image_view", "study_id": s["study_id"], "reason": "Primary frontal chest radiograph"},
                 {"tool": "run_cxr_specialist", "study_id": s["study_id"], "reason": "Calibrated CXR pathology screen"},
             ]
-    for s in catalog:
+    for s in active_catalog:
         if s["modality"] == "CT" and s.get("num_slices"):
             return [
                 {
@@ -120,10 +126,10 @@ def _fallback_initial_actions(catalog: list[dict[str, Any]], clinical_text: str)
                     "reason": "Rank most clinically relevant CT slices before zooming",
                 },
             ]
-    for s in catalog:
+    for s in active_catalog:
         if s["modality"] != "Pathology":
             return [{"tool": "fetch_image_view", "study_id": s["study_id"], "reason": "Primary diagnostic imaging view"}]
-    return [{"tool": "fetch_image_view", "study_id": catalog[0]["study_id"], "reason": "Primary available study"}]
+    return [{"tool": "fetch_image_view", "study_id": active_catalog[0]["study_id"], "reason": "Primary available study"}]
 
 
 _ORGAN_FAMILIES: dict[str, tuple[str, ...]] = {
@@ -269,7 +275,16 @@ class MedCaseNodes:
                 image_action_added = True
                 cleaned_actions.append({**act, "tool": tool, "study_id": sid})
             elif tool == "run_cxr_specialist":
-                if catalog_by_id[sid]["modality"] == "CXR":
+                s_meta = catalog_by_id[sid]
+                is_hist_routine = (
+                    "historical" in (s_meta.get("description") or "").lower()
+                    or "routine" in sid.lower()
+                )
+                is_thoracic_case = any(
+                    k in clinical_text.lower()
+                    for k in ("chest", "lung", "thorax", "pulmonary", "cough", "dyspnea", "pneumonia", "effusion", "cardio", "cxr", "rib")
+                )
+                if s_meta["modality"] == "CXR" and (not is_hist_routine or is_thoracic_case):
                     cleaned_actions.append({**act, "tool": tool, "study_id": sid})
             elif tool == "rank_ct_slices_biomedclip":
                 if catalog_by_id[sid]["modality"] == "CT" and _is_nifti_study(manifest, sid):

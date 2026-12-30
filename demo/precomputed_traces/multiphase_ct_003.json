@@ -1,0 +1,348 @@
+{
+  "case_dir": "data/cases/multiphase_ct_003",
+  "artifacts_dir": "demo/precomputed_traces/multiphase_ct_003_artifacts",
+  "manifest": {
+    "case_id": "multiphase_ct_003",
+    "dataset_source": "MultiCaRe Multi-Phase CT (PMC patient=PMC6837780_01)",
+    "clinical_context": {
+      "age": null,
+      "sex": null,
+      "chief_complaint": "AAA with a partially thrombosed periphery. Active extra luminal extravasation of contrast was seen from the right lateral wall, into the peritoneal cavity (Figures 1 and 3a). There",
+      "history": "AAA with a partially thrombosed periphery. Active extra luminal extravasation of contrast was seen from the right lateral wall, into the peritoneal cavity (Figures 1 and 3a). There was a fistulous communication on the right posterolateral wall of aorta with the inferior vena cava (IVC), with a flap displaced into the IVC about 4.5 cm distal to the origin of the renal arteries (Figure 1). The lower abdominal IVC and iliac veins were opacified on the arterial phase with contrast medium density similar to that of the aorta (HU 350) (Figure 2).",
+      "symptoms": [
+        "multi-phase contrast CT assessment"
+      ],
+      "labs_and_vitals": {}
+    },
+    "studies": [
+      {
+        "study_id": "CT_CONTRAST_ENHANCED",
+        "modality": "CT",
+        "view_or_phase": "contrast_enhanced",
+        "exam_date": "2024-06-01",
+        "file_path": "ct_01_contrast_enhanced.png",
+        "num_slices": null,
+        "description": "Multi-phase CT (contrast enhanced)"
+      },
+      {
+        "study_id": "CT_ARTERIAL_PHASE",
+        "modality": "CT",
+        "view_or_phase": "arterial_phase",
+        "exam_date": "2024-06-01",
+        "file_path": "ct_02_arterial_phase.png",
+        "num_slices": null,
+        "description": "Multi-phase CT (arterial phase)"
+      }
+    ],
+    "ground_truth_diagnosis": "[CT_CONTRAST_ENHANCED] Axial contrast-enhanced computed tomography showing a large infrarenal aneurysm (star) having a fistulous communication (white diagonal arrow) on its right posterolateral wall with inferior vena cava (black arrow).; [CT_ARTERIAL_PHASE] Axial contrast-enhanced computed tomograp",
+    "reference_report": "[CT_CONTRAST_ENHANCED] Axial contrast-enhanced computed tomography showing a large infrarenal aneurysm (star) having a fistulous communication (white diagonal arrow) on its right posterolateral wall with inferior vena cava (black arrow).\n[CT_ARTERIAL_PHASE] Axial contrast-enhanced computed tomography scan during the arterial phase showing opacification of the common iliac arteries and veins bilaterally, with similar attenuation (white arrows); layering of contrast was observed in the iliac veins (black arrow).",
+    "required_evidence_ids": [
+      "CT_CONTRAST_ENHANCED",
+      "CT_ARTERIAL_PHASE"
+    ]
+  },
+  "case_state": {
+    "case_id": "multiphase_ct_003",
+    "differentials": [
+      {
+        "diagnosis": "Aortic Fistula",
+        "rationale": "The presence of a fistulous communication between the aorta and the inferior vena cava (IVC) with active extravasation of contrast into the peritoneal cavity suggests a high suspicion for aortic fistula.",
+        "priority": "high",
+        "needed_evidence": [
+          "CT_ARTERIAL_PHASE"
+        ]
+      }
+    ],
+    "retrieved_study_ids": [
+      "CT_CONTRAST_ENHANCED",
+      "CT_ARTERIAL_PHASE"
+    ],
+    "evidence_table": [
+      {
+        "evidence_id": "E0",
+        "study_id": "CLINICAL_HISTORY",
+        "modality": "ClinicalNote",
+        "view_or_slice": "patient_history",
+        "finding": "AAA with a partially thrombosed periphery. Active extra luminal extravasation of contrast was seen from the right lateral wall, into the peritoneal cavity (Figures 1 and 3a). There was a fistulous communication on the right posterolateral wall of aorta with the inferior vena cava (IVC), with a flap ",
+        "supports": [],
+        "contradicts": [],
+        "confidence": 1.0
+      },
+      {
+        "evidence_id": "E1",
+        "study_id": "CT_CONTRAST_ENHANCED",
+        "modality": "CT",
+        "view_or_slice": "contrast_enhanced",
+        "finding": "Active extravasation of contrast into the peritoneal cavity from the right lateral wall of the aorta.",
+        "supports": [
+          "Aortic Fistula"
+        ],
+        "contradicts": [],
+        "confidence": 0.94
+      },
+      {
+        "evidence_id": "E2",
+        "study_id": "CT_CONTRAST_ENHANCED",
+        "modality": "CT",
+        "view_or_slice": "contrast_enhanced",
+        "finding": "Fistulous communication on the right posterolateral wall of the aorta with the inferior vena cava (IVC).",
+        "supports": [
+          "Aortic Fistula"
+        ],
+        "contradicts": [],
+        "confidence": 0.94
+      },
+      {
+        "evidence_id": "E3",
+        "study_id": "CT_CONTRAST_ENHANCED",
+        "modality": "CT",
+        "view_or_slice": "contrast_enhanced",
+        "finding": "Flap displaced into the IVC about 4.5 cm distal to the origin of the renal arteries.",
+        "supports": [
+          "Aortic Fistula"
+        ],
+        "contradicts": [],
+        "confidence": 0.94
+      },
+      {
+        "evidence_id": "E4",
+        "study_id": "CT_ARTERIAL_PHASE",
+        "modality": "CT",
+        "view_or_slice": "arterial_phase",
+        "finding": "Active extravasation of contrast into the peritoneal cavity from the right lateral wall of the aorta.",
+        "supports": [
+          "Aortic Fistula"
+        ],
+        "contradicts": [],
+        "confidence": 0.8
+      },
+      {
+        "evidence_id": "E5",
+        "study_id": "CT_ARTERIAL_PHASE",
+        "modality": "CT",
+        "view_or_slice": "arterial_phase",
+        "finding": "Fistulous communication on the right posterolateral wall of the aorta with the inferior vena cava (IVC).",
+        "supports": [
+          "Aortic Fistula"
+        ],
+        "contradicts": [],
+        "confidence": 0.8
+      },
+      {
+        "evidence_id": "E6",
+        "study_id": "CT_ARTERIAL_PHASE",
+        "modality": "CT",
+        "view_or_slice": "arterial_phase",
+        "finding": "Flap displaced into the IVC about 4.5 cm distal to the origin of the renal arteries.",
+        "supports": [
+          "Aortic Fistula"
+        ],
+        "contradicts": [],
+        "confidence": 0.8
+      }
+    ],
+    "tool_logs": [
+      {
+        "step": 1,
+        "tool_name": "list_patient_studies",
+        "arguments": {},
+        "images_loaded": 0,
+        "latency_ms": 0.0,
+        "summary": "Listed 2 studies"
+      },
+      {
+        "step": 2,
+        "tool_name": "fetch_image_view",
+        "arguments": {
+          "study_id": "CT_CONTRAST_ENHANCED"
+        },
+        "images_loaded": 1,
+        "latency_ms": 12.0,
+        "summary": "Loaded CT (contrast_enhanced)"
+      },
+      {
+        "step": 3,
+        "tool_name": "run_multimodal_specialist",
+        "arguments": {
+          "study_id": "CT_CONTRAST_ENHANCED",
+          "candidates": 1
+        },
+        "images_loaded": 0,
+        "latency_ms": 5071.8,
+        "summary": "BiomedCLIP differential match: Aortic Fistula=0.94, Normal / No Abnormality=0.06"
+      },
+      {
+        "step": 4,
+        "tool_name": "fetch_image_view",
+        "arguments": {
+          "study_id": "CT_ARTERIAL_PHASE"
+        },
+        "images_loaded": 1,
+        "latency_ms": 8.6,
+        "summary": "Loaded CT (arterial_phase)"
+      },
+      {
+        "step": 5,
+        "tool_name": "run_multimodal_specialist",
+        "arguments": {
+          "study_id": "CT_ARTERIAL_PHASE",
+          "candidates": 1
+        },
+        "images_loaded": 0,
+        "latency_ms": 5030.4,
+        "summary": "BiomedCLIP differential match: Aortic Fistula=0.66, Normal / No Abnormality=0.34"
+      }
+    ],
+    "unresolved_conflicts": [],
+    "tool_rounds_used": 2,
+    "total_images_loaded": 2,
+    "total_prompt_tokens": 7522,
+    "total_completion_tokens": 1305,
+    "final_report": {
+      "primary_diagnosis": "Aortic Fistula",
+      "differential_diagnoses": [
+        "Normal / No Abnormality"
+      ],
+      "clinical_indication": "Multi-phase contrast CT assessment for AAA with a partially thrombosed periphery and active extravasation of contrast.",
+      "comparison": "The findings are consistent with aortic fistula as indicated by the presence of active extravasation of contrast into the peritoneal cavity and fistulous communication with the inferior vena cava.",
+      "findings": [
+        {
+          "statement": "Active extravasation of contrast into the peritoneal cavity from the right lateral wall of the aorta.",
+          "evidence_ids": [
+            "E1"
+          ]
+        },
+        {
+          "statement": "Fistulous communication on the right posterolateral wall of the aorta with the inferior vena cava (IVC).",
+          "evidence_ids": [
+            "E2"
+          ]
+        },
+        {
+          "statement": "Flap displaced into the IVC about 4.5 cm distal to the origin of the renal arteries.",
+          "evidence_ids": [
+            "E3"
+          ]
+        }
+      ],
+      "impression": [
+        {
+          "statement": "The imaging findings are consistent with an aortic fistula.",
+          "evidence_ids": [
+            "E1",
+            "E2"
+          ]
+        }
+      ],
+      "cross_modal_consistency_notes": "The findings from the multi-phase contrast CT assessment are consistent with the presence of an aortic fistula, as indicated by the active extravasation of contrast and fistulous communication with the IVC.",
+      "confidence": 0.82,
+      "doctor_consultation": {
+        "required": true,
+        "alert_level": "urgent",
+        "conflict_summary": "High-acuity vascular/emergent finding detected — immediate attending review recommended.",
+        "recommended_next_exams": [
+          "Urgent CT angiography (CTA) / DSA and interventional radiology or vascular surgery consult"
+        ],
+        "questions_for_doctor": [
+          "Is the patient hemodynamically stable, or is urgent embolization / surgical intervention indicated?"
+        ]
+      }
+    }
+  },
+  "catalog": [
+    {
+      "study_id": "CT_CONTRAST_ENHANCED",
+      "modality": "CT",
+      "view_or_phase": "contrast_enhanced",
+      "exam_date": "2024-06-01",
+      "num_slices": null,
+      "description": "Multi-phase CT (contrast enhanced)"
+    },
+    {
+      "study_id": "CT_ARTERIAL_PHASE",
+      "modality": "CT",
+      "view_or_phase": "arterial_phase",
+      "exam_date": "2024-06-01",
+      "num_slices": null,
+      "description": "Multi-phase CT (arterial phase)"
+    }
+  ],
+  "planned_actions": [],
+  "retrieved_visuals": [
+    {
+      "path": "demo/precomputed_traces/multiphase_ct_003_artifacts/r1_CT_CONTRAST_ENHANCED.png",
+      "caption": "R1 | CT_CONTRAST_ENHANCED (CT: contrast_enhanced)",
+      "study_id": "CT_CONTRAST_ENHANCED"
+    },
+    {
+      "path": "demo/precomputed_traces/multiphase_ct_003_artifacts/r2_CT_ARTERIAL_PHASE.png",
+      "caption": "R2 | CT_ARTERIAL_PHASE (CT: arterial_phase)",
+      "study_id": "CT_ARTERIAL_PHASE"
+    }
+  ],
+  "specialist_outputs": [
+    {
+      "round": 1,
+      "tool": "BiomedCLIP-Differential",
+      "study_id": "CT_CONTRAST_ENHANCED",
+      "results": [
+        {
+          "diagnosis": "Aortic Fistula",
+          "probability": 0.9364,
+          "similarity": 0.4081
+        },
+        {
+          "diagnosis": "Normal / No Abnormality",
+          "probability": 0.0636,
+          "similarity": 0.2289
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "tool": "BiomedCLIP-Differential",
+      "study_id": "CT_ARTERIAL_PHASE",
+      "results": [
+        {
+          "diagnosis": "Aortic Fistula",
+          "probability": 0.6639,
+          "similarity": 0.2488
+        },
+        {
+          "diagnosis": "Normal / No Abnormality",
+          "probability": 0.3361,
+          "similarity": 0.2035
+        }
+      ]
+    }
+  ],
+  "trace_steps": [
+    "### Stage 1: Triage & Differential Planning *(0 images loaded, 1631 ms)*\n**Initial Differentials:**\n  - **Aortic Fistula** (*high*): The presence of a fistulous communication between the aorta and the inferior vena cava (IVC) with active extravasation of contrast into the peritoneal cavity suggests a high suspicion for aortic fistula.\n\n**Planned Round 1 Actions:** `fetch_image_view(CT_CONTRAST_ENHANCED)`",
+    "### Stage 2 (Round 1): On-Demand Retrieval & Evidence Extraction\n**Tools Invoked:**\n- `fetch_image_view(CT_CONTRAST_ENHANCED)` → loaded CT (contrast_enhanced)\n- `run_multimodal_specialist(CT_CONTRAST_ENHANCED)` → Aortic Fistula: 0.94, Normal / No Abnormality: 0.06\n\n**Structured Evidence Logged:**\n  - **`[E1]`** (CT_CONTRAST_ENHANCED / contrast_enhanced): Active extravasation of contrast into the peritoneal cavity from the right lateral wall of the aorta.\n  - **`[E2]`** (CT_CONTRAST_ENHANCED / contrast_enhanced): Fistulous communication on the right posterolateral wall of the aorta with the inferior vena cava (IVC).\n  - **`[E3]`** (CT_CONTRAST_ENHANCED / contrast_enhanced): Flap displaced into the IVC about 4.5 cm distal to the origin of the renal arteries.",
+    "### Stage 3 (After Round 1): Cross-Modal Verifier\n- **Consistency:** The symptoms, imaging findings, and specialist probabilities are consistent. The imaging findings support the diagnosis of an aortic fistula, which is also supported by the specialist output.\n- **Conflicts Flagged:** None\n- **Decision:** **ESCALATE → `fetch_image_view(CT_ARTERIAL_PHASE)`** — Escalating to `CT_ARTERIAL_PHASE` (arterial_phase) for multi-phase CT cross-verification.",
+    "### Stage 2 (Round 2): On-Demand Retrieval & Evidence Extraction\n**Tools Invoked:**\n- `fetch_image_view(CT_ARTERIAL_PHASE)` → loaded CT (arterial_phase)\n- `run_multimodal_specialist(CT_ARTERIAL_PHASE)` → Aortic Fistula: 0.66, Normal / No Abnormality: 0.34\n\n**Structured Evidence Logged:**\n  - **`[E4]`** (CT_ARTERIAL_PHASE / arterial_phase): Active extravasation of contrast into the peritoneal cavity from the right lateral wall of the aorta.\n  - **`[E5]`** (CT_ARTERIAL_PHASE / arterial_phase): Fistulous communication on the right posterolateral wall of the aorta with the inferior vena cava (IVC).\n  - **`[E6]`** (CT_ARTERIAL_PHASE / arterial_phase): Flap displaced into the IVC about 4.5 cm distal to the origin of the renal arteries.",
+    "### Stage 3 (After Round 2): Cross-Modal Verifier\n- **Consistency:** The symptoms, imaging findings, and specialist probabilities are consistent with an aortic fistula. The imaging evidence supports the presence of active extravasation of contrast into the peritoneal cavity and a fistulous communication on the right posterolateral wall of the aorta with the inferior vena cava. The specialist outputs also support the diagnosis of aortic fistula with high probabilities.\n- **Conflicts Flagged:** None\n- **Decision:** **STOP & SYNTHESIZE (sufficient cross-modal evidence)** — The primary diagnosis of aortic fistula is clear and consistent with the evidence gathered so far. No new modality or orthogonal view is needed to confirm the diagnosis.",
+    "### Stage 4: Grounded Report Synthesis *(3187 ms)*\n- Synthesized `3` cited finding claims and `1` impression claims.",
+    "### Stage 5: Grounding Guardrail & Efficiency Audit\n- **Studies Retrieved:** `2/2` | **Images Loaded:** `2` | **Tool Calls:** `5`\n- **Citation Grounding:** `100%` → `100%` (`0` repaired)\n- **Retrieval Precision / Recall:** `1.00` / `1.00`"
+  ],
+  "needs_followup": false,
+  "max_tool_rounds": 4,
+  "max_images": 8,
+  "language": "en",
+  "metrics": {
+    "tool_calls": 5,
+    "tool_rounds": 2,
+    "images_loaded": 2,
+    "total_tokens": 8827,
+    "tool_latency_ms": 10122.8,
+    "retrieval_precision": 1.0,
+    "retrieval_recall": 1.0,
+    "retrieval_f1": 1.0,
+    "pre_guardrail_grounding_rate": 1.0,
+    "citation_grounding_rate": 1.0,
+    "total_claims": 4,
+    "citations_repaired": 0,
+    "studies_retrieved": 2,
+    "studies_available": 2
+  }
+}

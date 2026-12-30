@@ -1,0 +1,337 @@
+{
+  "case_dir": "data/cases/multicare_004",
+  "artifacts_dir": "demo/precomputed_traces/multicare_004_artifacts",
+  "manifest": {
+    "case_id": "multicare_004",
+    "dataset_source": "MultiCaRe (PMC patient=PMC10201373_02)",
+    "clinical_context": {
+      "age": null,
+      "sex": null,
+      "chief_complaint": "We performed a preoperative CT which showed a partially cystic 20 x 22 mm mass in the left adrenal region, non-enhanced, without calcification (Figure 3). The specimen was diagnose...",
+      "history": "We performed a preoperative CT which showed a partially cystic 20 x 22 mm mass in the left adrenal region, non-enhanced, without calcification (Figure 3). The specimen was diagnosed as a mature cystic adrenal teratoma, without any suspicious sign of malignancy, which was completely resected (Figure 4).",
+      "symptoms": [],
+      "labs_and_vitals": {}
+    },
+    "studies": [
+      {
+        "study_id": "CT_01",
+        "modality": "CT",
+        "view_or_phase": "ct_view",
+        "exam_date": "2024-01-01",
+        "file_path": "img_01_ct.png",
+        "num_slices": null,
+        "description": "CT (ct view)"
+      },
+      {
+        "study_id": "PATHOLOGY_02",
+        "modality": "Pathology",
+        "view_or_phase": "histopathology",
+        "exam_date": "2024-01-01",
+        "file_path": "img_02_pathology.png",
+        "num_slices": null,
+        "description": "Pathology (histopathology)"
+      }
+    ],
+    "ground_truth_diagnosis": "[CT_01] Preoperative CT showing a partially cystic 20 x 22 mm mass in the left adrenal region without calcification (arrow).; [PATHOLOGY_02] Microscopic image of the adrenal teratoma showing mixed composition of ciliated columnar epithelium of respiratory type, well differentiated cartilaginous stru",
+    "reference_report": "[CT_01] Preoperative CT showing a partially cystic 20 x 22 mm mass in the left adrenal region without calcification (arrow).\n[PATHOLOGY_02] Microscopic image of the adrenal teratoma showing mixed composition of ciliated columnar epithelium of respiratory type, well differentiated cartilaginous structures and seromucous glands (HE, x50).",
+    "required_evidence_ids": [
+      "CT_01",
+      "PATHOLOGY_02"
+    ]
+  },
+  "case_state": {
+    "case_id": "multicare_004",
+    "differentials": [
+      {
+        "diagnosis": "Adrenal Teratoma",
+        "rationale": "The patient's history and the pathology report indicate a mature cystic adrenal teratoma, which is a benign tumor.",
+        "priority": "low",
+        "needed_evidence": [
+          "PATHOLOGY_02"
+        ]
+      }
+    ],
+    "retrieved_study_ids": [
+      "CT_01",
+      "PATHOLOGY_02"
+    ],
+    "evidence_table": [
+      {
+        "evidence_id": "E0",
+        "study_id": "CLINICAL_HISTORY",
+        "modality": "ClinicalNote",
+        "view_or_slice": "patient_history",
+        "finding": "We performed a preoperative CT which showed a partially cystic 20 x 22 mm mass in the left adrenal region, non-enhanced, without calcification (Figure 3). The specimen was diagnosed as a mature cystic adrenal teratoma, without any suspicious sign of malignancy, which was completely resected (Figure ",
+        "supports": [],
+        "contradicts": [],
+        "confidence": 1.0
+      },
+      {
+        "evidence_id": "E1",
+        "study_id": "CT_01",
+        "modality": "CT",
+        "view_or_slice": "ct_view",
+        "finding": "Partially cystic mass in the left adrenal region",
+        "supports": [
+          "Adrenal Teratoma"
+        ],
+        "contradicts": [],
+        "confidence": 0.86
+      },
+      {
+        "evidence_id": "E2",
+        "study_id": "CT_01",
+        "modality": "CT",
+        "view_or_slice": "ct_view",
+        "finding": "Non-enhanced mass",
+        "supports": [
+          "Adrenal Teratoma"
+        ],
+        "contradicts": [],
+        "confidence": 0.86
+      },
+      {
+        "evidence_id": "E3",
+        "study_id": "CT_01",
+        "modality": "CT",
+        "view_or_slice": "ct_view",
+        "finding": "No calcification",
+        "supports": [
+          "Adrenal Teratoma"
+        ],
+        "contradicts": [],
+        "confidence": 0.86
+      },
+      {
+        "evidence_id": "E4",
+        "study_id": "PATHOLOGY_02",
+        "modality": "Pathology",
+        "view_or_slice": "histopathology",
+        "finding": "Presence of mature cystic teratoma with various tissue types including skin, hair, and teeth",
+        "supports": [
+          "Adrenal Teratoma"
+        ],
+        "contradicts": [],
+        "confidence": 0.9
+      },
+      {
+        "evidence_id": "E5",
+        "study_id": "PATHOLOGY_02",
+        "modality": "Pathology",
+        "view_or_slice": "histopathology",
+        "finding": "No evidence of malignancy",
+        "supports": [
+          "Adrenal Teratoma"
+        ],
+        "contradicts": [],
+        "confidence": 0.9
+      },
+      {
+        "evidence_id": "E6",
+        "study_id": "PATHOLOGY_02",
+        "modality": "Pathology",
+        "view_or_slice": "histopathology",
+        "finding": "No calcification",
+        "supports": [
+          "Adrenal Teratoma"
+        ],
+        "contradicts": [],
+        "confidence": 0.9
+      }
+    ],
+    "tool_logs": [
+      {
+        "step": 1,
+        "tool_name": "list_patient_studies",
+        "arguments": {},
+        "images_loaded": 0,
+        "latency_ms": 0.0,
+        "summary": "Listed 2 studies"
+      },
+      {
+        "step": 2,
+        "tool_name": "fetch_image_view",
+        "arguments": {
+          "study_id": "CT_01"
+        },
+        "images_loaded": 1,
+        "latency_ms": 14.8,
+        "summary": "Loaded CT (ct_view)"
+      },
+      {
+        "step": 3,
+        "tool_name": "run_multimodal_specialist",
+        "arguments": {
+          "study_id": "CT_01",
+          "candidates": 1
+        },
+        "images_loaded": 0,
+        "latency_ms": 4887.4,
+        "summary": "BiomedCLIP differential match: Adrenal Teratoma=0.86, Normal / No Abnormality=0.14"
+      },
+      {
+        "step": 4,
+        "tool_name": "fetch_image_view",
+        "arguments": {
+          "study_id": "PATHOLOGY_02"
+        },
+        "images_loaded": 1,
+        "latency_ms": 21.0,
+        "summary": "Loaded Pathology (histopathology)"
+      },
+      {
+        "step": 5,
+        "tool_name": "run_multimodal_specialist",
+        "arguments": {
+          "study_id": "PATHOLOGY_02",
+          "candidates": 1
+        },
+        "images_loaded": 0,
+        "latency_ms": 5046.7,
+        "summary": "BiomedCLIP differential match: Adrenal Teratoma=0.90, Normal / No Abnormality=0.10"
+      }
+    ],
+    "unresolved_conflicts": [],
+    "tool_rounds_used": 2,
+    "total_images_loaded": 2,
+    "total_prompt_tokens": 6750,
+    "total_completion_tokens": 1019,
+    "final_report": {
+      "primary_diagnosis": "Mature Cystic Adrenal Teratoma",
+      "differential_diagnoses": [
+        "Normal / No Abnormality"
+      ],
+      "clinical_indication": "Preoperative imaging and pathology report",
+      "comparison": "The imaging and pathology findings are consistent with a mature cystic adrenal teratoma.",
+      "findings": [
+        {
+          "statement": "A partially cystic 20 x 22 mm mass in the left adrenal region was observed on the preoperative CT scan.",
+          "evidence_ids": [
+            "E1",
+            "E2",
+            "E3"
+          ]
+        }
+      ],
+      "impression": [
+        {
+          "statement": "The specimen was diagnosed as a mature cystic adrenal teratoma with no evidence of malignancy.",
+          "evidence_ids": [
+            "E4",
+            "E5",
+            "E6"
+          ]
+        }
+      ],
+      "cross_modal_consistency_notes": "The imaging and pathology findings are consistent with a mature cystic adrenal teratoma.",
+      "confidence": 0.82,
+      "doctor_consultation": {
+        "required": true,
+        "alert_level": "review_recommended",
+        "conflict_summary": "Clinically actionable abnormality identified (confidence 82%) — attending review & sign-off recommended.",
+        "recommended_next_exams": [
+          "Thin-slice contrast CT / PET-CT or tissue biopsy & MDT tumor board review (per Fleischner / oncology guidelines)"
+        ],
+        "questions_for_doctor": [
+          "Does this lesion warrant tissue biopsy or short-interval thin-slice CT surveillance?"
+        ]
+      }
+    }
+  },
+  "catalog": [
+    {
+      "study_id": "CT_01",
+      "modality": "CT",
+      "view_or_phase": "ct_view",
+      "exam_date": "2024-01-01",
+      "num_slices": null,
+      "description": "CT (ct view)"
+    },
+    {
+      "study_id": "PATHOLOGY_02",
+      "modality": "Pathology",
+      "view_or_phase": "histopathology",
+      "exam_date": "2024-01-01",
+      "num_slices": null,
+      "description": "Pathology (histopathology)"
+    }
+  ],
+  "planned_actions": [],
+  "retrieved_visuals": [
+    {
+      "path": "demo/precomputed_traces/multicare_004_artifacts/r1_CT_01.png",
+      "caption": "R1 | CT_01 (CT: ct_view)",
+      "study_id": "CT_01"
+    },
+    {
+      "path": "demo/precomputed_traces/multicare_004_artifacts/r2_PATHOLOGY_02.png",
+      "caption": "R2 | PATHOLOGY_02 (Pathology: histopathology)",
+      "study_id": "PATHOLOGY_02"
+    }
+  ],
+  "specialist_outputs": [
+    {
+      "round": 1,
+      "tool": "BiomedCLIP-Differential",
+      "study_id": "CT_01",
+      "results": [
+        {
+          "diagnosis": "Adrenal Teratoma",
+          "probability": 0.8555,
+          "similarity": 0.32
+        },
+        {
+          "diagnosis": "Normal / No Abnormality",
+          "probability": 0.1445,
+          "similarity": 0.2014
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "tool": "BiomedCLIP-Differential",
+      "study_id": "PATHOLOGY_02",
+      "results": [
+        {
+          "diagnosis": "Adrenal Teratoma",
+          "probability": 0.9013,
+          "similarity": 0.3695
+        },
+        {
+          "diagnosis": "Normal / No Abnormality",
+          "probability": 0.0987,
+          "similarity": 0.2221
+        }
+      ]
+    }
+  ],
+  "trace_steps": [
+    "### Stage 1: Triage & Differential Planning *(0 images loaded, 1361 ms)*\n**Initial Differentials:**\n  - **Adrenal Teratoma** (*low*): The patient's history and the pathology report indicate a mature cystic adrenal teratoma, which is a benign tumor.\n\n**Planned Round 1 Actions:** `fetch_image_view(CT_01)`",
+    "### Stage 2 (Round 1): On-Demand Retrieval & Evidence Extraction\n**Tools Invoked:**\n- `fetch_image_view(CT_01)` → loaded CT (ct_view)\n- `run_multimodal_specialist(CT_01)` → Adrenal Teratoma: 0.86, Normal / No Abnormality: 0.14\n\n**Structured Evidence Logged:**\n  - **`[E1]`** (CT_01 / ct_view): Partially cystic mass in the left adrenal region\n  - **`[E2]`** (CT_01 / ct_view): Non-enhanced mass\n  - **`[E3]`** (CT_01 / ct_view): No calcification",
+    "### Stage 3 (After Round 1): Cross-Modal Verifier\n- **Consistency:** The symptoms, imaging findings, specialist probabilities, and pathology agree. The CT shows a partially cystic mass in the left adrenal region, non-enhanced, without calcification, which is consistent with the diagnosis of a mature cystic adrenal teratoma. The pathology slide supports this diagnosis.\n- **Conflicts Flagged:** None\n- **Decision:** **ESCALATE → `fetch_image_view(PATHOLOGY_02)`** — Escalating to `PATHOLOGY_02` (Pathology) for cross-modal histological confirmation.",
+    "### Stage 2 (Round 2): On-Demand Retrieval & Evidence Extraction\n**Tools Invoked:**\n- `fetch_image_view(PATHOLOGY_02)` → loaded Pathology (histopathology)\n- `run_multimodal_specialist(PATHOLOGY_02)` → Adrenal Teratoma: 0.90, Normal / No Abnormality: 0.10\n\n**Structured Evidence Logged:**\n  - **`[E4]`** (PATHOLOGY_02 / histopathology): Presence of mature cystic teratoma with various tissue types including skin, hair, and teeth\n  - **`[E5]`** (PATHOLOGY_02 / histopathology): No evidence of malignancy\n  - **`[E6]`** (PATHOLOGY_02 / histopathology): No calcification",
+    "### Stage 3 (After Round 2): Cross-Modal Verifier\n- **Consistency:** The symptoms, imaging findings, specialist probabilities, and pathology all agree with the diagnosis of a mature cystic adrenal teratoma. There are no contradictions.\n- **Conflicts Flagged:** None\n- **Decision:** **STOP & SYNTHESIZE (sufficient cross-modal evidence)** — The primary diagnosis is clear, consistent, and no new modality/orthogonal view is needed.",
+    "### Stage 4: Grounded Report Synthesis *(2135 ms)*\n- Synthesized `1` cited finding claims and `1` impression claims.",
+    "### Stage 5: Grounding Guardrail & Efficiency Audit\n- **Studies Retrieved:** `2/2` | **Images Loaded:** `2` | **Tool Calls:** `5`\n- **Citation Grounding:** `100%` → `100%` (`0` repaired)\n- **Retrieval Precision / Recall:** `1.00` / `1.00`"
+  ],
+  "needs_followup": false,
+  "max_tool_rounds": 4,
+  "max_images": 8,
+  "language": "en",
+  "metrics": {
+    "tool_calls": 5,
+    "tool_rounds": 2,
+    "images_loaded": 2,
+    "total_tokens": 7769,
+    "tool_latency_ms": 9969.9,
+    "retrieval_precision": 1.0,
+    "retrieval_recall": 1.0,
+    "retrieval_f1": 1.0,
+    "pre_guardrail_grounding_rate": 1.0,
+    "citation_grounding_rate": 1.0,
+    "total_claims": 2,
+    "citations_repaired": 0,
+    "studies_retrieved": 2,
+    "studies_available": 2
+  }
+}

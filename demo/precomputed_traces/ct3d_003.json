@@ -1,0 +1,391 @@
+{
+  "case_dir": "data/cases/ct3d_003",
+  "artifacts_dir": "demo/precomputed_traces/ct3d_003_artifacts",
+  "manifest": {
+    "case_id": "ct3d_003",
+    "dataset_source": "ReXGroundingCT (case_00004_0000.nii.gz)",
+    "clinical_context": {
+      "age": null,
+      "sex": null,
+      "chief_complaint": "Thoracic CT evaluation for suspected pulmonary or mediastinal abnormality",
+      "history": "3D non-contrast volumetric chest CT scan for diagnostic localization and reporting.",
+      "symptoms": [
+        "thoracic CT evaluation"
+      ],
+      "labs_and_vitals": {}
+    },
+    "studies": [
+      {
+        "study_id": "CT_CHEST_3D",
+        "modality": "CT",
+        "view_or_phase": "axial_3d_volume",
+        "exam_date": "2024-01-01",
+        "file_path": "chest_ct.nii.gz",
+        "num_slices": 528,
+        "description": "3D Chest CT volume (512x512x528 slices)"
+      },
+      {
+        "study_id": "CT_SINUS_2021",
+        "modality": "CT",
+        "view_or_phase": "paranasal_sinus",
+        "exam_date": "2021-10-05",
+        "file_path": "pacs_prior_sinus_ct_2021.png",
+        "num_slices": null,
+        "description": "Historical paranasal sinus CT (2021-10-05, sinusitis evaluation)"
+      }
+    ],
+    "ground_truth_diagnosis": "4.5 mm diameter nodule extending to the pleura in the anterior segment of the left upper lobe",
+    "reference_report": "ReXGroundingCT finding: 4.5 mm diameter nodule extending to the pleura in the anterior segment of the left upper lobe (528 axial slices).",
+    "required_evidence_ids": [
+      "CT_CHEST_3D"
+    ]
+  },
+  "case_state": {
+    "case_id": "ct3d_003",
+    "differentials": [
+      {
+        "diagnosis": "Pulmonary nodule",
+        "rationale": "The patient is undergoing a thoracic CT evaluation for suspected pulmonary or mediastinal abnormality.",
+        "priority": "high",
+        "needed_evidence": [
+          "CT_CHEST_3D"
+        ]
+      },
+      {
+        "diagnosis": "Mediastinal mass",
+        "rationale": "The patient is undergoing a thoracic CT evaluation for suspected pulmonary or mediastinal abnormality.",
+        "priority": "high",
+        "needed_evidence": [
+          "CT_CHEST_3D"
+        ]
+      }
+    ],
+    "retrieved_study_ids": [
+      "CT_CHEST_3D"
+    ],
+    "evidence_table": [
+      {
+        "evidence_id": "E0",
+        "study_id": "CLINICAL_HISTORY",
+        "modality": "ClinicalNote",
+        "view_or_slice": "patient_history",
+        "finding": "3D non-contrast volumetric chest CT scan for diagnostic localization and reporting.",
+        "supports": [],
+        "contradicts": [],
+        "confidence": 1.0
+      },
+      {
+        "evidence_id": "E1",
+        "study_id": "CT_CHEST_3D",
+        "modality": "CT",
+        "view_or_slice": "3D",
+        "finding": "No clear evidence of a pulmonary nodule in the attached 3D CT slices.",
+        "supports": [],
+        "contradicts": [
+          "Pulmonary nodule"
+        ],
+        "confidence": 0.8
+      },
+      {
+        "evidence_id": "E2",
+        "study_id": "CT_CHEST_3D",
+        "modality": "CT",
+        "view_or_slice": "3D",
+        "finding": "No clear evidence of a mediastinal mass in the attached 3D CT slices.",
+        "supports": [],
+        "contradicts": [
+          "Mediastinal mass"
+        ],
+        "confidence": 0.8
+      },
+      {
+        "evidence_id": "E3",
+        "study_id": "CT_CHEST_3D",
+        "modality": "CT",
+        "view_or_slice": "3D_MPR_Z372",
+        "finding": "3D HU localization identified focal pulmonary density (7.6 mm, -211.5 HU) in Left (LUL) at slice Z=372.",
+        "supports": [
+          "Pulmonary nodule"
+        ],
+        "contradicts": [],
+        "confidence": 0.8
+      },
+      {
+        "evidence_id": "E4",
+        "study_id": "CT_CHEST_3D",
+        "modality": "CT",
+        "view_or_slice": "3plane_mpr_lung",
+        "finding": "Subtle focal nodular density in the right upper lobe (RUL) at (x=211, y=323, z=429) with a HU of -191.5.",
+        "supports": [
+          "3D HU Nodule Detector"
+        ],
+        "contradicts": [],
+        "confidence": 0.8
+      },
+      {
+        "evidence_id": "E5",
+        "study_id": "CT_CHEST_3D",
+        "modality": "CT",
+        "view_or_slice": "slice_372_lung_window",
+        "finding": "No focal subcentimeter/nodular densities observed in the left upper lobe (LUL) or right lower lobe (RLL).",
+        "supports": [
+          "3D HU Nodule Detector"
+        ],
+        "contradicts": [],
+        "confidence": 0.8
+      },
+      {
+        "evidence_id": "E6",
+        "study_id": "CT_CHEST_3D",
+        "modality": "CT",
+        "view_or_slice": "slice_292_lung_window",
+        "finding": "No focal subcentimeter/nodular densities observed in the left lower lobe (LLL) or right middle lobe (RML).",
+        "supports": [
+          "3D HU Nodule Detector"
+        ],
+        "contradicts": [],
+        "confidence": 0.8
+      }
+    ],
+    "tool_logs": [
+      {
+        "step": 1,
+        "tool_name": "list_patient_studies",
+        "arguments": {},
+        "images_loaded": 0,
+        "latency_ms": 0.0,
+        "summary": "Listed 2 studies"
+      },
+      {
+        "step": 2,
+        "tool_name": "rank_ct_slices_biomedclip",
+        "arguments": {
+          "study_id": "CT_CHEST_3D",
+          "query": "pulmonary nodule",
+          "window": "lung",
+          "top_k": 3
+        },
+        "images_loaded": 0,
+        "latency_ms": 14180.8,
+        "summary": "Top spaced slices for 'pulmonary nodule': [372, 292, 429]"
+      },
+      {
+        "step": 3,
+        "tool_name": "fetch_ct_mpr_crosshair",
+        "arguments": {
+          "study_id": "CT_CHEST_3D",
+          "target_z_slices": [
+            372,
+            292,
+            429
+          ],
+          "window": "lung"
+        },
+        "images_loaded": 1,
+        "latency_ms": 211.2,
+        "summary": "3-plane lung MPR centered at (344,316,372) [Left (LUL), ~7.6mm]"
+      },
+      {
+        "step": 4,
+        "tool_name": "fetch_ct_slices",
+        "arguments": {
+          "study_id": "CT_CHEST_3D",
+          "slice_indices": [
+            372,
+            292
+          ],
+          "window": "lung"
+        },
+        "images_loaded": 2,
+        "latency_ms": 8.7,
+        "summary": "Fetched 2 full-res CT slices (lung window)"
+      }
+    ],
+    "unresolved_conflicts": [],
+    "tool_rounds_used": 2,
+    "total_images_loaded": 3,
+    "total_prompt_tokens": 8071,
+    "total_completion_tokens": 1352,
+    "final_report": {
+      "primary_diagnosis": "Subtle focal pulmonary density in the left upper lobe (LUL) with a HU of -211.5",
+      "differential_diagnoses": [
+        "Subacute infection",
+        "Fibrosis",
+        "Pneumonia"
+      ],
+      "clinical_indication": "Thoracic CT evaluation for suspected pulmonary or mediastinal abnormality",
+      "comparison": "No clear evidence of a pulmonary nodule or mediastinal mass in the attached 3D CT slices.",
+      "findings": [
+        {
+          "statement": "Focal pulmonary density identified in the left upper lobe (LUL) at slice Z=372 with a HU of -211.5.",
+          "evidence_ids": [
+            "E3"
+          ]
+        },
+        {
+          "statement": "Subtle focal nodular density in the right upper lobe (RUL) at (x=211, y=323, z=429) with a HU of -191.5.",
+          "evidence_ids": [
+            "E4"
+          ]
+        }
+      ],
+      "impression": [
+        {
+          "statement": "The focal pulmonary density in the left upper lobe (LUL) with a HU of -211.5 is concerning for a possible pulmonary nodule.",
+          "evidence_ids": [
+            "E3"
+          ]
+        },
+        {
+          "statement": "The subtle focal nodular density in the right upper lobe (RUL) with a HU of -191.5 is concerning for a possible pulmonary nodule.",
+          "evidence_ids": [
+            "E4"
+          ]
+        }
+      ],
+      "cross_modal_consistency_notes": "The findings are consistent with the clinical history and the 3D CT volumetric analysis.",
+      "confidence": 0.82,
+      "doctor_consultation": {
+        "required": true,
+        "alert_level": "review_recommended",
+        "conflict_summary": "Clinically actionable abnormality identified (confidence 82%) — attending review & sign-off recommended.",
+        "recommended_next_exams": [
+          "Thin-slice contrast CT / PET-CT or tissue biopsy & MDT tumor board review (per Fleischner / oncology guidelines)"
+        ],
+        "questions_for_doctor": [
+          "Does this lesion warrant tissue biopsy or short-interval thin-slice CT surveillance?"
+        ]
+      }
+    }
+  },
+  "catalog": [
+    {
+      "study_id": "CT_CHEST_3D",
+      "modality": "CT",
+      "view_or_phase": "axial_3d_volume",
+      "exam_date": "2024-01-01",
+      "num_slices": 528,
+      "description": "3D Chest CT volume (512x512x528 slices)"
+    },
+    {
+      "study_id": "CT_SINUS_2021",
+      "modality": "CT",
+      "view_or_phase": "paranasal_sinus",
+      "exam_date": "2021-10-05",
+      "num_slices": null,
+      "description": "Historical paranasal sinus CT (2021-10-05, sinusitis evaluation)"
+    }
+  ],
+  "planned_actions": [],
+  "retrieved_visuals": [
+    {
+      "path": "demo/precomputed_traces/ct3d_003_artifacts/r2_CT_CHEST_3D_mpr_lung.png",
+      "caption": "R2 | CT_CHEST_3D 3-Plane Orthogonal MPR (lung window)",
+      "study_id": "CT_CHEST_3D"
+    },
+    {
+      "path": "demo/precomputed_traces/ct3d_003_artifacts/r2_CT_CHEST_3D_slice_372_lung.png",
+      "caption": "R2 | CT_CHEST_3D Slice 372 (lung window)",
+      "study_id": "CT_CHEST_3D"
+    },
+    {
+      "path": "demo/precomputed_traces/ct3d_003_artifacts/r2_CT_CHEST_3D_slice_292_lung.png",
+      "caption": "R2 | CT_CHEST_3D Slice 292 (lung window)",
+      "study_id": "CT_CHEST_3D"
+    }
+  ],
+  "specialist_outputs": [
+    {
+      "round": 1,
+      "tool": "BiomedCLIP",
+      "study_id": "CT_CHEST_3D",
+      "query": "pulmonary nodule",
+      "results": [
+        {
+          "slice_index": 372,
+          "score": 0.4359
+        },
+        {
+          "slice_index": 292,
+          "score": 0.4292
+        },
+        {
+          "slice_index": 429,
+          "score": 0.4243
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "tool": "Nodule3D_HU",
+      "study_id": "CT_CHEST_3D",
+      "results": [
+        {
+          "x": 344,
+          "y": 316,
+          "z": 372,
+          "x_norm": 0.6736,
+          "y_norm": 0.6179,
+          "z_norm": 0.7059,
+          "diameter_mm": 7.6,
+          "mean_hu": -211.5,
+          "lobe": "Left (LUL)",
+          "compactness": 0.795
+        },
+        {
+          "x": 211,
+          "y": 323,
+          "z": 429,
+          "x_norm": 0.4138,
+          "y_norm": 0.6323,
+          "z_norm": 0.814,
+          "diameter_mm": 5.2,
+          "mean_hu": -191.5,
+          "lobe": "Right (RUL)",
+          "compactness": 0.722
+        },
+        {
+          "x": 376,
+          "y": 290,
+          "z": 292,
+          "x_norm": 0.7351,
+          "y_norm": 0.5681,
+          "z_norm": 0.5541,
+          "diameter_mm": 6.7,
+          "mean_hu": -192.3,
+          "lobe": "Left (LUL)",
+          "compactness": 0.678
+        }
+      ]
+    }
+  ],
+  "trace_steps": [
+    "### Stage 1: Triage & Differential Planning *(0 images loaded, 6115 ms)*\n**Initial Differentials:**\n  - **Pulmonary nodule** (*high*): The patient is undergoing a thoracic CT evaluation for suspected pulmonary or mediastinal abnormality.\n  - **Mediastinal mass** (*high*): The patient is undergoing a thoracic CT evaluation for suspected pulmonary or mediastinal abnormality.\n\n**Planned Round 1 Actions:** `rank_ct_slices_biomedclip(CT_CHEST_3D)`, `rank_ct_slices_biomedclip(CT_CHEST_3D)`",
+    "### Stage 2 (Round 1): On-Demand Retrieval & Evidence Extraction\n**Tools Invoked:**\n- `rank_ct_slices_biomedclip(CT_CHEST_3D, 'pulmonary nodule')` → slice 372 (sim=0.436), slice 292 (sim=0.429), slice 429 (sim=0.424)\n\n**Structured Evidence Logged:**\n  - **`[E1]`** (CT_CHEST_3D / 3D): No clear evidence of a pulmonary nodule in the attached 3D CT slices.\n  - **`[E2]`** (CT_CHEST_3D / 3D): No clear evidence of a mediastinal mass in the attached 3D CT slices.",
+    "### Stage 3 (After Round 1): Cross-Modal Verifier\n- **Consistency:** The clinical history, imaging findings, specialist probabilities, and pathology agree. There is no clear evidence of a pulmonary nodule or mediastinal mass in the 3D CT slices.\n- **Conflicts Flagged:** None\n- **Decision:** **ESCALATE → `fetch_ct_mpr_crosshair(CT_CHEST_3D)`, `fetch_ct_slices(CT_CHEST_3D)`** — Running 3-plane MPR + 3D HU nodule localization and high-res zoom on slices [372, 292, 429].",
+    "### Stage 2 (Round 2): On-Demand Retrieval & Evidence Extraction\n**Tools Invoked:**\n- `fetch_ct_mpr_crosshair(CT_CHEST_3D, lung)` → Left (LUL) ~7.6mm at (x=344,y=316,z=372, HU=-211.5), Right (RUL) ~5.2mm at (x=211,y=323,z=429, HU=-191.5)\n- `fetch_ct_slices(CT_CHEST_3D, slices=[372, 292], window=lung)` → loaded 2 zoomed slices\n\n**Structured Evidence Logged:**\n  - **`[E4]`** (CT_CHEST_3D / 3plane_mpr_lung): Subtle focal nodular density in the right upper lobe (RUL) at (x=211, y=323, z=429) with a HU of -191.5.\n  - **`[E5]`** (CT_CHEST_3D / slice_372_lung_window): No focal subcentimeter/nodular densities observed in the left upper lobe (LUL) or right lower lobe (RLL).\n  - **`[E6]`** (CT_CHEST_3D / slice_292_lung_window): No focal subcentimeter/nodular densities observed in the left lower lobe (LLL) or right middle lobe (RML).",
+    "### Stage 3 (After Round 2): Cross-Modal Verifier\n- **Consistency:** The evidence and specialist outputs are consistent. The 3D CT scan and BiomedCLIP scores suggest a focal pulmonary density in the left upper lobe, which is supported by the 3D HU Nodule Detector findings.\n- **Conflicts Flagged:** None\n- **Decision:** **STOP & SYNTHESIZE (sufficient cross-modal evidence)** — The primary diagnosis is clear and consistent with the available evidence and specialist outputs. No new modality or orthogonal view is needed.",
+    "### Stage 4: Grounded Report Synthesis *(3639 ms)*\n- Synthesized `2` cited finding claims and `2` impression claims.",
+    "### Stage 5: Grounding Guardrail & Efficiency Audit\n- **Studies Retrieved:** `1/2` | **Images Loaded:** `3` | **Tool Calls:** `4`\n- **Citation Grounding:** `100%` → `100%` (`0` repaired)\n- **Retrieval Precision / Recall:** `1.00` / `1.00`"
+  ],
+  "needs_followup": false,
+  "max_tool_rounds": 4,
+  "max_images": 8,
+  "language": "en",
+  "metrics": {
+    "tool_calls": 4,
+    "tool_rounds": 2,
+    "images_loaded": 3,
+    "total_tokens": 9423,
+    "tool_latency_ms": 14400.7,
+    "retrieval_precision": 1.0,
+    "retrieval_recall": 1.0,
+    "retrieval_f1": 1.0,
+    "pre_guardrail_grounding_rate": 1.0,
+    "citation_grounding_rate": 1.0,
+    "total_claims": 4,
+    "citations_repaired": 0,
+    "studies_retrieved": 1,
+    "studies_available": 2
+  }
+}

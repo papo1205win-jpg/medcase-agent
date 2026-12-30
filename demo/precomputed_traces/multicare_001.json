@@ -1,0 +1,259 @@
+{
+  "case_dir": "data/cases/multicare_001",
+  "artifacts_dir": "demo/precomputed_traces/multicare_001_artifacts",
+  "manifest": {
+    "case_id": "multicare_001",
+    "dataset_source": "MultiCaRe (PMC patient=PMC10031778_01)",
+    "clinical_context": {
+      "age": null,
+      "sex": null,
+      "chief_complaint": "Figures 1A, E Figures 1B, F Figures 1A, E Figures 1B, F Figures 1A, E Figures 1C, G Figure 3",
+      "history": "Figures 1A, E Figures 1B, F Figures 1A, E Figures 1B, F Figures 1A, E Figures 1C, G Figure 3",
+      "symptoms": [],
+      "labs_and_vitals": {}
+    },
+    "studies": [
+      {
+        "study_id": "MRI_01",
+        "modality": "MRI",
+        "view_or_phase": "mri_head_sagittal",
+        "exam_date": "2022-01-01",
+        "file_path": "img_01_mri.png",
+        "num_slices": null,
+        "description": "Radiology (mri head sagittal)"
+      },
+      {
+        "study_id": "MRI_02",
+        "modality": "MRI",
+        "view_or_phase": "mri_head_sagittal",
+        "exam_date": "2022-01-01",
+        "file_path": "img_02_mri.png",
+        "num_slices": null,
+        "description": "Radiology (mri head sagittal)"
+      },
+      {
+        "study_id": "MRI_03",
+        "modality": "MRI",
+        "view_or_phase": "mri_head_sagittal",
+        "exam_date": "2022-01-01",
+        "file_path": "img_03_mri.png",
+        "num_slices": null,
+        "description": "Radiology (mri head sagittal)"
+      }
+    ],
+    "ground_truth_diagnosis": "[MRI_01] Findings of brain MRI in patients. (A, E) The ventricular system was enlarged (arrowhead in A), the sulci and cisterns were widened, the brain stem morphology was poor (arrowhead in E), and lacked a clear high signal indicating the neurohypophysis in patient 1.; [MRI_02] Findings of brain M",
+    "reference_report": "[MRI_01] Findings of brain MRI in patients. (A, E) The ventricular system was enlarged (arrowhead in A), the sulci and cisterns were widened, the brain stem morphology was poor (arrowhead in E), and lacked a clear high signal indicating the neurohypophysis in patient 1.\n[MRI_02] Findings of brain MRI in patients. (B, F) The MRI finding presented as an abnormally small neurohypophysis without encephalatrophy in patient 2.\n[MRI_03] Findings of brain MRI in patients. (C, G) Atrophic changes of the brain was found and lacked a clear high signal indicating the neurohypophysis in patient 5.",
+    "required_evidence_ids": [
+      "MRI_01",
+      "MRI_02"
+    ]
+  },
+  "case_state": {
+    "case_id": "multicare_001",
+    "differentials": [
+      {
+        "diagnosis": "Neurological Condition",
+        "rationale": "The patient's chief complaint and history suggest neurological symptoms, which could be evaluated with MRI.",
+        "priority": "high",
+        "needed_evidence": [
+          "MRI_01",
+          "MRI_02",
+          "MRI_03"
+        ]
+      }
+    ],
+    "retrieved_study_ids": [
+      "MRI_01"
+    ],
+    "evidence_table": [
+      {
+        "evidence_id": "E0",
+        "study_id": "CLINICAL_HISTORY",
+        "modality": "ClinicalNote",
+        "view_or_slice": "patient_history",
+        "finding": "Figures 1A, E Figures 1B, F Figures 1A, E Figures 1B, F Figures 1A, E Figures 1C, G Figure 3",
+        "supports": [],
+        "contradicts": [],
+        "confidence": 1.0
+      },
+      {
+        "evidence_id": "E1",
+        "study_id": "MRI_01",
+        "modality": "MRI",
+        "view_or_slice": "mri_head_sagittal",
+        "finding": "Hyperintense signal in the left thalamus",
+        "supports": [
+          "Neurological Condition"
+        ],
+        "contradicts": [],
+        "confidence": 0.53
+      },
+      {
+        "evidence_id": "E2",
+        "study_id": "MRI_01",
+        "modality": "MRI",
+        "view_or_slice": "mri_head_sagittal",
+        "finding": "No clear evidence of ventricular enlargement",
+        "supports": [
+          "Normal / No Abnormality"
+        ],
+        "contradicts": [],
+        "confidence": 0.47
+      }
+    ],
+    "tool_logs": [
+      {
+        "step": 1,
+        "tool_name": "list_patient_studies",
+        "arguments": {},
+        "images_loaded": 0,
+        "latency_ms": 0.0,
+        "summary": "Listed 3 studies"
+      },
+      {
+        "step": 2,
+        "tool_name": "fetch_image_view",
+        "arguments": {
+          "study_id": "MRI_01"
+        },
+        "images_loaded": 1,
+        "latency_ms": 1.0,
+        "summary": "Loaded MRI (mri_head_sagittal)"
+      },
+      {
+        "step": 3,
+        "tool_name": "run_multimodal_specialist",
+        "arguments": {
+          "study_id": "MRI_01",
+          "candidates": 1
+        },
+        "images_loaded": 0,
+        "latency_ms": 28614.0,
+        "summary": "BiomedCLIP differential match: Neurological Condition=0.53, Normal / No Abnormality=0.47"
+      }
+    ],
+    "unresolved_conflicts": [],
+    "tool_rounds_used": 1,
+    "total_images_loaded": 1,
+    "total_prompt_tokens": 3704,
+    "total_completion_tokens": 670,
+    "final_report": {
+      "primary_diagnosis": "Neurological Condition",
+      "differential_diagnoses": [
+        "Normal / No Abnormality"
+      ],
+      "clinical_indication": "Chief Complaint: Figures 1A, E Figures 1B, F Figures 1A, E Figures 1B, F Figures 1A, E Figures 1C, G Figure 3",
+      "comparison": "MRI_01",
+      "findings": [
+        {
+          "statement": "Hyperintense signal in the left thalamus",
+          "evidence_ids": [
+            "E1"
+          ]
+        }
+      ],
+      "impression": [
+        {
+          "statement": "Hyperintense signal in the left thalamus is noted on MRI",
+          "evidence_ids": [
+            "E1",
+            "E2"
+          ]
+        }
+      ],
+      "cross_modal_consistency_notes": "No clear evidence of ventricular enlargement on MRI",
+      "confidence": 0.5346,
+      "doctor_consultation": {
+        "required": true,
+        "alert_level": "review_recommended",
+        "conflict_summary": "Clinically actionable abnormality identified (confidence 53%) — attending review & sign-off recommended.",
+        "recommended_next_exams": [
+          "Attending physician correlation with physical examination, laboratory panel, and retrieved imaging"
+        ],
+        "questions_for_doctor": [
+          "Do you concur with the primary diagnosis and cross-modal evidence synthesis, or order an additional view/modality?"
+        ]
+      }
+    }
+  },
+  "catalog": [
+    {
+      "study_id": "MRI_01",
+      "modality": "MRI",
+      "view_or_phase": "mri_head_sagittal",
+      "exam_date": "2022-01-01",
+      "num_slices": null,
+      "description": "Radiology (mri head sagittal)"
+    },
+    {
+      "study_id": "MRI_02",
+      "modality": "MRI",
+      "view_or_phase": "mri_head_sagittal",
+      "exam_date": "2022-01-01",
+      "num_slices": null,
+      "description": "Radiology (mri head sagittal)"
+    },
+    {
+      "study_id": "MRI_03",
+      "modality": "MRI",
+      "view_or_phase": "mri_head_sagittal",
+      "exam_date": "2022-01-01",
+      "num_slices": null,
+      "description": "Radiology (mri head sagittal)"
+    }
+  ],
+  "planned_actions": [],
+  "retrieved_visuals": [
+    {
+      "path": "demo/precomputed_traces/multicare_001_artifacts/r1_MRI_01.png",
+      "caption": "R1 | MRI_01 (MRI: mri_head_sagittal)",
+      "study_id": "MRI_01"
+    }
+  ],
+  "specialist_outputs": [
+    {
+      "round": 1,
+      "tool": "BiomedCLIP-Differential",
+      "study_id": "MRI_01",
+      "results": [
+        {
+          "diagnosis": "Neurological Condition",
+          "probability": 0.5346,
+          "similarity": 0.3251
+        },
+        {
+          "diagnosis": "Normal / No Abnormality",
+          "probability": 0.4654,
+          "similarity": 0.3158
+        }
+      ]
+    }
+  ],
+  "trace_steps": [
+    "### Stage 1: Triage & Differential Planning *(0 images loaded, 9420 ms)*\n**Initial Differentials:**\n  - **Neurological Condition** (*high*): The patient's chief complaint and history suggest neurological symptoms, which could be evaluated with MRI.\n\n**Planned Round 1 Actions:** `fetch_image_view(MRI_01)`",
+    "### Stage 2 (Round 1): On-Demand Retrieval & Evidence Extraction\n**Tools Invoked:**\n- `fetch_image_view(MRI_01)` → loaded MRI (mri_head_sagittal)\n- `run_multimodal_specialist(MRI_01)` → Neurological Condition: 0.53, Normal / No Abnormality: 0.47\n\n**Structured Evidence Logged:**\n  - **`[E1]`** (MRI_01 / mri_head_sagittal): Hyperintense signal in the left thalamus\n  - **`[E2]`** (MRI_01 / mri_head_sagittal): No clear evidence of ventricular enlargement",
+    "### Stage 3 (After Round 1): Cross-Modal Verifier\n- **Consistency:** The evidence from the clinical history and MRI findings are consistent with the specialist outputs. The MRI shows a hyperintense signal in the left thalamus, which supports the 'Neurological Condition' diagnosis with a probability of 0.5346. The absence of ventricular enlargement supports the 'Normal / No Abnormality' diagnosis with a probability of 0.4654.\n- **Conflicts Flagged:** None\n- **Decision:** **STOP & SYNTHESIZE (sufficient cross-modal evidence)** — The primary diagnosis is clear and consistent with the available evidence and specialist outputs. No new modality or orthogonal view is needed.",
+    "### Stage 4: Grounded Report Synthesis *(1931 ms)*\n- Synthesized `1` cited finding claims and `1` impression claims.",
+    "### Stage 5: Grounding Guardrail & Efficiency Audit\n- **Studies Retrieved:** `1/3` | **Images Loaded:** `1` | **Tool Calls:** `3`\n- **Citation Grounding:** `100%` → `100%` (`0` repaired)\n- **Retrieval Precision / Recall:** `1.00` / `0.50`"
+  ],
+  "needs_followup": false,
+  "max_tool_rounds": 4,
+  "max_images": 8,
+  "language": "en",
+  "metrics": {
+    "tool_calls": 3,
+    "tool_rounds": 1,
+    "images_loaded": 1,
+    "total_tokens": 4374,
+    "tool_latency_ms": 28615.0,
+    "retrieval_precision": 1.0,
+    "retrieval_recall": 0.5,
+    "retrieval_f1": 0.6667,
+    "pre_guardrail_grounding_rate": 1.0,
+    "citation_grounding_rate": 1.0,
+    "total_claims": 2,
+    "citations_repaired": 0,
+    "studies_retrieved": 1,
+    "studies_available": 3
+  }
+}

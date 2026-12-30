@@ -50,7 +50,15 @@ from tools.ct_processor import (
     render_ct_slice_with_hud,
 )
 from tools.evidence_graph import build_evidence_graph_figure
+from tools.longitudinal_view import build_longitudinal_comparison
 from tools.report_exporter import export_clinical_reports
+from tools.security_guard import (
+    build_security_audit_payload,
+    format_security_audit_markdown,
+    sanitize_clinical_text,
+    sanitize_uploaded_file,
+    save_security_audit_json,
+)
 from tools.viewer_3d import build_case_3d_figure
 
 CASES_DIR = ROOT / "data" / "cases"
@@ -534,17 +542,32 @@ def switch_language_ui(
     q1_upd = gr.update(value="為什麼 Agent 跳過了未調閱的歷史影像？" if zh else "Why did the agent skip unretrieved views?")
     q2_upd = gr.update(value="請附 [E#] 引用總結支持診斷的最強證據" if zh else "Summarize the strongest evidence supporting the diagnosis")
     q3_upd = gr.update(value="依目前證據建議什麼後續追蹤檢查？" if zh else "What clinical follow-up or next test is recommended?")
+    q4_upd = gr.update(value="用淺白語言向病人解釋診斷結果" if zh else "Explain findings in plain patient language")
     sign_btn_upd = gr.update(value="歸檔主治醫師簽署並更新匯出報告" if zh else "Archive Physician Sign-Off & Refresh Export")
 
     case_dir = _safe_case_dir(case_name)
     clinical_md = ""
     status_md = ""
+    security_md = format_security_audit_markdown(build_security_audit_payload(case_name or "case"), lang=lang)
+    longit_md_upd = gr.update()
     if case_dir and (case_dir / "case.json").exists():
         manifest = CaseManifest.model_validate_json((case_dir / "case.json").read_text(encoding="utf-8"))
         has_trace = (TRACES_DIR / f"{case_name}.json").exists()
         clinical_md = _format_clinical_summary(manifest, has_trace=has_trace, lang=lang)
         ret_ids = active_state["case_state"].get("retrieved_study_ids") if active_state else None
         status_md = _format_retrieval_status(manifest, retrieved_ids=ret_ids, lang=lang)
+        cite_pct = (
+            float((active_state.get("metrics") or {}).get("citation_grounding_rate", 1.0)) * 100.0
+            if (active_state and active_state.get("metrics"))
+            else None
+        )
+        security_md = format_security_audit_markdown(
+            build_security_audit_payload(manifest.case_id, citation_validity_pct=cite_pct),
+            lang=lang,
+        )
+        _, l_md = build_longitudinal_comparison(case_dir, manifest, lang=lang)
+        if l_md:
+            longit_md_upd = l_md
 
     report_md = (
         format_report_markdown(active_state, blind_mode=blind_mode, lang=lang)
@@ -560,12 +583,15 @@ def switch_language_ui(
         q1_upd,
         q2_upd,
         q3_upd,
+        q4_upd,
         sign_btn_upd,
         clinical_md,
         status_md,
         report_md,
         advisory_md,
         signoff_md,
+        security_md,
+        longit_md_upd,
     )
 
 
@@ -667,6 +693,10 @@ def load_case_view(case_name: str, lang: str = "en", blind_mode: bool = True, th
             gr.update(visible=False, value=None),
             gr.update(visible=False, value=None),
             "",
+            gr.update(visible=False),
+            None,
+            "",
+            format_security_audit_markdown(build_security_audit_payload("unknown"), lang=lang),
         )
 
     manifest = CaseManifest.model_validate_json(manifest_path.read_text(encoding="utf-8"))
@@ -678,6 +708,14 @@ def load_case_view(case_name: str, lang: str = "en", blind_mode: bool = True, th
 
     first_pacs_path = next((p for p in preview_paths if p), "")
     first_pacs_img = update_pacs_2d_view(first_pacs_path, 1.0, 1.0, False) if first_pacs_path else None
+
+    # Auto-generate Prior vs. Current side-by-side longitudinal diff on multi-timepoint cases
+    longit_img, longit_md = build_longitudinal_comparison(case_dir, manifest, lang=lang)
+    longit_group_upd = gr.update(visible=longit_img is not None)
+
+    # Privacy & Cybersecurity Audit Card (HK PDPO / Zero-Cloud-Egress)
+    sec_payload = build_security_audit_payload(manifest.case_id)
+    security_md = format_security_audit_markdown(sec_payload, lang=lang)
 
     nifti_path = _find_nifti_in_case(case_dir, manifest)
     if nifti_path is not None:
@@ -733,6 +771,10 @@ def load_case_view(case_name: str, lang: str = "en", blind_mode: bool = True, th
         gr.update(visible=False, value=None),
         gr.update(visible=False, value=None),
         top_status,
+        longit_group_upd,
+        longit_img,
+        longit_md,
+        security_md,
     )
 
 
@@ -851,6 +893,15 @@ def _format_outputs_for_state(
         dl_json_upd = gr.update(visible=False)
 
     top_banner = f"**{'即時狀態' if lang == 'zh' else 'Status'}:** {status_banner}" if status_banner else ""
+    cite_pct = (
+        float((state.get("metrics") or {}).get("citation_grounding_rate", 1.0)) * 100.0
+        if (has_report and state.get("metrics"))
+        else None
+    )
+    security_md = format_security_audit_markdown(
+        build_security_audit_payload(manifest.case_id, citation_validity_pct=cite_pct),
+        lang=lang,
+    )
 
     return (
         status_md,
@@ -872,6 +923,7 @@ def _format_outputs_for_state(
         dl_html_upd,
         dl_json_upd,
         top_banner,
+        security_md,
     )
 
 
@@ -896,6 +948,7 @@ def run_benchmark_case_stream(
             [], None, gr.update(), gr.update(), gr.update(), gr.update(), gr.update(),
             gr.update(visible=False), gr.update(visible=False),
             "**Error:** Invalid case name.",
+            gr.update(),
         )
         return
     trace_path = TRACES_DIR / f"{case_dir.name}.json"
@@ -941,6 +994,7 @@ def run_benchmark_case_stream(
         gr.update(), gr.update(), gr.update(), gr.update(), gr.update(), gr.update(), gr.update(),
         gr.update(visible=False), gr.update(visible=False),
         start_status,
+        gr.update(),
     )
 
     try:
@@ -979,6 +1033,7 @@ def run_benchmark_case_stream(
             gr.update(), gr.update(), gr.update(), gr.update(), gr.update(), gr.update(), gr.update(),
             gr.update(visible=False), gr.update(visible=False),
             err_msg,
+            gr.update(),
         )
 
 
@@ -1019,21 +1074,34 @@ def run_custom_upload_stream(
 ):
     if not uploaded_files:
         yield (
-            "Please upload at least one image (`.png`, `.jpg`) or 3D CT volume (`.nii.gz`).",
+            "Please upload at least one image (`.png`, `.jpg`, `.dcm` DICOM) or 3D CT volume (`.nii.gz`).",
             [], None, build_evidence_graph_figure(None, theme=theme), "", "", "", "[]",
             gr.update(visible=False), gr.update(visible=False),
+            format_security_audit_markdown(build_security_audit_payload("custom_upload"), lang=lang),
+            gr.update(visible=False),
         )
         return
 
+    # 1. Clinical Text Privacy (HK PDPO / HIPAA PII Redaction) & Prompt-Injection Firewall
+    cc_sec = sanitize_clinical_text(chief_complaint or "")
+    hist_sec = sanitize_clinical_text(history or "")
+    safe_cc = cc_sec.sanitized_text.strip() or "Diagnostic evaluation of uploaded medical images"
+    safe_hist = hist_sec.sanitized_text.strip() or safe_cc
+
     tmp_case = Path(tempfile.mkdtemp(prefix="medcase_upload_"))
     studies: list[StudyItem] = []
+    file_audit_results = []
 
+    # 2. Automatic DICOM PS3.15 PHI Tag Stripping & Image EXIF/XMP De-Identification
     for idx, fpath_str in enumerate(uploaded_files[:10], start=1):
-        src = Path(fpath_str)
-        safe_name = re.sub(r"[^a-zA-Z0-9_.-]", "_", src.name) or f"upload_{idx}.png"
-        dest = tmp_case / f"{idx:02d}_{safe_name}"
-        shutil.copy2(src, dest)
-        mod, view = _guess_modality(src.name, modality_hint, f"{chief_complaint} {history}")
+        san = sanitize_uploaded_file(fpath_str, tmp_case, idx)
+        file_audit_results.append(san)
+        dest = san.dest_path
+        if modality_hint == "Auto-detect" and san.inferred_modality:
+            mod = san.inferred_modality
+            view = san.inferred_view or Path(san.original_name).stem
+        else:
+            mod, view = _guess_modality(san.original_name, modality_hint, f"{safe_cc} {safe_hist}")
         num_slices: int | None = None
         if dest.name.lower().endswith((".nii", ".nii.gz")):
             try:
@@ -1048,19 +1116,27 @@ def run_custom_upload_stream(
                 exam_date="2026-12-20",
                 file_path=dest.name,
                 num_slices=num_slices,
-                description=f"User uploaded {mod} ({view})",
+                description=f"User uploaded {mod} ({view}, de-identified)",
             )
         )
+
+    sec_payload = build_security_audit_payload(
+        case_id="custom_upload",
+        text_results=[cc_sec, hist_sec],
+        file_results=file_audit_results,
+    )
+    sec_md = format_security_audit_markdown(sec_payload, lang=lang)
+    sec_json_path = save_security_audit_json(sec_payload, EXPORTS_DIR)
 
     age_int: int | None = int(age) if age.strip().isdigit() else None
     manifest = CaseManifest(
         case_id="custom_upload",
-        dataset_source="User Uploaded Case",
+        dataset_source="User Uploaded Case (De-Identified)",
         clinical_context=ClinicalContext(
             age=age_int,
             sex=sex.strip() or None,
-            chief_complaint=chief_complaint.strip() or "Diagnostic evaluation of uploaded medical images",
-            history=history.strip() or chief_complaint.strip() or "No additional clinical history provided.",
+            chief_complaint=safe_cc,
+            history=safe_hist,
         ),
         studies=studies,
     )
@@ -1076,12 +1152,25 @@ def run_custom_upload_stream(
             out = _format_outputs_for_state(
                 tmp_case, state, status_banner=banner, rebuild_3d=is_final, export_files=is_final, lang=lang, blind_mode=True, theme=theme
             )
-            yield out[0], out[1], out[2], out[3], out[4], out[5], out[6], out[8], out[16], out[17]
+            if is_final and state.get("metrics"):
+                sec_payload = build_security_audit_payload(
+                    case_id="custom_upload",
+                    text_results=[cc_sec, hist_sec],
+                    file_results=file_audit_results,
+                    citation_validity_pct=float(state["metrics"].get("citation_grounding_rate", 1.0)) * 100.0,
+                )
+                sec_md = format_security_audit_markdown(sec_payload, lang=lang)
+                sec_json_path = save_security_audit_json(sec_payload, EXPORTS_DIR)
+            yield (
+                out[0], out[1], out[2], out[3], out[4], out[5], out[6], out[8],
+                out[16], out[17], sec_md, gr.update(value=sec_json_path, visible=True),
+            )
     except Exception as exc:
         yield (
             "", [], None, build_evidence_graph_figure(None, theme=theme),
             f"**Error running uploaded case:** `{type(exc).__name__}: {exc}`",
             "", "", "[]", gr.update(visible=False), gr.update(visible=False),
+            sec_md, gr.update(value=sec_json_path, visible=True),
         )
 
 
@@ -1181,6 +1270,16 @@ def build_demo() -> gr.Blocks:
                                 label="Live Orthogonal MPR / 2D CT Viewer", type="pil", height=360
                             )
 
+                        # Side-by-Side Longitudinal (Prior vs. Current + Change Heatmap) Card — auto-visible on multi-timepoint cases!
+                        with gr.Group(visible=False) as longitudinal_group:
+                            gr.Markdown("### Longitudinal Prior vs. Current Progression Diff")
+                            longitudinal_md = gr.Markdown("")
+                            longitudinal_img = gr.Image(
+                                label="Prior Exam | Current Exam | Regional Change Heatmap",
+                                type="pil",
+                                height=290,
+                            )
+
                     with gr.Column(scale=4):
                         clinical_md = gr.Markdown(label="Clinical History")
                         retrieval_status_md = gr.Markdown(label="Retrieved vs. Skipped Studies")
@@ -1261,6 +1360,12 @@ def build_demo() -> gr.Blocks:
                             language="json",
                         )
 
+                    with gr.Tab("Privacy & Cybersecurity Audit (HK PDPO)"):
+                        with gr.Group():
+                            security_audit_md = gr.Markdown(
+                                format_security_audit_markdown(build_security_audit_payload(default_case), lang="en")
+                            )
+
                 # Evidence-Grounded Follow-Up Clinical Q&A Section
                 with gr.Accordion("Ask Follow-Up Clinical Questions (Evidence-Grounded Consultation)", open=True):
                     qa_chatbot = gr.Chatbot(label="MedCase-Agent Follow-Up Q&A (Cites Verified [E#] Evidence & Tool Logs)", height=240)
@@ -1275,6 +1380,7 @@ def build_demo() -> gr.Blocks:
                         q1_btn = gr.Button("Why did the agent skip unretrieved views?", size="sm")
                         q2_btn = gr.Button("Summarize the strongest evidence supporting the diagnosis", size="sm")
                         q3_btn = gr.Button("What clinical follow-up or next test is recommended?", size="sm")
+                        q4_btn = gr.Button("Explain findings in plain patient language", size="sm")
 
                 load_outputs = [
                     clinical_md,
@@ -1300,6 +1406,10 @@ def build_demo() -> gr.Blocks:
                     dl_html_btn,
                     dl_json_btn,
                     run_status_md,
+                    longitudinal_group,
+                    longitudinal_img,
+                    longitudinal_md,
+                    security_audit_md,
                 ]
                 run_outputs = [
                     retrieval_status_md,
@@ -1321,6 +1431,7 @@ def build_demo() -> gr.Blocks:
                     dl_html_btn,
                     dl_json_btn,
                     run_status_md,
+                    security_audit_md,
                 ]
 
                 case_dd.change(fn=load_case_view, inputs=[case_dd, lang_radio, blind_mode_cb, theme_radio], outputs=load_outputs)
@@ -1366,12 +1477,15 @@ def build_demo() -> gr.Blocks:
                         q1_btn,
                         q2_btn,
                         q3_btn,
+                        q4_btn,
                         signoff_btn,
                         clinical_md,
                         retrieval_status_md,
                         report_md,
                         advisory_md,
                         signoff_status_md,
+                        security_audit_md,
+                        longitudinal_md,
                     ],
                 )
 
@@ -1485,6 +1599,11 @@ def build_demo() -> gr.Blocks:
                         "Based on the verified findings, what clinical follow-up imaging or confirmatory workup is recommended?",
                         "根據已驗證的影像與病理證據，臨床上建議安排哪些後續追蹤檢查或處置？",
                     ),
+                    (
+                        q4_btn,
+                        "Explain these verified diagnostic findings in clear, empathetic plain language for the patient.",
+                        "請根據已驗證證據，用淺白易懂的語言向病人解釋目前的影像診斷結果與後續建議。",
+                    ),
                 ):
                     qbtn.click(
                         fn=lambda hist, st, lg, e=pq_en, z=pq_zh: handle_followup_chat(z if lg == "zh" else e, hist, st, lg),
@@ -1492,25 +1611,25 @@ def build_demo() -> gr.Blocks:
                         outputs=[qa_chatbot, qa_input],
                     )
 
-            with gr.Tab("Upload Custom Case (Drag & Drop + 3D View)"):
-                gr.Markdown("Upload your own de-identified `.png`/`.jpg` scans or `.nii.gz` 3D CT volumes to stream the 5-stage agent live, inspect the 3D organ/CT reconstruction & Evidence Graph, and export clinical reports.")
+            with gr.Tab("Upload Custom Case (Drag & Drop + DICOM De-ID)"):
+                gr.Markdown("Upload `.png`/`.jpg` scans, **hospital `.dcm` DICOM files**, or `.nii.gz` 3D CT volumes. All uploads pass through automatic **HK PDPO / DICOM PS3.15 PHI stripping**, **EXIF scrubbing**, and **Prompt-Injection Firewall** locally on-premise (zero cloud egress).")
                 with gr.Row():
                     with gr.Column(scale=1):
                         up_age = gr.Textbox(label="Age (optional)", placeholder="e.g. 64")
                         up_sex = gr.Textbox(label="Sex (optional)", placeholder="M / F")
                         up_cc = gr.Textbox(label="Chief Complaint", placeholder="e.g. Persistent cough and shortness of breath")
-                        up_hist = gr.Textbox(label="Clinical History & Symptoms", lines=3, placeholder="Relevant clinical history, labs, or prior findings...")
+                        up_hist = gr.Textbox(label="Clinical History & Symptoms", lines=3, placeholder="Relevant clinical history, labs, or prior findings (HKID/Phone/MRN auto-redacted)...")
                         up_mod = gr.Dropdown(
                             choices=["Auto-detect", "CXR", "XRay", "CT", "MRI", "Pathology"],
                             value="Auto-detect",
                             label="Modality Hint (CXR=Chest, XRay=Knee/Bone/Joint, or Auto-detect)",
                         )
                         up_files = gr.File(
-                            label="Upload Medical Images / 3D NIfTI CT",
+                            label="Upload Medical Images / DICOM (.dcm) / 3D NIfTI CT",
                             file_count="multiple",
-                            file_types=[".png", ".jpg", ".jpeg", ".nii", ".gz"],
+                            file_types=[".png", ".jpg", ".jpeg", ".dcm", ".nii", ".gz"],
                         )
-                        up_btn = gr.Button("Run Live 5-Stage Agent on Uploaded Case", variant="primary")
+                        up_btn = gr.Button("Sanitize & Run Live 5-Stage Agent", variant="primary")
                     with gr.Column(scale=2):
                         up_3d = gr.Plot(label="Interactive 3D Organ / CT Problem Map")
                         up_status = gr.Markdown(label="Retrieved vs. Skipped Studies")
@@ -1530,16 +1649,22 @@ def build_demo() -> gr.Blocks:
                         with gr.Row():
                             up_dl_html = gr.DownloadButton("Download Printable Report (HTML)", visible=False)
                             up_dl_json = gr.DownloadButton("Download FHIR JSON Bundle", visible=False)
+                            up_dl_sec = gr.DownloadButton("Download Privacy & Security Audit (JSON)", visible=False)
                     with gr.Tab("5-Stage Agent Reasoning Trace"):
                         with gr.Group():
                             up_trace = gr.Markdown(label="5-Stage Agent Trace (Live Streaming)")
                     with gr.Tab("Specialist Model Audit (JSON)"):
                         up_spec = gr.Code(label="Specialist Outputs", language="json")
+                    with gr.Tab("Privacy & Cybersecurity Audit (HK PDPO)"):
+                        with gr.Group():
+                            up_security_md = gr.Markdown(
+                                format_security_audit_markdown(build_security_audit_payload("custom_upload"), lang="en")
+                            )
 
                 up_btn.click(
                     fn=run_custom_upload_stream,
                     inputs=[up_age, up_sex, up_cc, up_hist, up_mod, up_files, lang_radio, theme_radio],
-                    outputs=[up_status, up_gallery, up_3d, up_ev_graph, up_trace, up_report, up_advisory, up_spec, up_dl_html, up_dl_json],
+                    outputs=[up_status, up_gallery, up_3d, up_ev_graph, up_trace, up_report, up_advisory, up_spec, up_dl_html, up_dl_json, up_security_md, up_dl_sec],
                 )
 
             with gr.Tab("Track (9) 6-Metric Benchmark Results"):

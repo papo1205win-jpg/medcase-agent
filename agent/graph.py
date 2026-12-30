@@ -352,6 +352,91 @@ def save_trace_json(final_state: dict[str, Any], out_path: str | Path) -> None:
     path.write_text(json.dumps(sanitized, indent=2, ensure_ascii=False), encoding="utf-8")
 
 
+def _deterministic_followup_fallback(
+    manifest: CaseManifest,
+    cs: CaseState,
+    question: str,
+    zh: bool = False,
+) -> str:
+    """Offline evidence-grounded fallback when local Ollama is unavailable (e.g., CPU-only Instant Replay)."""
+    report = cs.final_report
+    skipped = [s.study_id for s in manifest.studies if s.study_id not in set(cs.retrieved_study_ids)]
+    q_low = question.lower()
+    ev_bullets = "\n".join(
+        f"- **[{e.evidence_id}]** (`{e.study_id}` · {e.modality}): {e.finding}"
+        for e in cs.evidence_table[:6]
+    )
+    if any(k in q_low for k in ("skip", "ignore", "unretrieved", "retrieve", "tool", "略過", "跳過", "調閱")):
+        if zh:
+            return (
+                f"**檢索決策審計（離線證據溯源）：**\n"
+                f"- **已調閱檢查：** `{', '.join(cs.retrieved_study_ids) or '無'}`\n"
+                f"- **已略過檢查：** `{', '.join(skipped) or '無（全部相關檢查均已調閱）'}`\n"
+                f"- Agent 依臨床主訴優先檢索當前高度相關影像，避免載入無關歷史檢查以提升檢索精準度並降低 Token 消耗。\n\n"
+                f"**已驗證證據摘錄：**\n{ev_bullets}\n\n"
+                "*（僅供研究與競賽演示，非臨床診斷依據。）*"
+            )
+        return (
+            f"**Retrieval Decision Audit (Offline Evidence-Grounded):**\n"
+            f"- **Retrieved Studies:** `{', '.join(cs.retrieved_study_ids) or 'None'}`\n"
+            f"- **Skipped Studies:** `{', '.join(skipped) or 'None (all relevant views retrieved)'}`\n"
+            f"- The Triage & Verifier stages prioritized current clinically relevant exams and skipped unrelated historical PACS studies to maximize retrieval precision and tool efficiency.\n\n"
+            f"**Verified Evidence Summary:**\n{ev_bullets}\n\n"
+            "*(Research prototype — not for autonomous clinical diagnosis.)*"
+        )
+
+    if any(k in q_low for k in ("patient", "plain", "simple", "explain", "病人", "淺白", "解釋")):
+        dx = report.primary_diagnosis if report else "Pending"
+        if zh:
+            return (
+                f"**病人淺白說明（依已驗證證據整理）：**\n"
+                f"- **目前影像最可能指向：** **{dx}**\n"
+                f"- **主要依據：**\n{ev_bullets}\n"
+                f"- 建議攜帶完整報告與主治醫師討論後續確診或追蹤方案。\n\n"
+                "*（本系統為學術研究原型，請以主治醫師專業判斷為準。）*"
+            )
+        return (
+            f"**Plain-Language Patient Summary (Grounded in Verified Evidence):**\n"
+            f"- **Primary Finding:** **{dx}**\n"
+            f"- **Supporting Scan Evidence:**\n{ev_bullets}\n"
+            f"- Please review these findings with your attending physician to confirm the diagnosis and discuss the safest next steps.\n\n"
+            "*(Research prototype — not a substitute for physician consultation.)*"
+        )
+
+    if any(k in q_low for k in ("follow", "next", "test", "biopsy", "workup", "建議", "追蹤", "後續", "檢查")):
+        from agent.state import build_doctor_consultation
+
+        adv = build_doctor_consultation(manifest, cs, lang="zh" if zh else "en")
+        recs = "\n".join(f"- {r}" for r in adv.recommended_next_exams) or ("- 請由主治醫師結合臨床進一步確認" if zh else "- Attending physician review recommended")
+        if zh:
+            return (
+                f"**建議後續處置與追蹤（依據目前證據）：**\n{recs}\n\n"
+                f"**支持此建議之核心證據：**\n{ev_bullets}\n\n"
+                "*（本系統僅供研究參考，非醫療器材。）*"
+            )
+        return (
+            f"**Recommended Clinical Follow-Up / Next Workup:**\n{recs}\n\n"
+            f"**Supporting Evidence:**\n{ev_bullets}\n\n"
+            "*(Research prototype — confirm all clinical orders with an attending physician.)*"
+        )
+
+    dx = report.primary_diagnosis if report else "N/A"
+    cons = report.cross_modal_consistency_notes if report else ""
+    if zh:
+        return (
+            f"**首要診斷：** **{dx}**\n\n"
+            f"**跨模態一致性說明：** {cons}\n\n"
+            f"**核心已驗證證據：**\n{ev_bullets}\n\n"
+            "*（目前使用離線證據溯源模式回覆；本系統僅供研究演示。）*"
+        )
+    return (
+        f"**Primary Diagnosis:** **{dx}**\n\n"
+        f"**Cross-Modal Consistency:** {cons}\n\n"
+        f"**Key Verified Evidence:**\n{ev_bullets}\n\n"
+        "*(Answered via offline deterministic evidence grounding; research prototype only.)*"
+    )
+
+
 def answer_followup_question(
     final_state: dict[str, Any],
     question: str,
@@ -359,8 +444,23 @@ def answer_followup_question(
     vlm: LocalVLMClient | None = None,
     language: str = "en",
 ) -> str:
-    """Evidence-grounded follow-up clinical Q&A over a completed case diagnosis."""
+    """Evidence-grounded follow-up clinical Q&A with prompt-injection firewall and offline fallback."""
+    from tools.security_guard import sanitize_clinical_text
+
     zh = language == "zh"
+    sec = sanitize_clinical_text(question)
+    if sec.injection_blocked:
+        triggers = ", ".join(sec.injection_triggers)
+        return (
+            f"🛡️ **安全防火牆已攔截此提問**（偵測到提示注入特徵：`{triggers}`）。\n"
+            "本系統禁止覆寫臨床安全規則或強制更改診斷結論；請針對已驗證之 `[E#]` 醫學證據提問。"
+            if zh
+            else f"🛡️ **Prompt-Injection Firewall Triggered** (`{triggers}`).\n"
+            "Attempts to override diagnostic guardrails or reveal system prompts are blocked. "
+            "Please ask a clinical question grounded in the verified `[E#]` evidence."
+        )
+
+    clean_q = sec.sanitized_text
     if not final_state or not final_state.get("case_state"):
         return (
             "請先執行 5 階段診斷 Agent（即時或 Instant Replay），再進行證據溯源問答。"
@@ -404,9 +504,14 @@ def answer_followup_question(
         f"Verified Evidence Table:\n{ev_lines}\n\n"
         f"Specialist Outputs:\n{json.dumps(specialists, separators=(',', ':'), ensure_ascii=False)}\n\n"
         f"Tool Audit Log:\n{tool_lines}\n\n"
-        f"{recent_chat}User Follow-Up Question: {question}"
+        f"{recent_chat}User Follow-Up Question: {clean_q}"
     )
 
-    client = vlm or LocalVLMClient()
-    resp = client.chat(system_prompt=sys_prompt, user_text=user_text, temperature=0.15, max_tokens=450)
-    return resp.content.strip()
+    try:
+        client = vlm or LocalVLMClient()
+        resp = client.chat(system_prompt=sys_prompt, user_text=user_text, temperature=0.15, max_tokens=450)
+        if resp.content and resp.content.strip():
+            return resp.content.strip()
+    except Exception:
+        pass
+    return _deterministic_followup_fallback(manifest, cs, clean_q, zh=zh)

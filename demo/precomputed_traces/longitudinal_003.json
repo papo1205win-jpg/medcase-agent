@@ -1,0 +1,315 @@
+{
+  "case_dir": "data/cases/longitudinal_003",
+  "artifacts_dir": "demo/precomputed_traces/longitudinal_003_artifacts",
+  "manifest": {
+    "case_id": "longitudinal_003",
+    "dataset_source": "MultiCaRe Same-Patient Longitudinal (PMC patient=PMC8492411_02)",
+    "clinical_context": {
+      "age": null,
+      "sex": null,
+      "chief_complaint": "The patient underwent an uncomplicated right VP shunt placement with a Strata valve set to 2.0 and tolerated the procedure well [Figure 5].",
+      "history": "The patient underwent an uncomplicated right VP shunt placement with a Strata valve set to 2.0 and tolerated the procedure well [Figure 5]. After clinical evaluation and CT imaging, he was found to have INPH and was referred for right VP shunt placement [Figure 4].",
+      "symptoms": [
+        "longitudinal follow-up assessment"
+      ],
+      "labs_and_vitals": {}
+    },
+    "studies": [
+      {
+        "study_id": "CT_CURRENT_FOLLOWUP",
+        "modality": "CT",
+        "view_or_phase": "followup_exam",
+        "exam_date": "2024-09-15",
+        "file_path": "current_ct.png",
+        "num_slices": null,
+        "description": "Same-patient CT (followup exam, 2024-09-15)"
+      },
+      {
+        "study_id": "CT_PRIOR_BASELINE",
+        "modality": "CT",
+        "view_or_phase": "baseline_exam",
+        "exam_date": "2024-03-15",
+        "file_path": "prior_ct.png",
+        "num_slices": null,
+        "description": "Same-patient CT (baseline exam, 2024-03-15)"
+      }
+    ],
+    "ground_truth_diagnosis": "[CT_CURRENT_FOLLOWUP] Postoperative non-contrast axial computed tomography demonstrating a right parietal ventriculoperitoneal shunt placement and a mild decrease in the dilatation of the temporal horns as well as the lateral ventricles.; [CT_PRIOR_BASELINE] Preoperative non-contrast axial computed ",
+    "reference_report": "[CT_CURRENT_FOLLOWUP] Postoperative non-contrast axial computed tomography demonstrating a right parietal ventriculoperitoneal shunt placement and a mild decrease in the dilatation of the temporal horns as well as the lateral ventricles.\n[CT_PRIOR_BASELINE] Preoperative non-contrast axial computed tomography demonstrating enlargement of the ventricles out of proportion to the sulcal prominence. There is crowding of the sulci near the vertex as well as an acute callosal angle.",
+    "required_evidence_ids": [
+      "CT_CURRENT_FOLLOWUP",
+      "CT_PRIOR_BASELINE"
+    ]
+  },
+  "case_state": {
+    "case_id": "longitudinal_003",
+    "differentials": [
+      {
+        "diagnosis": "Intraventricular Pressure Hyperemia (INPH)",
+        "rationale": "The patient was referred for right VP shunt placement due to INPH, which is a condition characterized by increased intracranial pressure.",
+        "priority": "high",
+        "needed_evidence": [
+          "CT_CURRENT_FOLLOWUP"
+        ]
+      }
+    ],
+    "retrieved_study_ids": [
+      "CT_CURRENT_FOLLOWUP",
+      "CT_PRIOR_BASELINE"
+    ],
+    "evidence_table": [
+      {
+        "evidence_id": "E0",
+        "study_id": "CLINICAL_HISTORY",
+        "modality": "ClinicalNote",
+        "view_or_slice": "patient_history",
+        "finding": "The patient underwent an uncomplicated right VP shunt placement with a Strata valve set to 2.0 and tolerated the procedure well [Figure 5]. After clinical evaluation and CT imaging, he was found to have INPH and was referred for right VP shunt placement [Figure 4].",
+        "supports": [],
+        "contradicts": [],
+        "confidence": 1.0
+      },
+      {
+        "evidence_id": "E1",
+        "study_id": "CT_CURRENT_FOLLOWUP",
+        "modality": "CT",
+        "view_or_slice": "followup_exam",
+        "finding": "No evidence of intraventricular pressure hyperemia (INPH) or other focal abnormalities in the brain.",
+        "supports": [
+          "Normal / No Abnormality"
+        ],
+        "contradicts": [
+          "Intraventricular Pressure Hyperemia (INPH)"
+        ],
+        "confidence": 0.8
+      },
+      {
+        "evidence_id": "E2",
+        "study_id": "CT_PRIOR_BASELINE",
+        "modality": "CT",
+        "view_or_slice": "temporal_2024-03-15_to_2024-09-15",
+        "finding": "Longitudinal comparison (2024-03-15 -> 2024-09-15): Visual interval comparison.",
+        "supports": [],
+        "contradicts": [],
+        "confidence": 0.85
+      },
+      {
+        "evidence_id": "E3",
+        "study_id": "CT_CURRENT_FOLLOWUP",
+        "modality": "CT",
+        "view_or_slice": "temporal_CT_PRIOR_BASELINE_to_CT_CURRENT_FOLLOWUP",
+        "finding": "No focal subcentimeter/small pulmonary nodules, ground-glass opacities, consolidation, masses, emphysema, pleural effusion, or mediastinal lymphadenopathy observed.",
+        "supports": [
+          "dx"
+        ],
+        "contradicts": [
+          "dx"
+        ],
+        "confidence": 0.8
+      },
+      {
+        "evidence_id": "E4",
+        "study_id": "CT_CURRENT_FOLLOWUP",
+        "modality": "CT",
+        "view_or_slice": "temporal_CT_PRIOR_BASELINE_to_CT_CURRENT_FOLLOWUP",
+        "finding": "No significant interval change in the interval change map.",
+        "supports": [
+          "dx"
+        ],
+        "contradicts": [
+          "dx"
+        ],
+        "confidence": 0.8
+      },
+      {
+        "evidence_id": "E5",
+        "study_id": "CT_CURRENT_FOLLOWUP",
+        "modality": "CT",
+        "view_or_slice": "temporal_CT_PRIOR_BASELINE_to_CT_CURRENT_FOLLOWUP",
+        "finding": "No evidence of intraventricular pressure hyperemia (INPH) on the CT images.",
+        "supports": [
+          "dx"
+        ],
+        "contradicts": [
+          "dx"
+        ],
+        "confidence": 0.8
+      }
+    ],
+    "tool_logs": [
+      {
+        "step": 1,
+        "tool_name": "list_patient_studies",
+        "arguments": {},
+        "images_loaded": 0,
+        "latency_ms": 0.0,
+        "summary": "Listed 2 studies"
+      },
+      {
+        "step": 2,
+        "tool_name": "fetch_image_view",
+        "arguments": {
+          "study_id": "CT_CURRENT_FOLLOWUP"
+        },
+        "images_loaded": 1,
+        "latency_ms": 9.3,
+        "summary": "Loaded CT (followup_exam)"
+      },
+      {
+        "step": 3,
+        "tool_name": "run_multimodal_specialist",
+        "arguments": {
+          "study_id": "CT_CURRENT_FOLLOWUP",
+          "candidates": 1
+        },
+        "images_loaded": 0,
+        "latency_ms": 5342.7,
+        "summary": "BiomedCLIP differential match: Intraventricular Pressure Hyperemia (INPH)=0.81, Normal / No Abnormality=0.19"
+      },
+      {
+        "step": 4,
+        "tool_name": "compare_temporal_exam",
+        "arguments": {
+          "current_study_id": "CT_CURRENT_FOLLOWUP",
+          "prior_study_id": "CT_PRIOR_BASELINE"
+        },
+        "images_loaded": 1,
+        "latency_ms": 47.2,
+        "summary": "Temporal (2024-03-15->2024-09-15): Visual interval comparison"
+      }
+    ],
+    "unresolved_conflicts": [],
+    "tool_rounds_used": 2,
+    "total_images_loaded": 2,
+    "total_prompt_tokens": 6744,
+    "total_completion_tokens": 1030,
+    "final_report": {
+      "primary_diagnosis": "Intraventricular Pressure Hyperemia (INPH)",
+      "differential_diagnoses": [
+        "Normal / No Abnormality"
+      ],
+      "clinical_indication": "Longitudinal follow-up assessment after right VP shunt placement for INPH",
+      "comparison": "Visual interval comparison between CT images from 2024-03-15 and 2024-09-15",
+      "findings": [
+        {
+          "statement": "No evidence of intraventricular pressure hyperemia (INPH) or other focal abnormalities in the brain.",
+          "evidence_ids": [
+            "E1",
+            "E5"
+          ]
+        }
+      ],
+      "impression": [
+        {
+          "statement": "No evidence of intraventricular pressure hyperemia (INPH) on the CT images.",
+          "evidence_ids": [
+            "E1",
+            "E5"
+          ]
+        }
+      ],
+      "cross_modal_consistency_notes": "The findings from the CT images are consistent with the clinical history and the differential diagnosis.",
+      "confidence": 0.8095,
+      "doctor_consultation": {
+        "required": true,
+        "alert_level": "review_recommended",
+        "conflict_summary": "Clinically actionable abnormality identified (confidence 81%) — attending review & sign-off recommended.",
+        "recommended_next_exams": [
+          "Thin-slice contrast CT / PET-CT or tissue biopsy & MDT tumor board review (per Fleischner / oncology guidelines)",
+          "Transthoracic echocardiography, BNP / NT-proBNP, and volume-status assessment",
+          "Correlate with inflammatory markers (WBC / CRP / procalcitonin) and repeat CXR in 4–6 weeks to confirm resolution"
+        ],
+        "questions_for_doctor": [
+          "Does this lesion warrant tissue biopsy or short-interval thin-slice CT surveillance?",
+          "Should diuretic therapy or diagnostic thoracentesis be considered?",
+          "Do the interval findings represent acute infection vs. atelectasis, and is empiric therapy indicated?"
+        ]
+      }
+    }
+  },
+  "catalog": [
+    {
+      "study_id": "CT_CURRENT_FOLLOWUP",
+      "modality": "CT",
+      "view_or_phase": "followup_exam",
+      "exam_date": "2024-09-15",
+      "num_slices": null,
+      "description": "Same-patient CT (followup exam, 2024-09-15)"
+    },
+    {
+      "study_id": "CT_PRIOR_BASELINE",
+      "modality": "CT",
+      "view_or_phase": "baseline_exam",
+      "exam_date": "2024-03-15",
+      "num_slices": null,
+      "description": "Same-patient CT (baseline exam, 2024-03-15)"
+    }
+  ],
+  "planned_actions": [],
+  "retrieved_visuals": [
+    {
+      "path": "demo/precomputed_traces/longitudinal_003_artifacts/r1_CT_CURRENT_FOLLOWUP.png",
+      "caption": "R1 | CT_CURRENT_FOLLOWUP (CT: followup_exam)",
+      "study_id": "CT_CURRENT_FOLLOWUP"
+    },
+    {
+      "path": "demo/precomputed_traces/longitudinal_003_artifacts/r2_temporal_CT_PRIOR_BASELINE_vs_CT_CURRENT_FOLLOWUP.png",
+      "caption": "R2 | Temporal Comparison: CT_PRIOR_BASELINE (2024-03-15) -> CT_CURRENT_FOLLOWUP (2024-09-15)",
+      "study_id": "CT_PRIOR_BASELINE"
+    }
+  ],
+  "specialist_outputs": [
+    {
+      "round": 1,
+      "tool": "BiomedCLIP-Differential",
+      "study_id": "CT_CURRENT_FOLLOWUP",
+      "results": [
+        {
+          "diagnosis": "Intraventricular Pressure Hyperemia (INPH)",
+          "probability": 0.8095,
+          "similarity": 0.4571
+        },
+        {
+          "diagnosis": "Normal / No Abnormality",
+          "probability": 0.1905,
+          "similarity": 0.3606
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "tool": "TemporalDelta",
+      "study_id": "CT_PRIOR_BASELINE->CT_CURRENT_FOLLOWUP",
+      "results": [],
+      "summary": "Visual interval comparison"
+    }
+  ],
+  "trace_steps": [
+    "### Stage 1: Triage & Differential Planning *(0 images loaded, 1503 ms)*\n**Initial Differentials:**\n  - **Intraventricular Pressure Hyperemia (INPH)** (*high*): The patient was referred for right VP shunt placement due to INPH, which is a condition characterized by increased intracranial pressure.\n\n**Planned Round 1 Actions:** `fetch_image_view(CT_CURRENT_FOLLOWUP)`",
+    "### Stage 2 (Round 1): On-Demand Retrieval & Evidence Extraction\n**Tools Invoked:**\n- `fetch_image_view(CT_CURRENT_FOLLOWUP)` → loaded CT (followup_exam)\n- `run_multimodal_specialist(CT_CURRENT_FOLLOWUP)` → Intraventricular Pressure Hyperemia (INPH): 0.81, Normal / No Abnormality: 0.19\n\n**Structured Evidence Logged:**\n  - **`[E1]`** (CT_CURRENT_FOLLOWUP / followup_exam): No evidence of intraventricular pressure hyperemia (INPH) or other focal abnormalities in the brain.",
+    "### Stage 3 (After Round 1): Cross-Modal Verifier\n- **Consistency:** The evidence and specialist outputs are consistent. The CT imaging does not show INPH, and the specialist output reflects a high probability of Normal / No Abnormality.\n- **Conflicts Flagged:** None\n- **Decision:** **ESCALATE → `compare_temporal_exam(CT_CURRENT_FOLLOWUP)`** — Found prior baseline `CT_PRIOR_BASELINE` (2024-03-15) — running longitudinal temporal comparison.",
+    "### Stage 2 (Round 2): On-Demand Retrieval & Evidence Extraction\n**Tools Invoked:**\n- `compare_temporal_exam(CT_CURRENT_FOLLOWUP, CT_PRIOR_BASELINE)` → Visual interval comparison\n\n**Structured Evidence Logged:**\n  - **`[E3]`** (CT_CURRENT_FOLLOWUP / temporal_CT_PRIOR_BASELINE_to_CT_CURRENT_FOLLOWUP): No focal subcentimeter/small pulmonary nodules, ground-glass opacities, consolidation, masses, emphysema, pleural effusion, or mediastinal lymphadenopathy observed.\n  - **`[E4]`** (CT_CURRENT_FOLLOWUP / temporal_CT_PRIOR_BASELINE_to_CT_CURRENT_FOLLOWUP): No significant interval change in the interval change map.\n  - **`[E5]`** (CT_CURRENT_FOLLOWUP / temporal_CT_PRIOR_BASELINE_to_CT_CURRENT_FOLLOWUP): No evidence of intraventricular pressure hyperemia (INPH) on the CT images.",
+    "### Stage 3 (After Round 2): Cross-Modal Verifier\n- **Consistency:** The symptoms, imaging findings, specialist probabilities, and pathology agree. The patient underwent an uncomplicated right VP shunt placement, and the CT imaging shows no evidence of intraventricular pressure hyperemia (INPH) or other focal abnormalities. The specialist outputs also support this finding.\n- **Conflicts Flagged:** None\n- **Decision:** **STOP & SYNTHESIZE (sufficient cross-modal evidence)** — The primary diagnosis is clear, consistent, and no new modality/orthogonal view is needed.",
+    "### Stage 4: Grounded Report Synthesis *(2244 ms)*\n- Synthesized `1` cited finding claims and `1` impression claims.",
+    "### Stage 5: Grounding Guardrail & Efficiency Audit\n- **Studies Retrieved:** `2/2` | **Images Loaded:** `2` | **Tool Calls:** `4`\n- **Citation Grounding:** `100%` → `100%` (`0` repaired)\n- **Retrieval Precision / Recall:** `1.00` / `1.00`"
+  ],
+  "needs_followup": false,
+  "max_tool_rounds": 4,
+  "max_images": 8,
+  "language": "en",
+  "metrics": {
+    "tool_calls": 4,
+    "tool_rounds": 2,
+    "images_loaded": 2,
+    "total_tokens": 7774,
+    "tool_latency_ms": 5399.2,
+    "retrieval_precision": 1.0,
+    "retrieval_recall": 1.0,
+    "retrieval_f1": 1.0,
+    "pre_guardrail_grounding_rate": 1.0,
+    "citation_grounding_rate": 1.0,
+    "total_claims": 2,
+    "citations_repaired": 0,
+    "studies_retrieved": 2,
+    "studies_available": 2
+  }
+}

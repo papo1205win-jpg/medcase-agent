@@ -1,0 +1,340 @@
+{
+  "case_dir": "data/cases/iuxray_001",
+  "artifacts_dir": "demo/precomputed_traces/iuxray_001_artifacts",
+  "manifest": {
+    "case_id": "iuxray_001",
+    "dataset_source": "IU-XRay (OpenI uid=1)",
+    "clinical_context": {
+      "age": null,
+      "sex": null,
+      "chief_complaint": "Positive TB test",
+      "history": "Clinical indication: Positive TB test. Prior comparison noted: None.",
+      "symptoms": [
+        "Positive TB test"
+      ],
+      "labs_and_vitals": {}
+    },
+    "studies": [
+      {
+        "study_id": "CXR_FRONTAL",
+        "modality": "CXR",
+        "view_or_phase": "frontal",
+        "exam_date": "2020-01-01",
+        "file_path": "cxr_frontal.png",
+        "num_slices": null,
+        "description": "Frontal chest radiograph (PA/AP view)"
+      },
+      {
+        "study_id": "CXR_LATERAL",
+        "modality": "CXR",
+        "view_or_phase": "lateral",
+        "exam_date": "2020-01-01",
+        "file_path": "cxr_lateral.png",
+        "num_slices": null,
+        "description": "Lateral chest radiograph"
+      }
+    ],
+    "ground_truth_diagnosis": "normal",
+    "reference_report": "FINDINGS: The cardiac silhouette and mediastinum size are within normal limits. There is no pulmonary edema. There is no focal consolidation. There are no XXXX of a pleural effusion. There is no evidence of pneumothorax.\nIMPRESSION: Normal chest x-XXXX.",
+    "required_evidence_ids": [
+      "CXR_FRONTAL"
+    ]
+  },
+  "case_state": {
+    "case_id": "iuxray_001",
+    "differentials": [
+      {
+        "diagnosis": "Pulmonary Tuberculosis",
+        "rationale": "Positive TB test and chest radiograph is the primary imaging modality for TB diagnosis.",
+        "priority": "high",
+        "needed_evidence": [
+          "CXR_FRONTAL"
+        ]
+      }
+    ],
+    "retrieved_study_ids": [
+      "CXR_FRONTAL"
+    ],
+    "evidence_table": [
+      {
+        "evidence_id": "E0",
+        "study_id": "CLINICAL_HISTORY",
+        "modality": "ClinicalNote",
+        "view_or_slice": "patient_history",
+        "finding": "Clinical indication: Positive TB test. Prior comparison noted: None.",
+        "supports": [],
+        "contradicts": [],
+        "confidence": 1.0
+      },
+      {
+        "evidence_id": "E1",
+        "study_id": "CXR_FRONTAL",
+        "modality": "CXR",
+        "view_or_slice": "TorchXRayVision_DenseNet",
+        "finding": "Calibrated CXR specialist screen negative across all 18 chest pathologies (all below positive operating thresholds; max=0.19).",
+        "supports": [
+          "Normal / No acute cardiopulmonary abnormality"
+        ],
+        "contradicts": [],
+        "confidence": 0.8
+      },
+      {
+        "evidence_id": "E2",
+        "study_id": "CXR_FRONTAL",
+        "modality": "CXR",
+        "view_or_slice": "frontal",
+        "finding": "No evidence of pulmonary consolidation, atelectasis, or emphysema/hyperinflation.",
+        "supports": [
+          "TorchXRayVision"
+        ],
+        "contradicts": [
+          "TorchXRayVision"
+        ],
+        "confidence": 0.8
+      },
+      {
+        "evidence_id": "E3",
+        "study_id": "CXR_FRONTAL",
+        "modality": "CXR",
+        "view_or_slice": "frontal",
+        "finding": "No evidence of pleural effusion or pneumothorax.",
+        "supports": [
+          "TorchXRayVision"
+        ],
+        "contradicts": [
+          "TorchXRayVision"
+        ],
+        "confidence": 0.8
+      },
+      {
+        "evidence_id": "E4",
+        "study_id": "CXR_FRONTAL",
+        "modality": "CXR",
+        "view_or_slice": "frontal",
+        "finding": "No evidence of calcified granuloma/nodule.",
+        "supports": [
+          "TorchXRayVision"
+        ],
+        "contradicts": [
+          "TorchXRayVision"
+        ],
+        "confidence": 0.8
+      },
+      {
+        "evidence_id": "E5",
+        "study_id": "CXR_FRONTAL",
+        "modality": "CXR",
+        "view_or_slice": "frontal",
+        "finding": "No evidence of cardiomegaly.",
+        "supports": [
+          "TorchXRayVision"
+        ],
+        "contradicts": [
+          "TorchXRayVision"
+        ],
+        "confidence": 0.8
+      }
+    ],
+    "tool_logs": [
+      {
+        "step": 1,
+        "tool_name": "list_patient_studies",
+        "arguments": {},
+        "images_loaded": 0,
+        "latency_ms": 0.0,
+        "summary": "Listed 2 studies"
+      },
+      {
+        "step": 2,
+        "tool_name": "fetch_image_view",
+        "arguments": {
+          "study_id": "CXR_FRONTAL"
+        },
+        "images_loaded": 1,
+        "latency_ms": 99.6,
+        "summary": "Loaded CXR (frontal)"
+      },
+      {
+        "step": 3,
+        "tool_name": "run_cxr_specialist",
+        "arguments": {
+          "study_id": "CXR_FRONTAL",
+          "top_k": 6
+        },
+        "images_loaded": 0,
+        "latency_ms": 2070.1,
+        "summary": "TorchXRayVision top3: Fibrosis=0.19, Consolidation=0.14, Nodule=0.13"
+      }
+    ],
+    "unresolved_conflicts": [],
+    "tool_rounds_used": 1,
+    "total_images_loaded": 1,
+    "total_prompt_tokens": 3802,
+    "total_completion_tokens": 1075,
+    "final_report": {
+      "primary_diagnosis": "No acute cardiopulmonary abnormality",
+      "differential_diagnoses": [
+        "Fibrosis",
+        "Consolidation",
+        "Nodule",
+        "Infiltration",
+        "Pleural Thickening",
+        "Mass"
+      ],
+      "clinical_indication": "Positive TB test",
+      "comparison": "None",
+      "findings": [
+        {
+          "statement": "No evidence of pulmonary consolidation, atelectasis, or emphysema/hyperinflation.",
+          "evidence_ids": [
+            "E2"
+          ]
+        },
+        {
+          "statement": "No evidence of pleural effusion or pneumothorax.",
+          "evidence_ids": [
+            "E3"
+          ]
+        },
+        {
+          "statement": "No evidence of calcified granuloma/nodule.",
+          "evidence_ids": [
+            "E4"
+          ]
+        },
+        {
+          "statement": "No evidence of cardiomegaly.",
+          "evidence_ids": [
+            "E5"
+          ]
+        }
+      ],
+      "impression": [
+        {
+          "statement": "Calibrated CXR specialist screen negative across all 18 chest pathologies.",
+          "evidence_ids": [
+            "E1"
+          ]
+        },
+        {
+          "statement": "No evidence of acute cardiopulmonary abnormality.",
+          "evidence_ids": [
+            "E1",
+            "E2",
+            "E3",
+            "E4",
+            "E5"
+          ]
+        }
+      ],
+      "cross_modal_consistency_notes": "The findings from the calibrated CXR specialist screen align with the absence of acute cardiopulmonary abnormalities.",
+      "confidence": 0.82,
+      "doctor_consultation": {
+        "required": true,
+        "alert_level": "urgent",
+        "conflict_summary": "High-acuity vascular/emergent finding detected — immediate attending review recommended.",
+        "recommended_next_exams": [
+          "Thin-slice contrast CT / PET-CT or tissue biopsy & MDT tumor board review (per Fleischner / oncology guidelines)",
+          "Transthoracic echocardiography, BNP / NT-proBNP, and volume-status assessment",
+          "Correlate with inflammatory markers (WBC / CRP / procalcitonin) and repeat CXR in 4–6 weeks to confirm resolution"
+        ],
+        "questions_for_doctor": [
+          "Does this lesion warrant tissue biopsy or short-interval thin-slice CT surveillance?",
+          "Should diuretic therapy or diagnostic thoracentesis be considered?",
+          "Do the interval findings represent acute infection vs. atelectasis, and is empiric therapy indicated?"
+        ]
+      }
+    }
+  },
+  "catalog": [
+    {
+      "study_id": "CXR_FRONTAL",
+      "modality": "CXR",
+      "view_or_phase": "frontal",
+      "exam_date": "2020-01-01",
+      "num_slices": null,
+      "description": "Frontal chest radiograph (PA/AP view)"
+    },
+    {
+      "study_id": "CXR_LATERAL",
+      "modality": "CXR",
+      "view_or_phase": "lateral",
+      "exam_date": "2020-01-01",
+      "num_slices": null,
+      "description": "Lateral chest radiograph"
+    }
+  ],
+  "planned_actions": [],
+  "retrieved_visuals": [
+    {
+      "path": "demo/precomputed_traces/iuxray_001_artifacts/r1_CXR_FRONTAL.png",
+      "caption": "R1 | CXR_FRONTAL (CXR: frontal)",
+      "study_id": "CXR_FRONTAL"
+    },
+    {
+      "path": "demo/precomputed_traces/iuxray_001_artifacts/r1_CXR_FRONTAL_gradcam.png",
+      "caption": "R1 | CXR_FRONTAL Grad-CAM: NEGATIVE screen (below calibrated threshold)",
+      "study_id": "CXR_FRONTAL"
+    }
+  ],
+  "specialist_outputs": [
+    {
+      "round": 1,
+      "tool": "TorchXRayVision",
+      "study_id": "CXR_FRONTAL",
+      "results": [
+        {
+          "pathology": "Fibrosis",
+          "probability": 0.1875
+        },
+        {
+          "pathology": "Consolidation",
+          "probability": 0.1374
+        },
+        {
+          "pathology": "Nodule",
+          "probability": 0.132
+        },
+        {
+          "pathology": "Infiltration",
+          "probability": 0.1189
+        },
+        {
+          "pathology": "Pleural_Thickening",
+          "probability": 0.1037
+        },
+        {
+          "pathology": "Mass",
+          "probability": 0.0674
+        }
+      ]
+    }
+  ],
+  "trace_steps": [
+    "### Stage 1: Triage & Differential Planning *(0 images loaded, 1792 ms)*\n**Initial Differentials:**\n  - **Pulmonary Tuberculosis** (*high*): Positive TB test and chest radiograph is the primary imaging modality for TB diagnosis.\n\n**Planned Round 1 Actions:** `fetch_image_view(CXR_FRONTAL)`, `run_cxr_specialist(CXR_FRONTAL)`",
+    "### Stage 2 (Round 1): On-Demand Retrieval & Evidence Extraction\n**Tools Invoked:**\n- `fetch_image_view(CXR_FRONTAL)` → loaded CXR (frontal)\n- `run_cxr_specialist(CXR_FRONTAL)` → NEGATIVE screen (Fibrosis: 0.19, Consolidation: 0.14, Nodule: 0.13, Infiltrat...)\n\n**Structured Evidence Logged:**\n  - **`[E2]`** (CXR_FRONTAL / frontal): No evidence of pulmonary consolidation, atelectasis, or emphysema/hyperinflation.\n  - **`[E3]`** (CXR_FRONTAL / frontal): No evidence of pleural effusion or pneumothorax.\n  - **`[E4]`** (CXR_FRONTAL / frontal): No evidence of calcified granuloma/nodule.\n  - **`[E5]`** (CXR_FRONTAL / frontal): No evidence of cardiomegaly.",
+    "### Stage 3 (After Round 1): Cross-Modal Verifier\n- **Consistency:** The clinical history and imaging findings are consistent with a negative TB test. The specialist outputs also indicate a low probability for TB-related pathologies. However, there is a contradiction between the clinical history and the imaging findings, as the imaging does not show any evidence of TB-related abnormalities.\n- **Conflicts Flagged:** Clinical indication: Positive TB test vs. No evidence of TB-related abnormalities on imaging\n- **Decision:** **STOP & SYNTHESIZE (sufficient cross-modal evidence)** — Frontal CXR clear and calibrated TorchXRayVision screen negative (max acute=0.14) — stopping early.",
+    "### Stage 4: Grounded Report Synthesis *(3119 ms)*\n- Synthesized `4` cited finding claims and `2` impression claims.",
+    "### Stage 5: Grounding Guardrail & Efficiency Audit\n- **Studies Retrieved:** `1/2` | **Images Loaded:** `1` | **Tool Calls:** `3`\n- **Citation Grounding:** `100%` → `100%` (`0` repaired)\n- **Retrieval Precision / Recall:** `1.00` / `1.00`"
+  ],
+  "needs_followup": false,
+  "max_tool_rounds": 4,
+  "max_images": 8,
+  "language": "en",
+  "metrics": {
+    "tool_calls": 3,
+    "tool_rounds": 1,
+    "images_loaded": 1,
+    "total_tokens": 4877,
+    "tool_latency_ms": 2169.7,
+    "retrieval_precision": 1.0,
+    "retrieval_recall": 1.0,
+    "retrieval_f1": 1.0,
+    "pre_guardrail_grounding_rate": 1.0,
+    "citation_grounding_rate": 1.0,
+    "total_claims": 6,
+    "citations_repaired": 0,
+    "studies_retrieved": 1,
+    "studies_available": 2
+  }
+}

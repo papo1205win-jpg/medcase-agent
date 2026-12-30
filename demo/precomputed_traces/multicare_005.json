@@ -1,0 +1,337 @@
+{
+  "case_dir": "data/cases/multicare_005",
+  "artifacts_dir": "demo/precomputed_traces/multicare_005_artifacts",
+  "manifest": {
+    "case_id": "multicare_005",
+    "dataset_source": "MultiCaRe (PMC patient=PMC4900105_01)",
+    "clinical_context": {
+      "age": null,
+      "sex": null,
+      "chief_complaint": "T2-weighted MRI (Figs. 1A, 1B), which had increased in size from prior studies. The histopathology showed a largely circumscribed astrocytoma with associated macrocysts, microcalci...",
+      "history": "T2-weighted MRI (Figs. 1A, 1B), which had increased in size from prior studies. The histopathology showed a largely circumscribed astrocytoma with associated macrocysts, microcalcifications, eosinophilic granular bodies, and rare Rosenthal fibers, consistent with a benign entity such as a pilocytic astrocytoma (PA) (Fig. 4).",
+      "symptoms": [],
+      "labs_and_vitals": {}
+    },
+    "studies": [
+      {
+        "study_id": "MRI_01",
+        "modality": "MRI",
+        "view_or_phase": "mri_view",
+        "exam_date": "2024-01-01",
+        "file_path": "img_01_mri.png",
+        "num_slices": null,
+        "description": "MRI (mri view)"
+      },
+      {
+        "study_id": "PATHOLOGY_02",
+        "modality": "Pathology",
+        "view_or_phase": "histopathology",
+        "exam_date": "2024-01-01",
+        "file_path": "img_02_pathology.png",
+        "num_slices": null,
+        "description": "Pathology (histopathology)"
+      }
+    ],
+    "ground_truth_diagnosis": "[MRI_01] 57-year-old female with a midline cerebellar pilocytic astrocytoma with anaplastic features. Conventional MRI T2-weighted scans show a solid and cystic cerebellar mass with surrounding edema on two contiguous slices (A, B).; [PATHOLOGY_02] 57-year-old female with a midline cerebellar pilocy",
+    "reference_report": "[MRI_01] 57-year-old female with a midline cerebellar pilocytic astrocytoma with anaplastic features. Conventional MRI T2-weighted scans show a solid and cystic cerebellar mass with surrounding edema on two contiguous slices (A, B).\n[PATHOLOGY_02] 57-year-old female with a midline cerebellar pilocytic astrocytoma with anaplastic features. Tumor histology in patient shows features (arrows). A. Dense and loose zones with microcysts. B. Rosenthal fibers and hemosiderin. C. Eosinophilic granular bodies. D. Microcalcifications.",
+    "required_evidence_ids": [
+      "MRI_01",
+      "PATHOLOGY_02"
+    ]
+  },
+  "case_state": {
+    "case_id": "multicare_005",
+    "differentials": [
+      {
+        "diagnosis": "Pilocytic Astrocytoma (PA)",
+        "rationale": "The histopathology report is consistent with a benign entity such as a pilocytic astrocytoma, which is supported by the T2-weighted MRI showing increased size and the presence of macrocysts, microcalcifications, and eosinophilic granular bodies.",
+        "priority": "high",
+        "needed_evidence": [
+          "MRI_01"
+        ]
+      }
+    ],
+    "retrieved_study_ids": [
+      "MRI_01",
+      "PATHOLOGY_02"
+    ],
+    "evidence_table": [
+      {
+        "evidence_id": "E0",
+        "study_id": "CLINICAL_HISTORY",
+        "modality": "ClinicalNote",
+        "view_or_slice": "patient_history",
+        "finding": "T2-weighted MRI (Figs. 1A, 1B), which had increased in size from prior studies. The histopathology showed a largely circumscribed astrocytoma with associated macrocysts, microcalcifications, eosinophilic granular bodies, and rare Rosenthal fibers, consistent with a benign entity such as a pilocytic ",
+        "supports": [],
+        "contradicts": [],
+        "confidence": 1.0
+      },
+      {
+        "evidence_id": "E1",
+        "study_id": "MRI_01",
+        "modality": "MRI",
+        "view_or_slice": "mri_view",
+        "finding": "Increased size of the mass from prior studies",
+        "supports": [
+          "Pilocytic Astrocytoma (PA)"
+        ],
+        "contradicts": [],
+        "confidence": 0.81
+      },
+      {
+        "evidence_id": "E2",
+        "study_id": "MRI_01",
+        "modality": "MRI",
+        "view_or_slice": "mri_view",
+        "finding": "Circumscribed mass with macrocysts",
+        "supports": [
+          "Pilocytic Astrocytoma (PA)"
+        ],
+        "contradicts": [],
+        "confidence": 0.81
+      },
+      {
+        "evidence_id": "E3",
+        "study_id": "MRI_01",
+        "modality": "MRI",
+        "view_or_slice": "mri_view",
+        "finding": "Microcalcifications and eosinophilic granular bodies",
+        "supports": [
+          "Pilocytic Astrocytoma (PA)"
+        ],
+        "contradicts": [],
+        "confidence": 0.81
+      },
+      {
+        "evidence_id": "E4",
+        "study_id": "PATHOLOGY_02",
+        "modality": "Pathology",
+        "view_or_slice": "histopathology",
+        "finding": "Presence of macrocysts and microcalcifications",
+        "supports": [
+          "Pilocytic Astrocytoma (PA)"
+        ],
+        "contradicts": [],
+        "confidence": 0.93
+      },
+      {
+        "evidence_id": "E5",
+        "study_id": "PATHOLOGY_02",
+        "modality": "Pathology",
+        "view_or_slice": "histopathology",
+        "finding": "Eosinophilic granular bodies",
+        "supports": [
+          "Pilocytic Astrocytoma (PA)"
+        ],
+        "contradicts": [],
+        "confidence": 0.93
+      },
+      {
+        "evidence_id": "E6",
+        "study_id": "PATHOLOGY_02",
+        "modality": "Pathology",
+        "view_or_slice": "histopathology",
+        "finding": "Rare Rosenthal fibers",
+        "supports": [
+          "Pilocytic Astrocytoma (PA)"
+        ],
+        "contradicts": [],
+        "confidence": 0.93
+      }
+    ],
+    "tool_logs": [
+      {
+        "step": 1,
+        "tool_name": "list_patient_studies",
+        "arguments": {},
+        "images_loaded": 0,
+        "latency_ms": 0.0,
+        "summary": "Listed 2 studies"
+      },
+      {
+        "step": 2,
+        "tool_name": "fetch_image_view",
+        "arguments": {
+          "study_id": "MRI_01"
+        },
+        "images_loaded": 1,
+        "latency_ms": 7.3,
+        "summary": "Loaded MRI (mri_view)"
+      },
+      {
+        "step": 3,
+        "tool_name": "run_multimodal_specialist",
+        "arguments": {
+          "study_id": "MRI_01",
+          "candidates": 1
+        },
+        "images_loaded": 0,
+        "latency_ms": 4881.3,
+        "summary": "BiomedCLIP differential match: Pilocytic Astrocytoma (PA)=0.81, Normal / No Abnormality=0.19"
+      },
+      {
+        "step": 4,
+        "tool_name": "fetch_image_view",
+        "arguments": {
+          "study_id": "PATHOLOGY_02"
+        },
+        "images_loaded": 1,
+        "latency_ms": 3.6,
+        "summary": "Loaded Pathology (histopathology)"
+      },
+      {
+        "step": 5,
+        "tool_name": "run_multimodal_specialist",
+        "arguments": {
+          "study_id": "PATHOLOGY_02",
+          "candidates": 1
+        },
+        "images_loaded": 0,
+        "latency_ms": 4803.9,
+        "summary": "BiomedCLIP differential match: Pilocytic Astrocytoma (PA)=0.93, Normal / No Abnormality=0.07"
+      }
+    ],
+    "unresolved_conflicts": [],
+    "tool_rounds_used": 2,
+    "total_images_loaded": 2,
+    "total_prompt_tokens": 7010,
+    "total_completion_tokens": 1116,
+    "final_report": {
+      "primary_diagnosis": "Pilocytic Astrocytoma (PA)",
+      "differential_diagnoses": [
+        "Normal / No Abnormality"
+      ],
+      "clinical_indication": "Increased size of the mass from prior studies",
+      "comparison": "The MRI and histopathology findings are consistent with a benign pilocytic astrocytoma.",
+      "findings": [
+        {
+          "statement": "The MRI shows a circumscribed mass with macrocysts and microcalcifications.",
+          "evidence_ids": [
+            "E1",
+            "E2",
+            "E3"
+          ]
+        }
+      ],
+      "impression": [
+        {
+          "statement": "The histopathology confirms the presence of macrocysts, microcalcifications, eosinophilic granular bodies, and rare Rosenthal fibers, consistent with a pilocytic astrocytoma.",
+          "evidence_ids": [
+            "E4",
+            "E5",
+            "E6"
+          ]
+        }
+      ],
+      "cross_modal_consistency_notes": "The MRI and histopathology findings are consistent with a benign pilocytic astrocytoma.",
+      "confidence": 0.82,
+      "doctor_consultation": {
+        "required": true,
+        "alert_level": "review_recommended",
+        "conflict_summary": "Clinically actionable abnormality identified (confidence 82%) — attending review & sign-off recommended.",
+        "recommended_next_exams": [
+          "Thin-slice contrast CT / PET-CT or tissue biopsy & MDT tumor board review (per Fleischner / oncology guidelines)"
+        ],
+        "questions_for_doctor": [
+          "Does this lesion warrant tissue biopsy or short-interval thin-slice CT surveillance?"
+        ]
+      }
+    }
+  },
+  "catalog": [
+    {
+      "study_id": "MRI_01",
+      "modality": "MRI",
+      "view_or_phase": "mri_view",
+      "exam_date": "2024-01-01",
+      "num_slices": null,
+      "description": "MRI (mri view)"
+    },
+    {
+      "study_id": "PATHOLOGY_02",
+      "modality": "Pathology",
+      "view_or_phase": "histopathology",
+      "exam_date": "2024-01-01",
+      "num_slices": null,
+      "description": "Pathology (histopathology)"
+    }
+  ],
+  "planned_actions": [],
+  "retrieved_visuals": [
+    {
+      "path": "demo/precomputed_traces/multicare_005_artifacts/r1_MRI_01.png",
+      "caption": "R1 | MRI_01 (MRI: mri_view)",
+      "study_id": "MRI_01"
+    },
+    {
+      "path": "demo/precomputed_traces/multicare_005_artifacts/r2_PATHOLOGY_02.png",
+      "caption": "R2 | PATHOLOGY_02 (Pathology: histopathology)",
+      "study_id": "PATHOLOGY_02"
+    }
+  ],
+  "specialist_outputs": [
+    {
+      "round": 1,
+      "tool": "BiomedCLIP-Differential",
+      "study_id": "MRI_01",
+      "results": [
+        {
+          "diagnosis": "Pilocytic Astrocytoma (PA)",
+          "probability": 0.8083,
+          "similarity": 0.4084
+        },
+        {
+          "diagnosis": "Normal / No Abnormality",
+          "probability": 0.1917,
+          "similarity": 0.3125
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "tool": "BiomedCLIP-Differential",
+      "study_id": "PATHOLOGY_02",
+      "results": [
+        {
+          "diagnosis": "Pilocytic Astrocytoma (PA)",
+          "probability": 0.9322,
+          "similarity": 0.4384
+        },
+        {
+          "diagnosis": "Normal / No Abnormality",
+          "probability": 0.0678,
+          "similarity": 0.2637
+        }
+      ]
+    }
+  ],
+  "trace_steps": [
+    "### Stage 1: Triage & Differential Planning *(0 images loaded, 1821 ms)*\n**Initial Differentials:**\n  - **Pilocytic Astrocytoma (PA)** (*high*): The histopathology report is consistent with a benign entity such as a pilocytic astrocytoma, which is supported by the T2-weighted MRI showing increased size and the presence of macrocysts, microcalcifications, and eosinophilic granular bodies.\n\n**Planned Round 1 Actions:** `fetch_image_view(MRI_01)`",
+    "### Stage 2 (Round 1): On-Demand Retrieval & Evidence Extraction\n**Tools Invoked:**\n- `fetch_image_view(MRI_01)` → loaded MRI (mri_view)\n- `run_multimodal_specialist(MRI_01)` → Pilocytic Astrocytoma (PA): 0.81, Normal / No Abnormality: 0.19\n\n**Structured Evidence Logged:**\n  - **`[E1]`** (MRI_01 / mri_view): Increased size of the mass from prior studies\n  - **`[E2]`** (MRI_01 / mri_view): Circumscribed mass with macrocysts\n  - **`[E3]`** (MRI_01 / mri_view): Microcalcifications and eosinophilic granular bodies",
+    "### Stage 3 (After Round 1): Cross-Modal Verifier\n- **Consistency:** The clinical history, imaging findings, specialist probabilities, and pathology all support a diagnosis of Pilocytic Astrocytoma (PA). There are no contradictions.\n- **Conflicts Flagged:** None\n- **Decision:** **ESCALATE → `fetch_image_view(PATHOLOGY_02)`** — Escalating to `PATHOLOGY_02` (Pathology) for cross-modal histological confirmation.",
+    "### Stage 2 (Round 2): On-Demand Retrieval & Evidence Extraction\n**Tools Invoked:**\n- `fetch_image_view(PATHOLOGY_02)` → loaded Pathology (histopathology)\n- `run_multimodal_specialist(PATHOLOGY_02)` → Pilocytic Astrocytoma (PA): 0.93, Normal / No Abnormality: 0.07\n\n**Structured Evidence Logged:**\n  - **`[E4]`** (PATHOLOGY_02 / histopathology): Presence of macrocysts and microcalcifications\n  - **`[E5]`** (PATHOLOGY_02 / histopathology): Eosinophilic granular bodies\n  - **`[E6]`** (PATHOLOGY_02 / histopathology): Rare Rosenthal fibers",
+    "### Stage 3 (After Round 2): Cross-Modal Verifier\n- **Consistency:** The clinical history, imaging findings, specialist probabilities, and pathology all support the diagnosis of a Pilocytic Astrocytoma (PA). There are no contradictions.\n- **Conflicts Flagged:** None\n- **Decision:** **STOP & SYNTHESIZE (sufficient cross-modal evidence)** — The primary diagnosis is clear and consistent with the evidence provided, and no new modality or orthogonal view is needed.",
+    "### Stage 4: Grounded Report Synthesis *(2301 ms)*\n- Synthesized `1` cited finding claims and `1` impression claims.",
+    "### Stage 5: Grounding Guardrail & Efficiency Audit\n- **Studies Retrieved:** `2/2` | **Images Loaded:** `2` | **Tool Calls:** `5`\n- **Citation Grounding:** `100%` → `100%` (`0` repaired)\n- **Retrieval Precision / Recall:** `1.00` / `1.00`"
+  ],
+  "needs_followup": false,
+  "max_tool_rounds": 4,
+  "max_images": 8,
+  "language": "en",
+  "metrics": {
+    "tool_calls": 5,
+    "tool_rounds": 2,
+    "images_loaded": 2,
+    "total_tokens": 8126,
+    "tool_latency_ms": 9696.1,
+    "retrieval_precision": 1.0,
+    "retrieval_recall": 1.0,
+    "retrieval_f1": 1.0,
+    "pre_guardrail_grounding_rate": 1.0,
+    "citation_grounding_rate": 1.0,
+    "total_claims": 2,
+    "citations_repaired": 0,
+    "studies_retrieved": 2,
+    "studies_available": 2
+  }
+}
