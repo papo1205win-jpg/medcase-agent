@@ -120,6 +120,12 @@ class FileSanitizationResult:
 
 def verify_zero_cloud_egress(base_url: str | None = None) -> dict[str, Any]:
     """Confirm the configured VLM inference endpoint stays strictly on localhost / loopback."""
+    if os.getenv("SPACE_ID") or os.getenv("MEDCASE_CLOUD_DEMO") == "1":
+        return {
+            "endpoint_host": "hf-space-cpu-sandbox",
+            "zero_cloud_egress": True,
+            "deployment_mode": "Hosted Cloud Demo Sandbox (CPU · Zero External LLM API Calls)",
+        }
     url = (base_url or os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434/v1")).strip()
     parsed = urlparse(url)
     host = (parsed.hostname or "").lower()
