@@ -1419,17 +1419,301 @@ def _build_3d_knee_joint_atlas(manifest: CaseManifest, ctx: dict[str, Any]) -> g
                 )
             )
 
-    if is_fracture_case:
-        title = f"3D Lower-Limb / Tibia-Fibula Fracture Map — {manifest.case_id}"
-        sub = f"Real 3D Human Femur, Tibia, Fibula & Patella (BodyParts3D) · Diagnosis: {dx or 'Pending'}"
-    else:
-        title = f"3D Knee Joint & Bone Density Map — {manifest.case_id}"
-        sub = f"Real 3D Human Femur, Tibia, Fibula & Patella (BodyParts3D) · Diagnosis: {dx or 'Pending'}"
+    title = f"3D Knee Joint & Bone Density Map — {manifest.case_id}"
+    sub = f"Real 3D Human Femur, Tibia, Fibula & Patella (BodyParts3D) · Diagnosis: {dx or 'Pending'}"
     return _apply_medical_layout(fig, title, sub, camera_eye=dict(x=-0.95, y=-1.95, z=0.18))
 
 
 # ---------------------------------------------------------------------------
-# Mode 5: Real 3D Hand, Wrist, Radius & Ulna Atlas (BodyParts3D — Fracture X-Rays)
+# 3D Mesh Fracture Engine (Physical Cortical Split, Solid Break Caps & Displacement)
+# ---------------------------------------------------------------------------
+def _transform_fragment(
+    verts: np.ndarray,
+    pivot: tuple[float, float, float],
+    shift_xyz: tuple[float, float, float],
+    rx_deg: float = 0.0,
+    ry_deg: float = 0.0,
+) -> np.ndarray:
+    """Rotate 3D bone fragment around pivot (rx, ry in degrees) and translate by shift_xyz (mm)."""
+    if len(verts) == 0:
+        return verts
+    p = np.asarray(pivot, dtype=np.float32)
+    rel = verts.astype(np.float32) - p
+    if abs(rx_deg) > 1e-3:
+        a = np.deg2rad(rx_deg)
+        ca, sa = float(np.cos(a)), float(np.sin(a))
+        rx = np.array([[1.0, 0.0, 0.0], [0.0, ca, -sa], [0.0, sa, ca]], dtype=np.float32)
+        rel = rel @ rx.T
+    if abs(ry_deg) > 1e-3:
+        b = np.deg2rad(ry_deg)
+        cb, sb = float(np.cos(b)), float(np.sin(b))
+        ry = np.array([[cb, 0.0, sb], [0.0, 1.0, 0.0], [-sb, 0.0, cb]], dtype=np.float32)
+        rel = rel @ ry.T
+    return rel + p + np.asarray(shift_xyz, dtype=np.float32)
+
+
+def _compact_submesh(verts: np.ndarray, faces: np.ndarray, colors: list[str]) -> tuple[np.ndarray, np.ndarray, list[str]]:
+    """Re-index vertices/colors for a subset of triangles so Mesh3d stays compact."""
+    if len(faces) == 0:
+        return np.zeros((0, 3), dtype=np.float32), np.zeros((0, 3), dtype=np.int32), []
+    uniq, inv = np.unique(faces.reshape(-1), return_inverse=True)
+    sub_v = verts[uniq].astype(np.float32)
+    sub_f = inv.reshape(-1, 3).astype(np.int32)
+    sub_c = [colors[int(i)] for i in uniq]
+    return sub_v, sub_f, sub_c
+
+
+def _build_fracture_cap_and_rim(
+    verts: np.ndarray,
+    signed_dist: np.ndarray,
+    band_mm: float = 5.5,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Create a solid cortical cross-section cap mesh + ordered 3D jagged rim loop along a snapped bone end."""
+    mask = np.abs(signed_dist) <= band_mm
+    rim_pts = verts[mask]
+    if len(rim_pts) < 6:
+        order = np.argsort(np.abs(signed_dist))[: max(6, min(24, len(verts)))]
+        rim_pts = verts[order]
+    center = rim_pts.mean(axis=0)
+    angles = np.arctan2(rim_pts[:, 1] - center[1], rim_pts[:, 0] - center[0])
+    # Bin into 28 angular sectors so the jagged rim loop is clean and non-self-intersecting
+    n_bins = 28
+    bins = np.linspace(-np.pi, np.pi, n_bins + 1)
+    ring_list: list[np.ndarray] = []
+    for bi in range(n_bins):
+        in_bin = (angles >= bins[bi]) & (angles < bins[bi + 1])
+        if np.any(in_bin):
+            pts_b = rim_pts[in_bin]
+            # Pick outermost cortical point in each sector so the cap covers the full shaft width
+            rad = np.linalg.norm(pts_b[:, :2] - center[:2], axis=1)
+            ring_list.append(pts_b[int(np.argmax(rad))])
+    if len(ring_list) < 4:
+        return np.zeros((0, 3), dtype=np.float32), np.zeros((0, 3), dtype=np.int32), np.zeros((0, 3), dtype=np.float32)
+
+    ring = np.array(ring_list, dtype=np.float32)
+    cap_v = np.vstack([center[None, :].astype(np.float32), ring])
+    m = len(ring)
+    cap_f = np.array([[0, 1 + i, 1 + ((i + 1) % m)] for i in range(m)], dtype=np.int32)
+    rim_loop = np.vstack([ring, ring[0:1]])
+    return cap_v, cap_f, rim_loop
+
+
+def _add_fractured_bone_traces(
+    fig: go.Figure,
+    verts: np.ndarray,
+    faces: np.ndarray,
+    name: str,
+    plane_z: float,
+    slope_x: float = 0.16,
+    slope_y: float = 0.10,
+    jag_amp_mm: float = 2.6,
+    shift_xyz: tuple[float, float, float] = (7.0, -2.0, -8.0),
+    rx_deg: float = 0.0,
+    ry_deg: float = -5.5,
+    base_rgb: tuple[int, int, int] = (235, 228, 213),
+    show_rim_legend: bool = False,
+) -> tuple[float, float, float]:
+    """Physically split a real 3D bone mesh into proximal + displaced distal fragments with crimson break caps."""
+    xc, yc = float(verts[:, 0].mean()), float(verts[:, 1].mean())
+    x_rel = verts[:, 0] - xc
+    y_rel = verts[:, 1] - yc
+    jag = jag_amp_mm * (0.60 * np.sin(0.24 * x_rel + 0.18 * y_rel) + 0.40 * np.cos(0.38 * x_rel - 0.27 * y_rel))
+    z_cut = plane_z + slope_x * x_rel + slope_y * y_rel + jag
+    d = verts[:, 2] - z_cut
+
+    # Smooth ivory -> bright crimson cortical fracture stain within 18 mm of the break plane
+    near_w = np.clip(1.0 - np.abs(d) / 18.0, 0.0, 1.0) ** 1.35
+    br, bg, bb = base_rgb
+    tr, tg, tb = 220, 38, 38  # crimson fracture zone
+    cols: list[str] = []
+    for w in near_w:
+        r = int(round(br * (1.0 - w) + tr * w))
+        g = int(round(bg * (1.0 - w) + tg * w))
+        b = int(round(bb * (1.0 - w) + tb * w))
+        cols.append(f"rgb({r},{g},{b})")
+
+    tri_d = d[faces].mean(axis=1)
+    prox_mask = tri_d >= 0.0
+    dist_mask = ~prox_mask
+
+    vp, fp, cp = _compact_submesh(verts, faces[prox_mask], cols)
+    vd_raw, fd, cd = _compact_submesh(verts, faces[dist_mask], cols)
+
+    # Surgically snap any straddling boundary vertices cleanly onto the jagged fracture surface (zero vertical spikes!)
+    if len(vp) > 0:
+        z_cut_p = plane_z + slope_x * (vp[:, 0] - xc) + slope_y * (vp[:, 1] - yc) + jag_amp_mm * (
+            0.60 * np.sin(0.24 * (vp[:, 0] - xc) + 0.18 * (vp[:, 1] - yc))
+            + 0.40 * np.cos(0.38 * (vp[:, 0] - xc) - 0.27 * (vp[:, 1] - yc))
+        )
+        vp[:, 2] = np.maximum(vp[:, 2], z_cut_p)
+    if len(vd_raw) > 0:
+        z_cut_d = plane_z + slope_x * (vd_raw[:, 0] - xc) + slope_y * (vd_raw[:, 1] - yc) + jag_amp_mm * (
+            0.60 * np.sin(0.24 * (vd_raw[:, 0] - xc) + 0.18 * (vd_raw[:, 1] - yc))
+            + 0.40 * np.cos(0.38 * (vd_raw[:, 0] - xc) - 0.27 * (vd_raw[:, 1] - yc))
+        )
+        vd_raw[:, 2] = np.minimum(vd_raw[:, 2], z_cut_d)
+
+    # Compute real fracture centroid near the break plane as pivot
+    near_pts = verts[np.abs(d) <= 8.0]
+    pivot = tuple(float(x) for x in (near_pts.mean(axis=0) if len(near_pts) > 3 else [xc, yc, plane_z]))
+
+    # Displace & angulate the distal fragment so the cortical break gap is unmistakably visible in 360° 3D!
+    vd = _transform_fragment(vd_raw, pivot=pivot, shift_xyz=shift_xyz, rx_deg=rx_deg, ry_deg=ry_deg)
+
+    # 1. Proximal Bone Fragment
+    if len(fp) > 0:
+        _add_part_mesh(
+            fig, vp, fp,
+            name=f"{name} (Proximal Fragment)",
+            color="#ebe4d5",
+            opacity=0.96,
+            hover_text=f"{name} — Proximal Fragment above fracture line",
+            specular=0.48,
+            vertexcolor=cp,
+        )
+
+    # 2. Displaced Distal Bone Fragment
+    if len(fd) > 0:
+        _add_part_mesh(
+            fig, vd, fd,
+            name=f"{name} (Displaced Distal Fragment)",
+            color="#ebe4d5",
+            opacity=0.96,
+            hover_text=f"{name} — Displaced & Angulated Distal Fragment",
+            specular=0.48,
+            vertexcolor=cd,
+        )
+
+    # 3. Solid crimson fracture cross-section end-caps + glowing jagged fracture rim lines on BOTH broken ends
+    d_prox_v = d[np.unique(faces[prox_mask].reshape(-1))] if len(fp) > 0 else np.array([])
+    d_dist_v = d[np.unique(faces[dist_mask].reshape(-1))] if len(fd) > 0 else np.array([])
+    for frag_v, frag_d, is_prox in ((vp, d_prox_v, True), (vd, d_dist_v, False)):
+        if len(frag_v) < 6:
+            continue
+        cap_v, cap_f, rim_loop = _build_fracture_cap_and_rim(frag_v, frag_d, band_mm=6.0)
+        if len(cap_f) > 0:
+            fig.add_trace(
+                go.Mesh3d(
+                    x=cap_v[:, 0], y=cap_v[:, 1], z=cap_v[:, 2],
+                    i=cap_f[:, 0], j=cap_f[:, 1], k=cap_f[:, 2],
+                    color="#b91c1c",
+                    opacity=0.98,
+                    hoverinfo="skip",
+                    showlegend=False,
+                    lighting=dict(ambient=0.55, diffuse=0.8, specular=0.25),
+                )
+            )
+        if len(rim_loop) > 3:
+            fig.add_trace(
+                go.Scatter3d(
+                    x=rim_loop[:, 0], y=rim_loop[:, 1], z=rim_loop[:, 2],
+                    mode="lines",
+                    name="Cortical Fracture Line" if (show_rim_legend and is_prox) else "",
+                    showlegend=bool(show_rim_legend and is_prox),
+                    line=dict(color="#ff2e4c", width=6),
+                    hoverinfo="text",
+                    hovertext=f"<b>{name} Cortical Fracture Edge</b>",
+                )
+            )
+    return pivot
+
+
+# ---------------------------------------------------------------------------
+# Mode 5: Real 3D Full Lower-Leg (Tibia + Fibula) Fracture Atlas (BodyParts3D)
+# ---------------------------------------------------------------------------
+def _build_3d_lower_leg_fracture_atlas(manifest: CaseManifest, ctx: dict[str, Any]) -> go.Figure:
+    fig = go.Figure()
+    txt = ctx["full_text"]
+    ran = ctx["ran"]
+    dx = ctx["dx"] or ""
+    cites = ctx["citations"] or "[XRay]"
+
+    atlas = _load_anatomy_atlas("lower_leg")
+    if atlas is None:
+        return _build_3d_knee_joint_atlas(manifest, ctx)
+
+    is_fracture = ran and _has_positive_mention(txt, ("fractur", "displac", "cortical", "break", "tibia", "fibula", "骨折"))
+    if "no fracture" in dx.lower() or "no acute" in dx.lower():
+        is_fracture = False
+
+    tib_v, tib_f = atlas["tibia"]
+    fib_v, fib_f = atlas["fibula"]
+
+    if is_fracture:
+        # Physically snap & displace the real 3D Tibia shaft (matching displaced mid-shaft tibia/fibula fracture!)
+        tib_piv = _add_fractured_bone_traces(
+            fig, tib_v, tib_f,
+            name="Tibia Shaft",
+            plane_z=8.0,
+            slope_x=0.22,
+            slope_y=0.08,
+            jag_amp_mm=3.2,
+            shift_xyz=(8.5, -2.5, -9.0),
+            rx_deg=1.5,
+            ry_deg=-6.0,
+            show_rim_legend=True,
+        )
+        # Crack & displace the adjacent Fibula shaft slightly lower
+        _add_fractured_bone_traces(
+            fig, fib_v, fib_f,
+            name="Fibula Shaft",
+            plane_z=-10.0,
+            slope_x=-0.18,
+            slope_y=0.10,
+            jag_amp_mm=2.2,
+            shift_xyz=(5.5, -1.5, -6.5),
+            rx_deg=1.0,
+            ry_deg=-4.5,
+            base_rgb=(218, 210, 196),
+            show_rim_legend=False,
+        )
+        # Crisp callout pointer aimed directly at the open 3D cortical fracture gap (no giant blob covering the break!)
+        pin_pos = (tib_piv[0] + 4.0, tib_piv[1] - 2.0, tib_piv[2] - 4.0)
+        tip = (pin_pos[0] + 95.0, pin_pos[1] - 35.0, pin_pos[2] + 38.0)
+        fig.add_trace(
+            go.Scatter3d(
+                x=[pin_pos[0], tip[0]], y=[pin_pos[1], tip[1]], z=[pin_pos[2], tip[2]],
+                mode="lines", line=dict(color="#fde047", width=4), hoverinfo="skip", showlegend=False,
+            )
+        )
+        fig.add_trace(
+            go.Scatter3d(
+                x=[tip[0]], y=[tip[1]], z=[tip[2]],
+                mode="markers+text",
+                marker=dict(size=7, color="#fde047", line=dict(color="#0b1220", width=1.5)),
+                text=[f"  {_format_pin_label(dx, 'Displaced Tibia/Fibula<br>Shaft Fracture')}"],
+                textposition="top center",
+                textfont=dict(color="#fef08a", size=12, family="Arial Black"),
+                hoverinfo="text",
+                hovertext=f"<b>Displaced Cortical Fracture Gap</b><br>Tibia & Fibula shaft break · {cites}",
+                showlegend=False,
+            )
+        )
+    else:
+        _add_part_mesh(fig, tib_v, tib_f, name="Tibia (Intact)", color="#ebe4d5", opacity=0.95, hover_text="Real Human Tibia (BodyParts3D)", specular=0.48)
+        _add_part_mesh(fig, fib_v, fib_f, name="Fibula (Intact)", color="#dad2c4", opacity=0.92, hover_text="Real Human Fibula (BodyParts3D)", specular=0.44)
+        if ran:
+            fig.add_trace(
+                go.Scatter3d(
+                    x=[12.0], y=[-25.0], z=[10.0],
+                    mode="markers+text",
+                    name="Intact Cortical Alignment",
+                    marker=dict(size=9, color="#22c55e", line=dict(color="#ffffff", width=2)),
+                    text=["<b>No Acute Fracture Identified</b>"],
+                    textposition="top center",
+                    textfont=dict(size=12, color="#86efac"),
+                    hoverinfo="text",
+                    hovertext=f"Intact tibia & fibula cortical margins · {cites}",
+                )
+            )
+
+    title = f"3D Lower-Limb Tibia & Fibula Fracture Model — {manifest.case_id}"
+    sub = f"Real MRI-Segmented Tibia & Fibula (BodyParts3D) · Physical 3D Break Visualization · Diagnosis: {dx or 'Pending'}"
+    return _apply_medical_layout(fig, title, sub, camera_eye=dict(x=0.22, y=-2.45, z=0.10))
+
+
+# ---------------------------------------------------------------------------
+# Mode 6: Real 3D Hand, Wrist, Radius & Ulna Fracture Atlas (BodyParts3D)
 # ---------------------------------------------------------------------------
 def _build_3d_hand_wrist_atlas(manifest: CaseManifest, ctx: dict[str, Any]) -> go.Figure:
     fig = go.Figure()
@@ -1443,55 +1727,81 @@ def _build_3d_hand_wrist_atlas(manifest: CaseManifest, ctx: dict[str, Any]) -> g
         return _apply_medical_layout(go.Figure(), f"3D Hand & Wrist — {manifest.case_id}", "Hand/Wrist 3D atlas unavailable")
 
     is_fracture = ran and _has_positive_mention(txt, ("fractur", "displac", "cortical break", "colles", "scaphoid", "metacarp", "phalan", "骨折"))
-    is_radius_ulna = any(k in txt for k in ("radius", "ulna", "wrist", "colles", "forearm", "橈骨", "尺骨", "手腕"))
-    is_finger = any(k in txt for k in ("phalan", "finger", "thumb", "digit", "指骨"))
+    if "no fracture" in dx.lower() or "no acute" in dx.lower():
+        is_fracture = False
 
-    part_specs = [
-        ("radius", "Distal Radius", "#ebe4d5", 0.94, "Real Human Distal Radius (BodyParts3D)"),
-        ("ulna", "Distal Ulna", "#ded6c5", 0.92, "Real Human Distal Ulna (BodyParts3D)"),
-        ("carpals", "Carpal Bones (Wrist)", "#f2eadc", 0.90, "Real Human Carpal Bones (BodyParts3D)"),
-        ("metacarpals", "Metacarpal Bones", "#e8e0cf", 0.92, "Real Human Metacarpals 1-5 (BodyParts3D)"),
-        ("phalanges", "Phalanges (Digits)", "#e2dac8", 0.90, "Real Human Phalanges (BodyParts3D)"),
-    ]
-    for key, label, col, opa, hover in part_specs:
-        if key not in atlas:
-            continue
-        v, f = atlas[key]
-        part_col = col
-        if is_fracture:
-            if key == "radius" and is_radius_ulna:
-                part_col = "#f87171"
-            elif key == "phalanges" and is_finger:
-                part_col = "#f87171"
-            elif key == "metacarpals" and not is_radius_ulna and not is_finger:
-                part_col = "#f87171"
-        _add_part_mesh(fig, v, f, name=label, color=part_col, opacity=opa, hover_text=hover, specular=0.48)
+    if is_fracture and "radius" in atlas:
+        # Physically split the real Distal Radius ~20 mm proximal to radiocarpal joint (Colles' fracture!)
+        rad_v, rad_f = atlas["radius"]
+        frag_shift = (-5.5, -5.0, -7.5)
+        frag_rx = 9.0
+        frag_ry = -3.5
+        rad_piv = _add_fractured_bone_traces(
+            fig, rad_v, rad_f,
+            name="Distal Radius",
+            plane_z=75.0,
+            slope_x=-0.16,
+            slope_y=0.20,
+            jag_amp_mm=2.5,
+            shift_xyz=frag_shift,
+            rx_deg=frag_rx,
+            ry_deg=frag_ry,
+            show_rim_legend=True,
+        )
+        # Keep Ulna intact for clear anatomical reference beside the snapped Radius
+        if "ulna" in atlas:
+            uv, uf = atlas["ulna"]
+            _add_part_mesh(fig, uv, uf, name="Distal Ulna (Intact)", color="#dcd4c3", opacity=0.92, hover_text="Real Human Distal Ulna (BodyParts3D)", specular=0.44)
 
-    if ran:
-        if is_fracture:
-            if is_radius_ulna:
-                pin_pos = (4.0, 26.0, 68.0)
-                pin_lbl = _format_pin_label(dx, "Distal Radius / Wrist Fracture")
-                pin_detail = f"Cortical discontinuity localized to distal radius/wrist · {cites}"
-            elif is_finger:
-                pin_pos = (-6.0, -18.0, -42.0)
-                pin_lbl = _format_pin_label(dx, "Phalangeal Fracture")
-                pin_detail = f"Cortical fracture localized to phalanges · {cites}"
-            else:
-                pin_pos = (2.0, 8.0, 8.0)
-                pin_lbl = _format_pin_label(dx, "Hand / Metacarpal Fracture")
-                pin_detail = f"Cortical fracture localized to hand/metacarpal skeleton · {cites}"
-            _add_lesion_pin(
-                fig,
-                pos=pin_pos,
-                label=pin_lbl,
-                detail=pin_detail,
-                color="#ff3b5c",
-                radius=8.5,
-                anchor_offset=(78.0, -45.0, 28.0),
-                textposition="top center",
+        # Shift attached wrist/hand bones slightly along with the displaced distal radius fragment (dorsal angulation!)
+        hand_shift = (frag_shift[0] * 0.72, frag_shift[1] * 0.80, frag_shift[2] * 0.72)
+        for key, label, col in (
+            ("carpals", "Carpal Bones (Wrist)", "#f2eadc"),
+            ("metacarpals", "Metacarpal Bones", "#e8e0cf"),
+            ("phalanges", "Phalanges (Digits)", "#e2dac8"),
+        ):
+            if key not in atlas:
+                continue
+            v, f = atlas[key]
+            vd = _transform_fragment(v, pivot=rad_piv, shift_xyz=hand_shift, rx_deg=frag_rx * 0.75, ry_deg=frag_ry * 0.75)
+            _add_part_mesh(fig, vd, f, name=label, color=col, opacity=0.90, hover_text=f"Real Human {label} (BodyParts3D)", specular=0.46)
+
+        # Clean callout pointer aimed directly at the open 3D distal radius cortical break
+        pin_pos = (rad_piv[0] - 2.0, rad_piv[1] - 2.0, rad_piv[2] - 3.5)
+        tip = (pin_pos[0] - 88.0, pin_pos[1] - 35.0, pin_pos[2] + 24.0)
+        fig.add_trace(
+            go.Scatter3d(
+                x=[pin_pos[0], tip[0]], y=[pin_pos[1], tip[1]], z=[pin_pos[2], tip[2]],
+                mode="lines", line=dict(color="#fde047", width=4), hoverinfo="skip", showlegend=False,
             )
-        else:
+        )
+        fig.add_trace(
+            go.Scatter3d(
+                x=[tip[0]], y=[tip[1]], z=[tip[2]],
+                mode="markers+text",
+                marker=dict(size=7, color="#fde047", line=dict(color="#0b1220", width=1.5)),
+                text=[f"  {_format_pin_label(dx, 'Displaced Distal<br>Radius Fracture')}"],
+                textposition="top center",
+                textfont=dict(color="#fef08a", size=12, family="Arial Black"),
+                hoverinfo="text",
+                hovertext=f"<b>Distal Radius Cortical Break</b><br>Dorsally displaced wrist fracture · {cites}",
+                showlegend=False,
+            )
+        )
+    else:
+        part_specs = [
+            ("radius", "Distal Radius", "#ebe4d5", 0.94, "Real Human Distal Radius (BodyParts3D)"),
+            ("ulna", "Distal Ulna", "#ded6c5", 0.92, "Real Human Distal Ulna (BodyParts3D)"),
+            ("carpals", "Carpal Bones (Wrist)", "#f2eadc", 0.90, "Real Human Carpal Bones (BodyParts3D)"),
+            ("metacarpals", "Metacarpal Bones", "#e8e0cf", 0.92, "Real Human Metacarpals 1-5 (BodyParts3D)"),
+            ("phalanges", "Phalanges (Digits)", "#e2dac8", 0.90, "Real Human Phalanges (BodyParts3D)"),
+        ]
+        for key, label, col, opa, hover in part_specs:
+            if key not in atlas:
+                continue
+            v, f = atlas[key]
+            _add_part_mesh(fig, v, f, name=label, color=col, opacity=opa, hover_text=hover, specular=0.48)
+        if ran:
             fig.add_trace(
                 go.Scatter3d(
                     x=[4.0], y=[-18.0], z=[42.0],
@@ -1506,9 +1816,9 @@ def _build_3d_hand_wrist_atlas(manifest: CaseManifest, ctx: dict[str, Any]) -> g
                 )
             )
 
-    title = f"3D Hand, Wrist & Forearm Fracture Map — {manifest.case_id}"
-    sub = f"Real 3D Human Radius, Ulna, Carpals, Metacarpals & Phalanges (BodyParts3D) · Diagnosis: {dx or 'Pending'}"
-    return _apply_medical_layout(fig, title, sub, camera_eye=dict(x=0.35, y=-2.10, z=0.18))
+    title = f"3D Hand, Wrist & Forearm Fracture Model — {manifest.case_id}"
+    sub = f"Real MRI-Segmented Radius, Ulna, Carpals & Phalanges (BodyParts3D) · Diagnosis: {dx or 'Pending'}"
+    return _apply_medical_layout(fig, title, sub, camera_eye=dict(x=-0.55, y=-2.38, z=0.14))
 
 
 # ---------------------------------------------------------------------------
@@ -1575,8 +1885,11 @@ def build_case_3d_figure(
         + " ".join(f"{s.modality} {s.view_or_phase} {s.description}".lower() for s in primary_studies)
     )
 
+    is_osteo_case = any(k in all_hints for k in ("osteopor", "osteopen", "bmd", "t-score", "骨質"))
     if any(k in all_hints for k in ("hand", "wrist", "radius", "ulna", "metacarp", "carpal", "scaphoid", "phalan", "finger", "forearm", "手腕", "手部", "橈骨", "尺骨")) and "XRay" in primary_mods:
         fig = _build_3d_hand_wrist_atlas(manifest, ctx)
+    elif "XRay" in primary_mods and not is_osteo_case and any(k in all_hints for k in ("fractur", "tibia", "fibula", "leg", "shaft", "ankle", "trauma", "骨折", "外傷")):
+        fig = _build_3d_lower_leg_fracture_atlas(manifest, ctx)
     elif "XRay" in primary_mods or any(k in all_hints for k in ("knee", "osteopor", "osteopen", "tibia", "femur", "patella", "fibula", "leg fracture", "膝", "骨質")):
         fig = _build_3d_knee_joint_atlas(manifest, ctx)
     elif primary_mods == {"CXR"}:
