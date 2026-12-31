@@ -140,21 +140,21 @@ def build_static_site(out_dir: Path) -> None:
                 fname = _save_web_img(p, case_img_dir / f"vis_{v_idx:02d}.jpg")
                 visuals.append({"src": f"images/{cid}/{fname}", "caption": item.get("caption", p.name)})
 
-        # Longitudinal diff image (if applicable)
-        longit_img, longit_md = build_longitudinal_comparison(case_dir, manifest, lang="en")
+        # Longitudinal diff image (if applicable) — export both EN and ZH captions
+        longit_img, longit_md_en = build_longitudinal_comparison(case_dir, manifest, lang="en")
+        _, longit_md_zh = build_longitudinal_comparison(case_dir, manifest, lang="zh")
         longit_src = ""
         if longit_img is not None:
             l_name = _save_web_img(longit_img, case_img_dir / "longitudinal_diff.jpg", max_side=1100)
             longit_src = f"images/{cid}/{l_name}"
 
         cite_pct = float((state.get("metrics") or {}).get("citation_grounding_rate", 1.0)) * 100.0
-        sec_md = format_security_audit_markdown(
-            build_security_audit_payload(cid, citation_validity_pct=cite_pct),
-            lang="en",
-        )
+        sec_payload = build_security_audit_payload(cid, citation_validity_pct=cite_pct)
+        sec_md_en = format_security_audit_markdown(sec_payload, lang="en")
+        sec_md_zh = format_security_audit_markdown(sec_payload, lang="zh")
 
-        # Precompute 4 grounded Q&A responses
-        qa_presets = [
+        # Precompute 4 grounded Q&A responses in both English and Traditional Chinese
+        qa_presets_en = [
             {
                 "label": "Why did the agent skip unretrieved views?",
                 "answer": _deterministic_followup_fallback(manifest, cs, "Why did you skip unretrieved views?", zh=False),
@@ -172,22 +172,54 @@ def build_static_site(out_dir: Path) -> None:
                 "answer": _deterministic_followup_fallback(manifest, cs, "Explain in plain language for the patient", zh=False),
             },
         ]
+        qa_presets_zh = [
+            {
+                "label": "為什麼 Agent 跳過了未調閱的歷史影像？",
+                "answer": _deterministic_followup_fallback(manifest, cs, "為什麼跳過未調閱影像", zh=True),
+            },
+            {
+                "label": "請附 [E#] 總結支持診斷的最強證據",
+                "answer": _deterministic_followup_fallback(manifest, cs, "總結最強證據", zh=True),
+            },
+            {
+                "label": "建議安排什麼後續追蹤檢查？",
+                "answer": _deterministic_followup_fallback(manifest, cs, "建議後續追蹤檢查", zh=True),
+            },
+            {
+                "label": "用淺白語言向病人解釋診斷結果",
+                "answer": _deterministic_followup_fallback(manifest, cs, "用淺白語言向病人解釋", zh=True),
+            },
+        ]
 
+        trace_steps = list(state.get("trace_steps") or [])
         payload = {
             "case_id": cid,
             "scenario": _scenario_label(cid),
-            "clinical_md": _format_clinical_summary(manifest, has_trace=True, lang="en"),
-            "retrieval_md": _format_retrieval_status(manifest, retrieved_ids=cs.retrieved_study_ids, lang="en"),
-            "report_blind_md": format_report_markdown(state, blind_mode=True, lang="en"),
-            "report_revealed_md": format_report_markdown(state, blind_mode=False, lang="en"),
-            "advisory_md": _format_advisory_markdown(state, lang="en"),
-            "trace_md": _format_trace_markdown(list(state.get("trace_steps") or []), status_banner="Verified Real 5-Stage Trace", lang="en"),
-            "security_md": sec_md,
+            "en": {
+                "clinical_md": _format_clinical_summary(manifest, has_trace=True, lang="en"),
+                "retrieval_md": _format_retrieval_status(manifest, retrieved_ids=cs.retrieved_study_ids, lang="en"),
+                "report_blind_md": format_report_markdown(state, blind_mode=True, lang="en"),
+                "report_revealed_md": format_report_markdown(state, blind_mode=False, lang="en"),
+                "advisory_md": _format_advisory_markdown(state, lang="en"),
+                "trace_md": _format_trace_markdown(trace_steps, status_banner="Verified Real 5-Stage Trace", lang="en"),
+                "security_md": sec_md_en,
+                "longitudinal_md": longit_md_en,
+                "qa_presets": qa_presets_en,
+            },
+            "zh": {
+                "clinical_md": _format_clinical_summary(manifest, has_trace=True, lang="zh"),
+                "retrieval_md": _format_retrieval_status(manifest, retrieved_ids=cs.retrieved_study_ids, lang="zh"),
+                "report_blind_md": format_report_markdown(state, blind_mode=True, lang="zh"),
+                "report_revealed_md": format_report_markdown(state, blind_mode=False, lang="zh"),
+                "advisory_md": _format_advisory_markdown(state, lang="zh"),
+                "trace_md": _format_trace_markdown(trace_steps, status_banner="已完成已驗證真實 5 階段軌跡回放", lang="zh"),
+                "security_md": sec_md_zh,
+                "longitudinal_md": longit_md_zh,
+                "qa_presets": qa_presets_zh,
+            },
             "specialist_json": json.dumps(state.get("specialist_outputs") or [], indent=2, ensure_ascii=False),
             "visuals": visuals,
             "longitudinal_src": longit_src,
-            "longitudinal_md": longit_md,
-            "qa_presets": qa_presets,
             "fig_3d": _round_floats(json.loads(fig_3d.to_json())),
             "ev_graph": _round_floats(json.loads(ev_graph.to_json())),
         }
@@ -226,24 +258,26 @@ INDEX_HTML = r"""<!DOCTYPE html>
       --link: #0284c7; --code-bg: #f1f5f9;
     }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.55; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.55; transition: background 0.18s ease, color 0.18s ease; }
     .container { max-width: 1440px; margin: 0 auto; padding: 18px 22px 48px; }
     header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 14px; margin-bottom: 16px; }
-    h1 { margin: 0; font-size: 1.45rem; }
-    .subtitle { color: var(--muted); font-size: 0.88rem; margin-top: 4px; }
+    h1 { margin: 0; font-size: 1.42rem; }
+    .subtitle { color: var(--muted); font-size: 0.87rem; margin-top: 4px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .seg-group { display: inline-flex; background: var(--surface2); border: 1px solid var(--border); border-radius: 9px; padding: 2px; gap: 2px; }
+    .seg-btn { background: transparent; color: var(--muted); border: none; border-radius: 7px; padding: 6px 11px; font-size: 0.84rem; font-weight: 600; cursor: pointer; }
+    .seg-btn.active { background: var(--accent); color: #ffffff; }
     .top-tabs, .sub-tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--border); margin-bottom: 14px; flex-wrap: wrap; }
     .tab-btn { background: transparent; color: var(--muted); border: none; border-bottom: 2px solid transparent; padding: 9px 15px; cursor: pointer; font-weight: 600; font-size: 0.92rem; }
     .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
     .controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-bottom: 16px; }
     select, button.ctrl-btn { background: var(--surface2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; font-size: 0.92rem; }
     select { min-width: 340px; flex: 1; }
-    button.primary { background: var(--accent); color: #fff; border: none; font-weight: 600; cursor: pointer; padding: 8px 16px; border-radius: 8px; }
-    button.primary:hover { background: var(--accent-hover); }
     label.toggle { display: inline-flex; align-items: center; gap: 6px; font-size: 0.9rem; cursor: pointer; user-select: none; }
     .grid-2 { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; margin-bottom: 16px; }
     @media (max-width: 980px) { .grid-2 { grid-template-columns: 1fr; } }
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; margin-bottom: 16px; }
-    .card-title { font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin: 0 0 10px; }
+    .card-title { font-size: 0.84rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin: 0 0 10px; }
     .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
     .gallery-item { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; cursor: pointer; }
     .gallery-item img { width: 100%; height: 210px; object-fit: contain; background: #000; display: block; }
@@ -269,65 +303,72 @@ INDEX_HTML = r"""<!DOCTYPE html>
   <div class="container">
     <header>
       <div>
-        <h1>🩺 Multi-Modal, Longitudinal &amp; 3D CT Medical Diagnostic Workstation</h1>
-        <div class="subtitle">Track (9) Interactive Demo · 27 Real Open-Access Cases · 100% On-Premise Open-Weight Architecture (Research Prototype — Not for Clinical Diagnosis)</div>
+        <h1 id="hdrTitle">🩺 Multi-Modal, Longitudinal &amp; 3D CT Medical Diagnostic Workstation</h1>
+        <div id="hdrSub" class="subtitle">Track (9) Interactive Demo · 27 Real Open-Access Cases · 100% On-Premise Open-Weight Architecture (Research Prototype — Not for Clinical Diagnosis)</div>
       </div>
-      <div style="display:flex; gap:10px; align-items:center;">
-        <button id="themeBtn" class="ctrl-btn">☀️ Light Mode</button>
-        <a href="https://github.com/papo1205win-jpg/medcase-agent/tree/pro" target="_blank" style="color:var(--link); font-weight:600; text-decoration:none; font-size:0.9rem;">GitHub Repo ↗</a>
+      <div class="toolbar">
+        <div class="seg-group" aria-label="Language">
+          <button id="langEnBtn" class="seg-btn active">English</button>
+          <button id="langZhBtn" class="seg-btn">繁體中文</button>
+        </div>
+        <div class="seg-group" aria-label="Theme">
+          <button id="themeDarkBtn" class="seg-btn active">🌙 Dark</button>
+          <button id="themeLightBtn" class="seg-btn">☀️ Light</button>
+        </div>
+        <a id="repoLink" href="https://github.com/papo1205win-jpg/medcase-agent/tree/pro" target="_blank" style="color:var(--link); font-weight:600; text-decoration:none; font-size:0.9rem;">GitHub Repo ↗</a>
       </div>
     </header>
 
     <div class="top-tabs">
-      <button class="tab-btn active" data-top="workstation">Interactive 3D &amp; 27-Case Workstation</button>
-      <button class="tab-btn" data-top="benchmark">Track (9) 6-Metric Benchmark Results (27 Cases)</button>
+      <button id="tabWorkstation" class="tab-btn active" data-top="workstation">Interactive 3D &amp; 27-Case Workstation</button>
+      <button id="tabBenchmark" class="tab-btn" data-top="benchmark">Track (9) 6-Metric Benchmark Results (27 Cases)</button>
     </div>
 
     <div id="top-workstation">
       <div class="controls">
-        <label for="caseSelect" style="font-weight:600; font-size:0.9rem;">Case:</label>
+        <label id="caseLbl" for="caseSelect" style="font-weight:600; font-size:0.9rem;">Case:</label>
         <select id="caseSelect"></select>
-        <label class="toggle"><input type="checkbox" id="blindToggle" checked /> Blind Mode (Hide Ground Truth)</label>
+        <label class="toggle"><input type="checkbox" id="blindToggle" checked /> <span id="blindLbl">Blind Mode (Hide Ground Truth)</span></label>
         <span id="statusBadge" style="color:var(--muted); font-size:0.86rem;">Loading...</span>
       </div>
 
       <div class="grid-2">
         <div>
           <div class="card">
-            <div class="card-title">Interactive 3D Organ &amp; Real CT Problem Map (Drag 360° · Scroll Zoom · Click Legend)</div>
+            <div id="title3d" class="card-title">Interactive 3D Organ &amp; Real CT Problem Map (Drag 360° · Scroll Zoom · Click Legend)</div>
             <div id="plot3d" style="width:100%; height:520px;"></div>
           </div>
           <div id="longitCard" class="card hidden">
-            <div class="card-title">Longitudinal Prior vs. Current Progression Diff</div>
+            <div id="titleLongit" class="card-title">Longitudinal Prior vs. Current Progression Diff</div>
             <div id="longitMd" class="md-body" style="margin-bottom:8px;"></div>
             <img id="longitImg" style="width:100%; border-radius:8px; cursor:pointer;" alt="Longitudinal comparison" />
           </div>
         </div>
         <div>
           <div class="card">
-            <div class="card-title">Clinical Summary &amp; On-Demand Study Retrieval</div>
+            <div id="titleClinical" class="card-title">Clinical Summary &amp; On-Demand Study Retrieval</div>
             <div id="clinicalMd" class="md-body"></div>
             <div id="retrievalMd" class="md-body"></div>
           </div>
           <div class="card">
-            <div class="card-title">Retrieved Visual Evidence (Click any scan to enlarge)</div>
+            <div id="titleGallery" class="card-title">Retrieved Visual Evidence (Click any scan to enlarge)</div>
             <div id="gallery" class="gallery"></div>
           </div>
         </div>
       </div>
 
       <div class="card">
-        <div class="card-title">Interactive Cross-Modal Evidence Reasoning Graph (Hover Nodes for Specialist Scores &amp; Findings)</div>
+        <div id="titleEvGraph" class="card-title">Interactive Cross-Modal Evidence Reasoning Graph (Hover Nodes for Specialist Scores &amp; Findings)</div>
         <div id="evGraph" style="width:100%; height:380px;"></div>
       </div>
 
       <div class="card">
         <div class="sub-tabs">
-          <button class="tab-btn active" data-sub="report">Clinical Diagnostic Report</button>
-          <button class="tab-btn" data-sub="trace">5-Stage Agent Reasoning Trace</button>
-          <button class="tab-btn" data-sub="spec">Specialist Model Audit (JSON)</button>
-          <button class="tab-btn" data-sub="security">Privacy &amp; Cybersecurity Audit (HK PDPO)</button>
-          <button class="tab-btn" data-sub="qa">Evidence-Grounded Follow-Up Q&amp;A</button>
+          <button id="subBtnReport" class="tab-btn active" data-sub="report">Clinical Diagnostic Report</button>
+          <button id="subBtnTrace" class="tab-btn" data-sub="trace">5-Stage Agent Reasoning Trace</button>
+          <button id="subBtnSpec" class="tab-btn" data-sub="spec">Specialist Model Audit (JSON)</button>
+          <button id="subBtnSec" class="tab-btn" data-sub="security">Privacy &amp; Cybersecurity Audit (HK PDPO)</button>
+          <button id="subBtnQa" class="tab-btn" data-sub="qa">Evidence-Grounded Follow-Up Q&amp;A</button>
         </div>
         <div id="sub-report" class="md-body">
           <div id="reportMd"></div>
@@ -355,27 +396,119 @@ INDEX_HTML = r"""<!DOCTYPE html>
   </div>
 
   <script>
+    const I18N = {
+      en: {
+        hdrTitle: "🩺 Multi-Modal, Longitudinal & 3D CT Medical Diagnostic Workstation",
+        hdrSub: "Track (9) Interactive Demo · 27 Real Open-Access Cases · 100% On-Premise Open-Weight Architecture (Research Prototype — Not for Clinical Diagnosis)",
+        repoLink: "GitHub Repo ↗",
+        tabWorkstation: "Interactive 3D & 27-Case Workstation",
+        tabBenchmark: "Track (9) 6-Metric Benchmark Results (27 Cases)",
+        caseLbl: "Case:",
+        blindLbl: "Blind Mode (Hide Ground Truth)",
+        title3d: "Interactive 3D Organ & Real CT Problem Map (Drag 360° · Scroll Zoom · Click Legend)",
+        titleLongit: "Longitudinal Prior vs. Current Progression Diff",
+        titleClinical: "Clinical Summary & On-Demand Study Retrieval",
+        titleGallery: "Retrieved Visual Evidence (Click any scan to enlarge)",
+        titleEvGraph: "Interactive Cross-Modal Evidence Reasoning Graph (Hover Nodes for Specialist Scores & Findings)",
+        subBtnReport: "Clinical Diagnostic Report",
+        subBtnTrace: "5-Stage Agent Reasoning Trace",
+        subBtnSpec: "Specialist Model Audit (JSON)",
+        subBtnSec: "Privacy & Cybersecurity Audit (HK PDPO)",
+        subBtnQa: "Evidence-Grounded Follow-Up Q&A",
+        statusPrefix: "Loaded verified 5-stage trace",
+        loading: "Loading...",
+      },
+      zh: {
+        hdrTitle: "🩺 多模態、多時序與 3D CT 病例級醫療診斷工作站",
+        hdrSub: "賽道 (9) 互動演示 · 27 例真實公開臨床病例 · 100% 本地開源架構（僅供競賽與學術研究演示，非醫療診斷依據）",
+        repoLink: "GitHub 程式碼庫 ↗",
+        tabWorkstation: "互動 3D 器官與 27 病例診斷工作站",
+        tabBenchmark: "賽道 (9) 六項指標基準評測結果（27 例）",
+        caseLbl: "選擇病例：",
+        blindLbl: "盲測模式（隱藏真實醫師參考答案）",
+        title3d: "互動 3D 器官與真實 CT 病灶地圖（可 360° 旋轉 · 滾輪縮放 · 點擊圖例切換圖層）",
+        titleLongit: "時序前後對比與病灶變化熱圖（Prior vs. Current）",
+        titleClinical: "臨床摘要與按需影像調閱狀態",
+        titleGallery: "已調閱視覺證據（點擊任意影像放大檢視）",
+        titleEvGraph: "互動跨模態證據推理圖（滑鼠懸停節點查看專科模型機率與發現）",
+        subBtnReport: "病例級臨床診斷報告",
+        subBtnTrace: "5 階段 Agent 推理軌跡",
+        subBtnSpec: "專科視覺模型審計（JSON）",
+        subBtnSec: "隱私與網絡安全審計（香港 PDPO）",
+        subBtnQa: "證據溯源臨床追問 Q&A",
+        statusPrefix: "已載入已驗證 5 階段真實軌跡",
+        loading: "載入中...",
+      }
+    };
+
     let currentData = null;
     let currentTheme = "dark";
+    let currentLang = "en";
+    let currentQaIdx = 0;
 
     function renderMd(el, mdText) {
       el.innerHTML = marked.parse(mdText || "");
     }
 
-    function applyThemeToPlotly(figObj, isLight) {
+    function applyStaticI18n() {
+      const t = I18N[currentLang];
+      document.documentElement.lang = currentLang === "zh" ? "zh-Hant" : "en";
+      Object.entries(t).forEach(([id, txt]) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = txt;
+      });
+      document.getElementById("langEnBtn").classList.toggle("active", currentLang === "en");
+      document.getElementById("langZhBtn").classList.toggle("active", currentLang === "zh");
+    }
+
+    function applyThemeToPlotly(figObj, isLight, is3d) {
       const fig = JSON.parse(JSON.stringify(figObj));
       if (!isLight) return fig;
       fig.layout = fig.layout || {};
       fig.layout.paper_bgcolor = "#ffffff";
       fig.layout.plot_bgcolor = "#f8fafc";
-      if (fig.layout.title && fig.layout.title.font) fig.layout.title.font.color = "#0f172a";
-      if (fig.layout.title && typeof fig.layout.title.text === "string") {
-        fig.layout.title.text = fig.layout.title.text.replaceAll("#94a3b8", "#475569");
+      if (fig.layout.title) {
+        fig.layout.title.font = Object.assign({}, fig.layout.title.font, { color: "#0f172a" });
+        if (typeof fig.layout.title.text === "string") {
+          fig.layout.title.text = fig.layout.title.text.replaceAll("#94a3b8", "#475569").replaceAll("#f8fafc", "#0f172a");
+        }
       }
       if (fig.layout.scene) fig.layout.scene.bgcolor = "#e8eef6";
       if (fig.layout.legend) {
         fig.layout.legend.bgcolor = "rgba(255,255,255,0.92)";
-        if (fig.layout.legend.font) fig.layout.legend.font.color = "#1e293b";
+        fig.layout.legend.bordercolor = "rgba(148,163,184,0.55)";
+        fig.layout.legend.font = Object.assign({}, fig.layout.legend.font, { color: "#1e293b" });
+      }
+      if (Array.isArray(fig.layout.annotations)) {
+        fig.layout.annotations.forEach(a => {
+          if (a.font && (a.font.color === "#cbd5e1" || a.font.color === "#94a3b8" || a.font.color === "#f8fafc")) {
+            a.font.color = "#334155";
+          }
+        });
+      }
+      if (Array.isArray(fig.data)) {
+        fig.data.forEach(tr => {
+          if (is3d && tr.type === "scatter3d") {
+            if (tr.line && String(tr.line.color || "").toLowerCase() === "#fde047") tr.line.color = "#dc2626";
+            if (tr.marker && String(tr.marker.color || "").toLowerCase() === "#fde047") {
+              tr.marker.color = "#dc2626";
+              tr.marker.line = { color: "#ffffff", width: 1.5 };
+            }
+            if (tr.textfont) {
+              const tc = String(tr.textfont.color || "").toLowerCase();
+              if (tc === "#fef08a") tr.textfont.color = "#991b1b";
+              else if (tc === "#86efac") tr.textfont.color = "#15803d";
+            }
+          } else if (!is3d && tr.type === "scatter") {
+            if (tr.textfont) {
+              const tc = String(tr.textfont.color || "").toLowerCase();
+              if (tc === "#f8fafc" || tc === "#e2e8f0" || tc === "#cbd5e1") tr.textfont.color = "#0f172a";
+            }
+            if (tr.line && String(tr.line.color || "").includes("148,163,184")) {
+              tr.line.color = "rgba(71,85,105,0.45)";
+            }
+          }
+        });
       }
       return fig;
     }
@@ -384,14 +517,15 @@ INDEX_HTML = r"""<!DOCTYPE html>
       currentData = data;
       const isLight = currentTheme === "light";
       const blind = document.getElementById("blindToggle").checked;
-      document.getElementById("statusBadge").textContent = `Loaded verified 5-stage trace · ${data.scenario}`;
+      const loc = data[currentLang] || data.en;
+      document.getElementById("statusBadge").textContent = `${I18N[currentLang].statusPrefix} · ${data.scenario}`;
 
-      renderMd(document.getElementById("clinicalMd"), data.clinical_md);
-      renderMd(document.getElementById("retrievalMd"), data.retrieval_md);
-      renderMd(document.getElementById("reportMd"), blind ? data.report_blind_md : data.report_revealed_md);
-      renderMd(document.getElementById("advisoryMd"), data.advisory_md);
-      renderMd(document.getElementById("sub-trace"), data.trace_md);
-      renderMd(document.getElementById("sub-security"), data.security_md);
+      renderMd(document.getElementById("clinicalMd"), loc.clinical_md);
+      renderMd(document.getElementById("retrievalMd"), loc.retrieval_md);
+      renderMd(document.getElementById("reportMd"), blind ? loc.report_blind_md : loc.report_revealed_md);
+      renderMd(document.getElementById("advisoryMd"), loc.advisory_md);
+      renderMd(document.getElementById("sub-trace"), loc.trace_md);
+      renderMd(document.getElementById("sub-security"), loc.security_md);
       document.getElementById("specJson").textContent = data.specialist_json;
 
       // Gallery
@@ -409,10 +543,10 @@ INDEX_HTML = r"""<!DOCTYPE html>
       const lCard = document.getElementById("longitCard");
       if (data.longitudinal_src) {
         lCard.classList.remove("hidden");
-        renderMd(document.getElementById("longitMd"), data.longitudinal_md);
+        renderMd(document.getElementById("longitMd"), loc.longitudinal_md);
         const lImg = document.getElementById("longitImg");
         lImg.src = data.longitudinal_src;
-        lImg.onclick = () => openLightbox(data.longitudinal_src, "Longitudinal Prior vs. Current Progression Diff");
+        lImg.onclick = () => openLightbox(data.longitudinal_src, I18N[currentLang].titleLongit);
       } else {
         lCard.classList.add("hidden");
       }
@@ -420,26 +554,29 @@ INDEX_HTML = r"""<!DOCTYPE html>
       // Q&A presets
       const qaBtns = document.getElementById("qaBtns");
       qaBtns.innerHTML = "";
-      (data.qa_presets || []).forEach((q, idx) => {
+      const presets = loc.qa_presets || [];
+      if (currentQaIdx >= presets.length) currentQaIdx = 0;
+      presets.forEach((q, idx) => {
         const b = document.createElement("button");
         b.className = "qa-btn";
         b.textContent = q.label;
-        b.onclick = () => renderMd(document.getElementById("qaAnswer"), q.answer);
+        b.onclick = () => { currentQaIdx = idx; renderMd(document.getElementById("qaAnswer"), q.answer); };
         qaBtns.appendChild(b);
-        if (idx === 0) renderMd(document.getElementById("qaAnswer"), q.answer);
       });
+      if (presets[currentQaIdx]) renderMd(document.getElementById("qaAnswer"), presets[currentQaIdx].answer);
 
       // Plotly 3D & Evidence Graph
-      const f3d = applyThemeToPlotly(data.fig_3d, isLight);
+      const f3d = applyThemeToPlotly(data.fig_3d, isLight, true);
       Plotly.react("plot3d", f3d.data, f3d.layout, {responsive: true, displaylogo: false});
-      const fev = applyThemeToPlotly(data.ev_graph, isLight);
+      const fev = applyThemeToPlotly(data.ev_graph, isLight, false);
       Plotly.react("evGraph", fev.data, fev.layout, {responsive: true, displaylogo: false});
     }
 
     async function loadCase(cid) {
-      document.getElementById("statusBadge").textContent = `Loading ${cid}...`;
+      document.getElementById("statusBadge").textContent = `${I18N[currentLang].loading} (${cid})`;
       const res = await fetch(`case_data/${cid}.json`);
       const data = await res.json();
+      currentQaIdx = 0;
       renderCase(data);
     }
 
@@ -450,7 +587,7 @@ INDEX_HTML = r"""<!DOCTYPE html>
     }
     document.getElementById("lightbox").onclick = () => document.getElementById("lightbox").classList.add("hidden");
 
-    // Tabs
+    // Top & Sub Tabs
     document.querySelectorAll("[data-top]").forEach(btn => {
       btn.onclick = () => {
         document.querySelectorAll("[data-top]").forEach(b => b.classList.remove("active"));
@@ -471,20 +608,36 @@ INDEX_HTML = r"""<!DOCTYPE html>
       };
     });
 
+    // Blind Mode toggle
     document.getElementById("blindToggle").onchange = () => {
       if (!currentData) return;
       const blind = document.getElementById("blindToggle").checked;
-      renderMd(document.getElementById("reportMd"), blind ? currentData.report_blind_md : currentData.report_revealed_md);
+      const loc = currentData[currentLang] || currentData.en;
+      renderMd(document.getElementById("reportMd"), blind ? loc.report_blind_md : loc.report_revealed_md);
     };
 
-    document.getElementById("themeBtn").onclick = () => {
-      currentTheme = currentTheme === "dark" ? "light" : "dark";
-      document.documentElement.setAttribute("data-theme", currentTheme);
-      document.getElementById("themeBtn").textContent = currentTheme === "dark" ? "☀️ Light Mode" : "🌙 Dark Mode";
+    // Theme switcher (Dark | Light)
+    function setTheme(theme) {
+      currentTheme = theme;
+      document.documentElement.setAttribute("data-theme", theme);
+      document.getElementById("themeDarkBtn").classList.toggle("active", theme === "dark");
+      document.getElementById("themeLightBtn").classList.toggle("active", theme === "light");
       if (currentData) renderCase(currentData);
-    };
+    }
+    document.getElementById("themeDarkBtn").onclick = () => setTheme("dark");
+    document.getElementById("themeLightBtn").onclick = () => setTheme("light");
+
+    // Language switcher (English | 繁體中文)
+    function setLang(lang) {
+      currentLang = lang;
+      applyStaticI18n();
+      if (currentData) renderCase(currentData);
+    }
+    document.getElementById("langEnBtn").onclick = () => setLang("en");
+    document.getElementById("langZhBtn").onclick = () => setLang("zh");
 
     (async function init() {
+      applyStaticI18n();
       const res = await fetch("manifest.json");
       const meta = await res.json();
       renderMd(document.getElementById("benchmarkMd"), meta.benchmark_md);
