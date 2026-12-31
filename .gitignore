@@ -8,6 +8,7 @@ data/raw/
 *.dcm
 *.pt
 !models/knee_osteoporosis_densenet121.pt
+!models/bone_fracture_densenet121.pt
 *.pth
 *.bin
 *.safetensors

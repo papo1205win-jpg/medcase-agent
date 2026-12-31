@@ -72,6 +72,10 @@ def infer_scenario(manifest: CaseManifest) -> str:
         return "Multi-Phase-CT"
     if "CXR" in mods:
         return "Multi-View-CXR"
+    if manifest.case_id.startswith("fracture_"):
+        return "Bone-Fracture-XRay"
+    if manifest.case_id.startswith("knee_"):
+        return "Knee-Osteoporosis-XRay"
     return "Multi-Modal"
 
 

@@ -1,0 +1,45 @@
+{
+  "case_id": "fracture_003",
+  "dataset_source": "FracAtlas Held-Out Multi-View Trauma X-Ray (CC-BY 4.0, IMG0001412 + IMG0002659)",
+  "clinical_context": {
+    "age": 27,
+    "sex": "M",
+    "chief_complaint": "Mild wrist and hand soreness after minor fall during basketball; rule out occult fracture.",
+    "history": "Emergency clinic trauma evaluation following minor hand impact. Two-view (frontal PA and lateral) hand and wrist radiographs obtained to rule out acute cortical fracture or dislocation.",
+    "symptoms": [
+      "mild wrist soreness",
+      "minor hand trauma",
+      "rule out occult fracture"
+    ],
+    "labs_and_vitals": {
+      "Deformity": "None",
+      "Grip": "Mildly tender"
+    }
+  },
+  "studies": [
+    {
+      "study_id": "XRAY_HAND_FRONTAL",
+      "modality": "XRay",
+      "view_or_phase": "frontal_pa",
+      "exam_date": "2026-12-30",
+      "file_path": "xray_01_hand_frontal.png",
+      "num_slices": null,
+      "description": "Current frontal PA hand and wrist trauma radiograph"
+    },
+    {
+      "study_id": "XRAY_HAND_LATERAL",
+      "modality": "XRay",
+      "view_or_phase": "lateral",
+      "exam_date": "2026-12-30",
+      "file_path": "xray_02_hand_lateral.png",
+      "num_slices": null,
+      "description": "Current orthogonal lateral hand and wrist trauma radiograph"
+    }
+  ],
+  "ground_truth_diagnosis": "No acute bone fracture or dislocation identified on frontal and lateral hand/wrist radiographs (Normal cortical alignment)",
+  "reference_report": "Frontal PA and lateral radiographs of the hand and wrist show intact cortical margins across the distal radius, ulna, carpal bones, metacarpals, and phalanges. No acute fracture line, subluxation, or joint space abnormality.",
+  "required_evidence_ids": [
+    "XRAY_HAND_FRONTAL",
+    "XRAY_HAND_LATERAL"
+  ]
+}

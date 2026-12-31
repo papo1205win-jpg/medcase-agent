@@ -1087,8 +1087,14 @@ def _guess_modality(filename: str, hint: str, clinical_hint: str = "") -> tuple[
         return hint, Path(filename).stem
     if low.endswith((".nii", ".nii.gz")) or "ct" in low:
         return "CT", "axial_3d_volume" if low.endswith((".nii", ".nii.gz")) else "axial_ct"
-    if any(k in ctx_low for k in ("knee", "osteo", "bone", "joint", "wrist", "hand", "hip", "ankle", "fracture", "tibia", "femur", "膝", "骨質")):
-        return "XRay", "knee_ap_radiograph" if any(k in ctx_low for k in ("knee", "osteo", "膝")) else "musculoskeletal_xray"
+    if any(k in ctx_low for k in ("knee", "osteo", "bone", "joint", "wrist", "hand", "hip", "ankle", "fracture", "tibia", "femur", "radius", "ulna", "leg", "arm", "shoulder", "finger", "trauma", "膝", "骨質", "骨折", "手")):
+        if any(k in ctx_low for k in ("knee", "osteo", "骨質", "膝")) and "fractur" not in ctx_low and "骨折" not in ctx_low:
+            return "XRay", "knee_ap_radiograph"
+        if any(k in ctx_low for k in ("lat",)):
+            return "XRay", "lateral_trauma_xray"
+        if any(k in ctx_low for k in ("obliq",)):
+            return "XRay", "oblique_trauma_xray"
+        return "XRay", "frontal_trauma_xray"
     if "lat" in low:
         return "CXR", "lateral"
     if "cxr" in low or "chest" in ctx_low or "lung" in ctx_low or "front" in low or "pa" in low:
@@ -1108,7 +1114,7 @@ def _run_cpu_specialist_upload_fallback(
     lang: str = "en",
 ) -> dict[str, Any]:
     """Run real local CPU PyTorch specialists (TorchXRayVision / Knee DenseNet-121 / CT MPR) when Ollama is unavailable."""
-    from tools.specialists import CXRSpecialist, KneeOsteoporosisSpecialist, filter_calibrated_cxr_positives
+    from tools.specialists import BoneFractureSpecialist, CXRSpecialist, KneeOsteoporosisSpecialist, filter_calibrated_cxr_positives
 
     zh = lang == "zh"
     art_dir = tmp_case / "artifacts"
@@ -1206,6 +1212,30 @@ def _run_cpu_specialist_upload_fallback(
             key_findings.append(CitedClaim(statement=obs, evidence_ids=[eid]))
 
         elif s.modality == "XRay":
+            msk_txt = f"{s.study_id} {s.view_or_phase} {manifest.clinical_context.chief_complaint} {manifest.clinical_context.history}".lower()
+            is_osteo_q = any(k in msk_txt for k in ("osteopor", "osteopen", "bmd", "t-score", "bone density", "bone loss", "骨質"))
+            is_frac_q = any(k in msk_txt for k in ("fractur", "trauma", "fall", "injury", "wrist", "hand", "radius", "ulna", "leg", "ankle", "shoulder", "hip", "arm", "finger", "骨折", "外傷"))
+            if is_frac_q and not is_osteo_q:
+                frac = BoneFractureSpecialist(device="cpu")
+                if frac.is_available():
+                    preds, cam = frac.predict_with_cam(fpath, generate_cam=True)
+                    specialists.append({"tool": "BoneFractureNet", "study_id": s.study_id, "results": preds})
+                    if cam is not None:
+                        cam_p = art_dir / f"{s.study_id}_fracture_gradcam.png"
+                        cam.save(cam_p)
+                        visuals.append({"path": str(cam_p), "caption": f"{s.study_id} | Bone Fracture DenseNet-121 Grad-CAM"})
+                    f0 = preds[0]
+                    obs = f"Bone Fracture DenseNet-121 (FracAtlas) screen: {f0['finding']} (p_fracture={f0['fracture_probability']:.2f}, threshold={f0['threshold']:.2f})."
+                    if not top_dx:
+                        top_dx = "Acute Bone Fracture Detected (X-Ray Screening)" if f0["positive"] else "No Acute Bone Fracture Detected (X-Ray Screening)"
+                        top_conf = min(0.95, max(0.62, float(f0["probability"])))
+                    eid = f"E{ev_idx}"
+                    ev_idx += 1
+                    cs.evidence_table.append(EvidenceItem(evidence_id=eid, study_id=s.study_id, modality="XRay", view_or_slice=s.view_or_phase, finding=obs))
+                    cs.tool_logs.append(ToolCallLog(step=step_idx, tool_name="run_fracture_xray_specialist", arguments={"study_id": s.study_id}, summary=obs[:110]))
+                    step_idx += 1
+                    key_findings.append(CitedClaim(statement=obs, evidence_ids=[eid]))
+                    continue
             knee = KneeOsteoporosisSpecialist(device="cpu")
             if knee.is_available():
                 preds, cam = knee.predict_with_cam(fpath, generate_cam=True)

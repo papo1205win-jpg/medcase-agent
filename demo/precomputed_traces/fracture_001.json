@@ -1,0 +1,481 @@
+{
+  "case_dir": "data/cases/fracture_001",
+  "artifacts_dir": "demo/precomputed_traces/fracture_001_artifacts",
+  "manifest": {
+    "case_id": "fracture_001",
+    "dataset_source": "FracAtlas Held-Out Multi-View Trauma X-Ray (CC-BY 4.0, IMG0004209 + IMG0002847)",
+    "clinical_context": {
+      "age": 34,
+      "sex": "M",
+      "chief_complaint": "Acute lower leg pain, swelling, and inability to bear weight after sports impact trauma.",
+      "history": "Emergency trauma presentation following direct impact to the lower leg. Suspected acute tibia/fibula shaft fracture; two-view (frontal AP and lateral) lower-limb radiographs obtained.",
+      "symptoms": [
+        "acute lower leg pain",
+        "localized tenderness",
+        "swelling",
+        "inability to bear weight"
+      ],
+      "labs_and_vitals": {
+        "Neurovascular": "Distal pulses intact",
+        "Pain_Score": "8/10"
+      }
+    },
+    "studies": [
+      {
+        "study_id": "XRAY_LEG_FRONTAL",
+        "modality": "XRay",
+        "view_or_phase": "frontal_ap",
+        "exam_date": "2026-12-28",
+        "file_path": "xray_01_leg_frontal.png",
+        "num_slices": null,
+        "description": "Current frontal AP lower-leg radiograph (trauma evaluation)"
+      },
+      {
+        "study_id": "XRAY_LEG_LATERAL",
+        "modality": "XRay",
+        "view_or_phase": "lateral",
+        "exam_date": "2026-12-28",
+        "file_path": "xray_02_leg_lateral.png",
+        "num_slices": null,
+        "description": "Current orthogonal lateral lower-leg radiograph (trauma evaluation)"
+      },
+      {
+        "study_id": "CXR_ROUTINE_2021",
+        "modality": "CXR",
+        "view_or_phase": "frontal_screening",
+        "exam_date": "2021-08-30",
+        "file_path": "pacs_prior_cxr_2021.png",
+        "num_slices": null,
+        "description": "Historical occupational health chest radiograph (2021-08-30, routine)"
+      }
+    ],
+    "ground_truth_diagnosis": "Acute lower-limb bone fracture (tibia and fibula shaft cortical discontinuity confirmed on frontal and lateral radiographs)",
+    "reference_report": "Frontal AP and lateral radiographs of the lower leg demonstrate an acute transverse/oblique diaphyseal bone fracture of the tibia and fibula with focal cortical disruption and mild displacement.",
+    "required_evidence_ids": [
+      "XRAY_LEG_FRONTAL",
+      "XRAY_LEG_LATERAL"
+    ]
+  },
+  "case_state": {
+    "case_id": "fracture_001",
+    "differentials": [
+      {
+        "diagnosis": "Acute tibia/fibula shaft fracture",
+        "rationale": "The patient's chief complaint and history of trauma suggest a potential fracture. The frontal and lateral views of the lower leg are essential for evaluating the integrity of the tibia and fibula.",
+        "priority": "high",
+        "needed_evidence": [
+          "XRAY_LEG_FRONTAL",
+          "XRAY_LEG_LATERAL"
+        ]
+      }
+    ],
+    "retrieved_study_ids": [
+      "XRAY_LEG_FRONTAL",
+      "XRAY_LEG_LATERAL"
+    ],
+    "evidence_table": [
+      {
+        "evidence_id": "E0",
+        "study_id": "CLINICAL_HISTORY",
+        "modality": "ClinicalNote",
+        "view_or_slice": "patient_history",
+        "finding": "Emergency trauma presentation following direct impact to the lower leg. Suspected acute tibia/fibula shaft fracture; two-view (frontal AP and lateral) lower-limb radiographs obtained.",
+        "supports": [],
+        "contradicts": [],
+        "confidence": 1.0
+      },
+      {
+        "evidence_id": "E1",
+        "study_id": "XRAY_LEG_FRONTAL",
+        "modality": "XRay",
+        "view_or_slice": "BoneFractureNet_DenseNet121",
+        "finding": "Trained FracAtlas Bone Fracture CNN predicted Fractured (p_fracture=0.99 vs threshold 0.53).",
+        "supports": [
+          "Fractured"
+        ],
+        "contradicts": [],
+        "confidence": 0.99
+      },
+      {
+        "evidence_id": "E2",
+        "study_id": "XRAY_LEG_FRONTAL",
+        "modality": "XRay",
+        "view_or_slice": "frontal_ap",
+        "finding": "Displaced lucent fracture lines are observed in the tibia and fibula, indicative of a fracture.",
+        "supports": [
+          "BoneFractureNet",
+          "BiomedCLIP"
+        ],
+        "contradicts": [],
+        "confidence": 0.95
+      },
+      {
+        "evidence_id": "E3",
+        "study_id": "XRAY_LEG_FRONTAL",
+        "modality": "XRay",
+        "view_or_slice": "frontal_ap",
+        "finding": "Soft-tissue swelling is present around the fracture site, consistent with acute trauma.",
+        "supports": [
+          "BoneFractureNet",
+          "BiomedCLIP"
+        ],
+        "contradicts": [],
+        "confidence": 0.9
+      },
+      {
+        "evidence_id": "E4",
+        "study_id": "XRAY_LEG_FRONTAL",
+        "modality": "XRay",
+        "view_or_slice": "frontal_ap",
+        "finding": "Cortical continuity is disrupted, with evidence of angulation and displacement of the fracture fragments.",
+        "supports": [
+          "BoneFractureNet",
+          "BiomedCLIP"
+        ],
+        "contradicts": [],
+        "confidence": 0.9
+      },
+      {
+        "evidence_id": "E5",
+        "study_id": "XRAY_LEG_LATERAL",
+        "modality": "XRay",
+        "view_or_slice": "BoneFractureNet_DenseNet121",
+        "finding": "Trained FracAtlas Bone Fracture CNN predicted Fractured (p_fracture=1.00 vs threshold 0.53).",
+        "supports": [
+          "Fractured"
+        ],
+        "contradicts": [],
+        "confidence": 1.0
+      },
+      {
+        "evidence_id": "E6",
+        "study_id": "XRAY_LEG_LATERAL",
+        "modality": "XRay",
+        "view_or_slice": "lateral",
+        "finding": "Displaced fracture line visible in the tibia and fibula shafts",
+        "supports": [
+          "BoneFractureNet",
+          "BiomedCLIP"
+        ],
+        "contradicts": [],
+        "confidence": 0.82
+      },
+      {
+        "evidence_id": "E7",
+        "study_id": "XRAY_LEG_LATERAL",
+        "modality": "XRay",
+        "view_or_slice": "lateral",
+        "finding": "Soft-tissue swelling present around the fracture site",
+        "supports": [
+          "BoneFractureNet",
+          "BiomedCLIP"
+        ],
+        "contradicts": [],
+        "confidence": 0.82
+      },
+      {
+        "evidence_id": "E8",
+        "study_id": "XRAY_LEG_LATERAL",
+        "modality": "XRay",
+        "view_or_slice": "lateral",
+        "finding": "Cortical continuity disrupted",
+        "supports": [
+          "BoneFractureNet",
+          "BiomedCLIP"
+        ],
+        "contradicts": [],
+        "confidence": 0.82
+      }
+    ],
+    "tool_logs": [
+      {
+        "step": 1,
+        "tool_name": "list_patient_studies",
+        "arguments": {},
+        "images_loaded": 0,
+        "latency_ms": 0.0,
+        "summary": "Listed 3 studies"
+      },
+      {
+        "step": 2,
+        "tool_name": "fetch_image_view",
+        "arguments": {
+          "study_id": "XRAY_LEG_FRONTAL"
+        },
+        "images_loaded": 1,
+        "latency_ms": 34.8,
+        "summary": "Loaded XRay (frontal_ap)"
+      },
+      {
+        "step": 3,
+        "tool_name": "run_fracture_xray_specialist",
+        "arguments": {
+          "study_id": "XRAY_LEG_FRONTAL"
+        },
+        "images_loaded": 0,
+        "latency_ms": 30693.5,
+        "summary": "BoneFractureNet: Fractured (p_frac=0.99, th=0.53)"
+      },
+      {
+        "step": 4,
+        "tool_name": "run_multimodal_specialist",
+        "arguments": {
+          "study_id": "XRAY_LEG_FRONTAL",
+          "candidates": 1
+        },
+        "images_loaded": 0,
+        "latency_ms": 48291.0,
+        "summary": "BiomedCLIP differential match: Acute tibia/fibula shaft fracture=0.89, Normal / No Abnormality=0.11"
+      },
+      {
+        "step": 5,
+        "tool_name": "fetch_image_view",
+        "arguments": {
+          "study_id": "XRAY_LEG_LATERAL"
+        },
+        "images_loaded": 1,
+        "latency_ms": 8.2,
+        "summary": "Loaded XRay (lateral)"
+      },
+      {
+        "step": 6,
+        "tool_name": "run_fracture_xray_specialist",
+        "arguments": {
+          "study_id": "XRAY_LEG_LATERAL"
+        },
+        "images_loaded": 0,
+        "latency_ms": 3417.7,
+        "summary": "BoneFractureNet: Fractured (p_frac=1.00, th=0.53)"
+      },
+      {
+        "step": 7,
+        "tool_name": "run_multimodal_specialist",
+        "arguments": {
+          "study_id": "XRAY_LEG_LATERAL",
+          "candidates": 1
+        },
+        "images_loaded": 0,
+        "latency_ms": 30220.9,
+        "summary": "BiomedCLIP differential match: Acute tibia/fibula shaft fracture=0.82, Normal / No Abnormality=0.18"
+      }
+    ],
+    "unresolved_conflicts": [],
+    "tool_rounds_used": 2,
+    "total_images_loaded": 2,
+    "total_prompt_tokens": 8109,
+    "total_completion_tokens": 1380,
+    "final_report": {
+      "primary_diagnosis": "Acute tibia/fibula shaft fracture",
+      "differential_diagnoses": [
+        "Normal / No Abnormality"
+      ],
+      "clinical_indication": "Emergency trauma presentation following direct impact to the lower leg",
+      "comparison": "The findings from the two-view radiographs are consistent with an acute tibia/fibula shaft fracture",
+      "findings": [
+        {
+          "statement": "Displaced lucent fracture lines are observed in the tibia and fibula, indicative of a fracture.",
+          "evidence_ids": [
+            "E2"
+          ]
+        },
+        {
+          "statement": "Soft-tissue swelling is present around the fracture site, consistent with acute trauma.",
+          "evidence_ids": [
+            "E3"
+          ]
+        },
+        {
+          "statement": "Cortical continuity is disrupted, with evidence of angulation and displacement of the fracture fragments.",
+          "evidence_ids": [
+            "E4"
+          ]
+        }
+      ],
+      "impression": [
+        {
+          "statement": "The radiographs show evidence of a displaced fracture in the tibia and fibula, with associated soft-tissue swelling.",
+          "evidence_ids": [
+            "E1",
+            "E2"
+          ]
+        },
+        {
+          "statement": "The fracture is consistent with an acute tibia/fibula shaft fracture.",
+          "evidence_ids": [
+            "E1",
+            "E2"
+          ]
+        }
+      ],
+      "cross_modal_consistency_notes": "The findings from the two-view radiographs are consistent with an acute tibia/fibula shaft fracture. The specialist outputs also support the presence of a fracture with high probabilities.",
+      "confidence": 0.82,
+      "doctor_consultation": {
+        "required": true,
+        "alert_level": "review_recommended",
+        "conflict_summary": "Clinically actionable abnormality identified (confidence 82%) — attending review & sign-off recommended.",
+        "recommended_next_exams": [
+          "Dual-energy X-ray absorptiometry (DEXA) BMD T-score confirmation, serum Calcium/Vitamin D/PTH panel, and FRAX 10-year fracture risk scoring"
+        ],
+        "questions_for_doctor": [
+          "Does the patient meet criteria for antiresorptive therapy (e.g., bisphosphonate) and Calcium/Vitamin D supplementation?"
+        ]
+      }
+    }
+  },
+  "catalog": [
+    {
+      "study_id": "XRAY_LEG_FRONTAL",
+      "modality": "XRay",
+      "view_or_phase": "frontal_ap",
+      "exam_date": "2026-12-28",
+      "num_slices": null,
+      "description": "Current frontal AP lower-leg radiograph (trauma evaluation)"
+    },
+    {
+      "study_id": "XRAY_LEG_LATERAL",
+      "modality": "XRay",
+      "view_or_phase": "lateral",
+      "exam_date": "2026-12-28",
+      "num_slices": null,
+      "description": "Current orthogonal lateral lower-leg radiograph (trauma evaluation)"
+    },
+    {
+      "study_id": "CXR_ROUTINE_2021",
+      "modality": "CXR",
+      "view_or_phase": "frontal_screening",
+      "exam_date": "2021-08-30",
+      "num_slices": null,
+      "description": "Historical occupational health chest radiograph (2021-08-30, routine)"
+    }
+  ],
+  "planned_actions": [],
+  "retrieved_visuals": [
+    {
+      "path": "demo/precomputed_traces/fracture_001_artifacts/r1_XRAY_LEG_FRONTAL.png",
+      "caption": "R1 | XRAY_LEG_FRONTAL (XRay: frontal_ap)",
+      "study_id": "XRAY_LEG_FRONTAL"
+    },
+    {
+      "path": "demo/precomputed_traces/fracture_001_artifacts/r1_XRAY_LEG_FRONTAL_fracture_gradcam.png",
+      "caption": "R1 | XRAY_LEG_FRONTAL Fracture Grad-CAM: Fractured (p_frac=0.99)",
+      "study_id": "XRAY_LEG_FRONTAL"
+    },
+    {
+      "path": "demo/precomputed_traces/fracture_001_artifacts/r2_XRAY_LEG_LATERAL.png",
+      "caption": "R2 | XRAY_LEG_LATERAL (XRay: lateral)",
+      "study_id": "XRAY_LEG_LATERAL"
+    },
+    {
+      "path": "demo/precomputed_traces/fracture_001_artifacts/r2_XRAY_LEG_LATERAL_fracture_gradcam.png",
+      "caption": "R2 | XRAY_LEG_LATERAL Fracture Grad-CAM: Fractured (p_frac=1.00)",
+      "study_id": "XRAY_LEG_LATERAL"
+    }
+  ],
+  "specialist_outputs": [
+    {
+      "round": 1,
+      "tool": "BoneFractureNet",
+      "study_id": "XRAY_LEG_FRONTAL",
+      "results": [
+        {
+          "finding": "Fractured",
+          "probability": 0.9945,
+          "fracture_probability": 0.9945,
+          "threshold": 0.525,
+          "positive": true
+        },
+        {
+          "finding": "No Fracture",
+          "probability": 0.0055,
+          "fracture_probability": 0.9945,
+          "threshold": 0.525,
+          "positive": false
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "tool": "BiomedCLIP-Differential",
+      "study_id": "XRAY_LEG_FRONTAL",
+      "results": [
+        {
+          "diagnosis": "Acute tibia/fibula shaft fracture",
+          "probability": 0.8892,
+          "similarity": 0.4763
+        },
+        {
+          "diagnosis": "Normal / No Abnormality",
+          "probability": 0.1108,
+          "similarity": 0.3375
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "tool": "BoneFractureNet",
+      "study_id": "XRAY_LEG_LATERAL",
+      "results": [
+        {
+          "finding": "Fractured",
+          "probability": 0.9957,
+          "fracture_probability": 0.9957,
+          "threshold": 0.525,
+          "positive": true
+        },
+        {
+          "finding": "No Fracture",
+          "probability": 0.0043,
+          "fracture_probability": 0.9957,
+          "threshold": 0.525,
+          "positive": false
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "tool": "BiomedCLIP-Differential",
+      "study_id": "XRAY_LEG_LATERAL",
+      "results": [
+        {
+          "diagnosis": "Acute tibia/fibula shaft fracture",
+          "probability": 0.8203,
+          "similarity": 0.4249
+        },
+        {
+          "diagnosis": "Normal / No Abnormality",
+          "probability": 0.1797,
+          "similarity": 0.3236
+        }
+      ]
+    }
+  ],
+  "trace_steps": [
+    "### Stage 1: Triage & Differential Planning *(0 images loaded, 16494 ms)*\n**Initial Differentials:**\n  - **Acute tibia/fibula shaft fracture** (*high*): The patient's chief complaint and history of trauma suggest a potential fracture. The frontal and lateral views of the lower leg are essential for evaluating the integrity of the tibia and fibula.\n\n**Planned Round 1 Actions:** `fetch_image_view(XRAY_LEG_FRONTAL)`",
+    "### Stage 2 (Round 1): On-Demand Retrieval & Evidence Extraction\n**Tools Invoked:**\n- `fetch_image_view(XRAY_LEG_FRONTAL)` → loaded XRay (frontal_ap)\n- `run_fracture_xray_specialist(XRAY_LEG_FRONTAL)` → Fractured (p_fracture=0.99, calibrated threshold=0.53) *(+ Fracture Grad-CAM saved)*\n- `run_multimodal_specialist(XRAY_LEG_FRONTAL)` → Acute tibia/fibula shaft fracture: 0.89, Normal / No Abnormality: 0.11\n\n**Structured Evidence Logged:**\n  - **`[E2]`** (XRAY_LEG_FRONTAL / frontal_ap): Displaced lucent fracture lines are observed in the tibia and fibula, indicative of a fracture.\n  - **`[E3]`** (XRAY_LEG_FRONTAL / frontal_ap): Soft-tissue swelling is present around the fracture site, consistent with acute trauma.\n  - **`[E4]`** (XRAY_LEG_FRONTAL / frontal_ap): Cortical continuity is disrupted, with evidence of angulation and displacement of the fracture fragments.",
+    "### Stage 3 (After Round 1): Cross-Modal Verifier\n- **Consistency:** The clinical history, imaging findings, and specialist outputs are consistent with an acute tibia/fibula shaft fracture. The presence of displaced lucent fracture lines, soft-tissue swelling, and disrupted cortical continuity are supported by the X-ray findings and the high probability scores from both BoneFractureNet and BiomedCLIP-Differential.\n- **Conflicts Flagged:** None\n- **Decision:** **ESCALATE → `fetch_image_view(XRAY_LEG_LATERAL)`** — Orthogonal trauma projection `XRAY_LEG_LATERAL` (lateral) available — escalating for standard 2-view fracture verification.",
+    "### Stage 2 (Round 2): On-Demand Retrieval & Evidence Extraction\n**Tools Invoked:**\n- `fetch_image_view(XRAY_LEG_LATERAL)` → loaded XRay (lateral)\n- `run_fracture_xray_specialist(XRAY_LEG_LATERAL)` → Fractured (p_fracture=1.00, calibrated threshold=0.53) *(+ Fracture Grad-CAM saved)*\n- `run_multimodal_specialist(XRAY_LEG_LATERAL)` → Acute tibia/fibula shaft fracture: 0.82, Normal / No Abnormality: 0.18\n\n**Structured Evidence Logged:**\n  - **`[E6]`** (XRAY_LEG_LATERAL / lateral): Displaced fracture line visible in the tibia and fibula shafts\n  - **`[E7]`** (XRAY_LEG_LATERAL / lateral): Soft-tissue swelling present around the fracture site\n  - **`[E8]`** (XRAY_LEG_LATERAL / lateral): Cortical continuity disrupted",
+    "### Stage 3 (After Round 2): Cross-Modal Verifier\n- **Consistency:** The evidence from the X-ray images and specialist outputs is consistent with a suspected acute tibia/fibula shaft fracture. The findings of displaced fracture lines, soft-tissue swelling, and disrupted cortical continuity are supported by both the BoneFractureNet and BiomedCLIP-Differential tools. The clinical history and symptoms align with the imaging findings.\n- **Conflicts Flagged:** None\n- **Decision:** **STOP & SYNTHESIZE (sufficient cross-modal evidence)** — The primary diagnosis of an acute tibia/fibula shaft fracture is clear and consistent with the evidence gathered so far. No new modality or orthogonal view is needed to confirm the diagnosis.",
+    "### Stage 4: Grounded Report Synthesis *(6137 ms)*\n- Synthesized `3` cited finding claims and `2` impression claims.",
+    "### Stage 5: Grounding Guardrail & Efficiency Audit\n- **Studies Retrieved:** `2/3` | **Images Loaded:** `2` | **Tool Calls:** `7`\n- **Citation Grounding:** `100%` → `100%` (`0` repaired)\n- **Retrieval Precision / Recall:** `1.00` / `1.00`"
+  ],
+  "needs_followup": false,
+  "max_tool_rounds": 4,
+  "max_images": 8,
+  "language": "en",
+  "metrics": {
+    "tool_calls": 7,
+    "tool_rounds": 2,
+    "images_loaded": 2,
+    "total_tokens": 9489,
+    "tool_latency_ms": 112666.1,
+    "retrieval_precision": 1.0,
+    "retrieval_recall": 1.0,
+    "retrieval_f1": 1.0,
+    "pre_guardrail_grounding_rate": 1.0,
+    "citation_grounding_rate": 1.0,
+    "total_claims": 5,
+    "citations_repaired": 0,
+    "studies_retrieved": 2,
+    "studies_available": 3
+  }
+}

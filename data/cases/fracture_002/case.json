@@ -1,0 +1,55 @@
+{
+  "case_id": "fracture_002",
+  "dataset_source": "FracAtlas Held-Out Multi-View Trauma X-Ray (CC-BY 4.0, IMG0003171 + IMG0001571)",
+  "clinical_context": {
+    "age": 48,
+    "sex": "F",
+    "chief_complaint": "Acute wrist pain, focal dorsal swelling, and limited range of motion after fall on outstretched hand (FOOSH).",
+    "history": "Patient slipped and fell onto an outstretched hand. Point tenderness over the distal radius and wrist joint; PA frontal and lateral wrist/hand trauma radiographs obtained to confirm and characterize fracture.",
+    "symptoms": [
+      "acute wrist pain",
+      "dorsal swelling",
+      "FOOSH trauma",
+      "painful wrist extension"
+    ],
+    "labs_and_vitals": {
+      "Mechanism": "Fall on outstretched hand (FOOSH)",
+      "Capillary_Refill": "<2s"
+    }
+  },
+  "studies": [
+    {
+      "study_id": "XRAY_WRIST_FRONTAL",
+      "modality": "XRay",
+      "view_or_phase": "frontal_pa",
+      "exam_date": "2026-12-29",
+      "file_path": "xray_01_wrist_frontal.png",
+      "num_slices": null,
+      "description": "Current frontal PA wrist and hand trauma radiograph"
+    },
+    {
+      "study_id": "XRAY_WRIST_LATERAL",
+      "modality": "XRay",
+      "view_or_phase": "lateral",
+      "exam_date": "2026-12-29",
+      "file_path": "xray_02_wrist_lateral.png",
+      "num_slices": null,
+      "description": "Current orthogonal lateral wrist and forearm trauma radiograph"
+    },
+    {
+      "study_id": "CT_SINUS_2021",
+      "modality": "CT",
+      "view_or_phase": "coronal_sinus",
+      "exam_date": "2021-05-14",
+      "file_path": "pacs_prior_sinus_ct_2021.png",
+      "num_slices": null,
+      "description": "Historical outpatient paranasal sinus CT for allergic rhinitis (2021-05-14)"
+    }
+  ],
+  "ground_truth_diagnosis": "Acute wrist / distal radius bone fracture confirmed on two-view PA and lateral radiographs",
+  "reference_report": "PA and lateral trauma radiographs of the wrist and hand demonstrate an acute distal radius / wrist fracture with cortical disruption and surrounding soft-tissue swelling.",
+  "required_evidence_ids": [
+    "XRAY_WRIST_FRONTAL",
+    "XRAY_WRIST_LATERAL"
+  ]
+}

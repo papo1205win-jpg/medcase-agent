@@ -1308,11 +1308,15 @@ def _build_3d_knee_joint_atlas(manifest: CaseManifest, ctx: dict[str, Any]) -> g
     if atlas is None:
         return _apply_medical_layout(go.Figure(), f"3D Knee Joint — {manifest.case_id}", "Knee 3D atlas unavailable")
 
-    is_osteo = ran and _has_positive_mention(txt, ("osteoporosis", "severe bone loss", "骨質疏鬆"))
-    is_penia = ran and not is_osteo and _has_positive_mention(txt, ("osteopenia", "low bmd", "low bone", "骨質減少"))
-    is_oa_or_fx = ran and _has_positive_mention(txt, ("osteoarthritis", "narrowing", "fracture", "osteophyte", "骨折"))
+    is_fracture_case = any(
+        k in (manifest.case_id.lower() + " " + manifest.clinical_context.chief_complaint.lower() + " " + txt)
+        for k in ("fractur", "trauma", "fall", "injury", "tibia", "fibula", "leg", "骨折", "外傷")
+    ) and not any(k in (manifest.clinical_context.chief_complaint.lower() + " " + manifest.case_id.lower()) for k in ("osteo", "bmd", "骨質"))
+    is_osteo = ran and not is_fracture_case and _has_positive_mention(txt, ("osteoporosis", "severe bone loss", "骨質疏鬆"))
+    is_penia = ran and not is_fracture_case and not is_osteo and _has_positive_mention(txt, ("osteopenia", "low bmd", "low bone", "骨質減少"))
+    is_oa_or_fx = ran and _has_positive_mention(txt, ("fractur", "cortical break", "displac", "osteoarthritis", "narrowing", "osteophyte", "骨折"))
 
-    bmd_hex = "#ef4444" if is_osteo else ("#f59e0b" if is_penia else ("#fb923c" if is_oa_or_fx else None))
+    bmd_hex = "#ef4444" if (is_osteo or (is_fracture_case and is_oa_or_fx)) else ("#f59e0b" if is_penia else ("#fb923c" if is_oa_or_fx else None))
 
     # 1. Real Distal Femur (smooth trabecular BMD shading across femoral condyles when abnormal!)
     if "femur" in atlas:
@@ -1392,11 +1396,11 @@ def _build_3d_knee_joint_atlas(manifest: CaseManifest, ctx: dict[str, Any]) -> g
         elif is_oa_or_fx:
             _add_lesion_pin(
                 fig,
-                pos=(12.0, -14.0, 2.0),
-                label=_format_pin_label(dx, "Joint / Cortical Finding"),
-                detail=f"Localized knee joint/cortical finding · {cites}",
-                color="#fb923c",
-                radius=9.0,
+                pos=(10.0, -14.0, -28.0 if is_fracture_case else 2.0),
+                label=_format_pin_label(dx, "Cortical Bone Fracture" if is_fracture_case else "Joint / Cortical Finding"),
+                detail=f"{'Localized lower-limb cortical fracture' if is_fracture_case else 'Localized knee joint/cortical finding'} · {cites}",
+                color="#ff3b5c" if is_fracture_case else "#fb923c",
+                radius=9.5 if is_fracture_case else 9.0,
                 anchor_offset=(82.0, -35.0, 44.0),
                 textposition="top center",
             )
@@ -1405,19 +1409,106 @@ def _build_3d_knee_joint_atlas(manifest: CaseManifest, ctx: dict[str, Any]) -> g
                 go.Scatter3d(
                     x=[4.0], y=[-42.0], z=[24.0],
                     mode="markers+text",
-                    name="Normal Knee BMD",
+                    name="Intact Cortical Bone" if is_fracture_case else "Normal Knee BMD",
                     marker=dict(size=9, color="#22c55e", line=dict(color="#ffffff", width=2)),
-                    text=["<b>Normal Bone Density</b>"],
+                    text=["<b>No Acute Fracture Identified</b>" if is_fracture_case else "<b>Normal Bone Density</b>"],
                     textposition="top center",
                     textfont=dict(size=12, color="#86efac"),
                     hoverinfo="text",
-                    hovertext=f"No osteoporosis or fracture identified · {cites}",
+                    hovertext=f"{'No cortical fracture line identified' if is_fracture_case else 'No osteoporosis or fracture identified'} · {cites}",
                 )
             )
 
-    title = f"3D Knee Joint & Bone Density Map — {manifest.case_id}"
-    sub = f"Real 3D Human Femur, Tibia, Fibula & Patella (BodyParts3D) · Diagnosis: {dx or 'Pending'}"
+    if is_fracture_case:
+        title = f"3D Lower-Limb / Tibia-Fibula Fracture Map — {manifest.case_id}"
+        sub = f"Real 3D Human Femur, Tibia, Fibula & Patella (BodyParts3D) · Diagnosis: {dx or 'Pending'}"
+    else:
+        title = f"3D Knee Joint & Bone Density Map — {manifest.case_id}"
+        sub = f"Real 3D Human Femur, Tibia, Fibula & Patella (BodyParts3D) · Diagnosis: {dx or 'Pending'}"
     return _apply_medical_layout(fig, title, sub, camera_eye=dict(x=-0.95, y=-1.95, z=0.18))
+
+
+# ---------------------------------------------------------------------------
+# Mode 5: Real 3D Hand, Wrist, Radius & Ulna Atlas (BodyParts3D — Fracture X-Rays)
+# ---------------------------------------------------------------------------
+def _build_3d_hand_wrist_atlas(manifest: CaseManifest, ctx: dict[str, Any]) -> go.Figure:
+    fig = go.Figure()
+    txt = ctx["full_text"]
+    ran = ctx["ran"]
+    dx = ctx["dx"] or ""
+    cites = ctx["citations"] or "[XRay]"
+
+    atlas = _load_anatomy_atlas("hand_wrist")
+    if atlas is None:
+        return _apply_medical_layout(go.Figure(), f"3D Hand & Wrist — {manifest.case_id}", "Hand/Wrist 3D atlas unavailable")
+
+    is_fracture = ran and _has_positive_mention(txt, ("fractur", "displac", "cortical break", "colles", "scaphoid", "metacarp", "phalan", "骨折"))
+    is_radius_ulna = any(k in txt for k in ("radius", "ulna", "wrist", "colles", "forearm", "橈骨", "尺骨", "手腕"))
+    is_finger = any(k in txt for k in ("phalan", "finger", "thumb", "digit", "指骨"))
+
+    part_specs = [
+        ("radius", "Distal Radius", "#ebe4d5", 0.94, "Real Human Distal Radius (BodyParts3D)"),
+        ("ulna", "Distal Ulna", "#ded6c5", 0.92, "Real Human Distal Ulna (BodyParts3D)"),
+        ("carpals", "Carpal Bones (Wrist)", "#f2eadc", 0.90, "Real Human Carpal Bones (BodyParts3D)"),
+        ("metacarpals", "Metacarpal Bones", "#e8e0cf", 0.92, "Real Human Metacarpals 1-5 (BodyParts3D)"),
+        ("phalanges", "Phalanges (Digits)", "#e2dac8", 0.90, "Real Human Phalanges (BodyParts3D)"),
+    ]
+    for key, label, col, opa, hover in part_specs:
+        if key not in atlas:
+            continue
+        v, f = atlas[key]
+        part_col = col
+        if is_fracture:
+            if key == "radius" and is_radius_ulna:
+                part_col = "#f87171"
+            elif key == "phalanges" and is_finger:
+                part_col = "#f87171"
+            elif key == "metacarpals" and not is_radius_ulna and not is_finger:
+                part_col = "#f87171"
+        _add_part_mesh(fig, v, f, name=label, color=part_col, opacity=opa, hover_text=hover, specular=0.48)
+
+    if ran:
+        if is_fracture:
+            if is_radius_ulna:
+                pin_pos = (4.0, 26.0, 68.0)
+                pin_lbl = _format_pin_label(dx, "Distal Radius / Wrist Fracture")
+                pin_detail = f"Cortical discontinuity localized to distal radius/wrist · {cites}"
+            elif is_finger:
+                pin_pos = (-6.0, -18.0, -42.0)
+                pin_lbl = _format_pin_label(dx, "Phalangeal Fracture")
+                pin_detail = f"Cortical fracture localized to phalanges · {cites}"
+            else:
+                pin_pos = (2.0, 8.0, 8.0)
+                pin_lbl = _format_pin_label(dx, "Hand / Metacarpal Fracture")
+                pin_detail = f"Cortical fracture localized to hand/metacarpal skeleton · {cites}"
+            _add_lesion_pin(
+                fig,
+                pos=pin_pos,
+                label=pin_lbl,
+                detail=pin_detail,
+                color="#ff3b5c",
+                radius=8.5,
+                anchor_offset=(78.0, -45.0, 28.0),
+                textposition="top center",
+            )
+        else:
+            fig.add_trace(
+                go.Scatter3d(
+                    x=[4.0], y=[-18.0], z=[42.0],
+                    mode="markers+text",
+                    name="Intact Cortical Alignment",
+                    marker=dict(size=9, color="#22c55e", line=dict(color="#ffffff", width=2)),
+                    text=["<b>No Acute Fracture Identified</b>"],
+                    textposition="top center",
+                    textfont=dict(size=12, color="#86efac"),
+                    hoverinfo="text",
+                    hovertext=f"Cortical margins intact across hand & wrist · {cites}",
+                )
+            )
+
+    title = f"3D Hand, Wrist & Forearm Fracture Map — {manifest.case_id}"
+    sub = f"Real 3D Human Radius, Ulna, Carpals, Metacarpals & Phalanges (BodyParts3D) · Diagnosis: {dx or 'Pending'}"
+    return _apply_medical_layout(fig, title, sub, camera_eye=dict(x=0.35, y=-2.10, z=0.18))
 
 
 # ---------------------------------------------------------------------------
@@ -1484,7 +1575,9 @@ def build_case_3d_figure(
         + " ".join(f"{s.modality} {s.view_or_phase} {s.description}".lower() for s in primary_studies)
     )
 
-    if "XRay" in primary_mods or any(k in all_hints for k in ("knee", "osteopor", "osteopen", "tibia", "femur", "patella", "膝", "骨質")):
+    if any(k in all_hints for k in ("hand", "wrist", "radius", "ulna", "metacarp", "carpal", "scaphoid", "phalan", "finger", "forearm", "手腕", "手部", "橈骨", "尺骨")) and "XRay" in primary_mods:
+        fig = _build_3d_hand_wrist_atlas(manifest, ctx)
+    elif "XRay" in primary_mods or any(k in all_hints for k in ("knee", "osteopor", "osteopen", "tibia", "femur", "patella", "fibula", "leg fracture", "膝", "骨質")):
         fig = _build_3d_knee_joint_atlas(manifest, ctx)
     elif primary_mods == {"CXR"}:
         fig = _build_3d_thorax_real_anatomy(manifest, ctx)

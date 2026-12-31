@@ -389,10 +389,49 @@ class MedCaseNodes:
                     round_images.append((sid, study.modality, study.view_or_phase, img))
                     round_log_lines.append(f"- `fetch_image_view({sid})` → loaded {study.modality} ({study.view_or_phase})")
 
-                    # Musculoskeletal / Knee X-Ray specialist grounding: run trained KneeOsteoporosisNet (+ Grad-CAM)
+                    # Musculoskeletal X-Ray specialist grounding: route Fracture/Trauma -> BoneFractureNet, Knee BMD -> KneeOsteoporosisNet
                     if study.modality == "XRay":
-                        knee_hints = f"{study.study_id} {study.view_or_phase} {study.description} {manifest.clinical_context.chief_complaint} {manifest.clinical_context.history}".lower()
-                        if any(k in knee_hints for k in ("knee", "osteo", "bmd", "t-score", "joint", "tibia", "femur", "膝", "骨質")):
+                        msk_hints = f"{study.study_id} {study.view_or_phase} {study.description} {manifest.clinical_context.chief_complaint} {manifest.clinical_context.history}".lower()
+                        is_osteoporosis_query = any(k in msk_hints for k in ("osteopor", "osteopen", "bmd", "t-score", "bone density", "bone loss", "骨質"))
+                        is_fracture_query = any(k in msk_hints for k in ("fractur", "trauma", "fall", "injury", "wrist", "hand", "radius", "ulna", "leg", "ankle", "shoulder", "hip", "arm", "forearm", "phalan", "metacarp", "swelling", "deformity", "骨折", "外傷"))
+                        if is_fracture_query and not is_osteoporosis_query:
+                            f_preds, f_cam = registry.run_fracture_xray_specialist(sid, return_cam=True)
+                            if f_preds:
+                                f0 = f_preds[0]
+                                specialist_outputs.append(
+                                    {
+                                        "round": round_num,
+                                        "tool": "BoneFractureNet",
+                                        "study_id": sid,
+                                        "results": f_preds,
+                                    }
+                                )
+                                if f_cam is not None:
+                                    f_cam_path = artifacts_dir / f"r{round_num}_{sid}_fracture_gradcam.png"
+                                    f_cam.save(f_cam_path)
+                                    retrieved_visuals.append(
+                                        {
+                                            "path": str(f_cam_path),
+                                            "caption": f"R{round_num} | {sid} Fracture Grad-CAM: {f0['finding']} (p_frac={f0['fracture_probability']:.2f})",
+                                            "study_id": sid,
+                                        }
+                                    )
+                                f_fmt = f"{f0['finding']} (p_fracture={f0['fracture_probability']:.2f}, calibrated threshold={f0['threshold']:.2f})"
+                                round_specialist_notes.append(f"BoneFractureNet ({sid}): {f_fmt}")
+                                round_log_lines.append(f"- `run_fracture_xray_specialist({sid})` → {f_fmt} *(+ Fracture Grad-CAM saved)*")
+                                f_eid = f"E{max([int(e.evidence_id[1:]) for e in case_state.evidence_table if e.evidence_id.startswith('E') and e.evidence_id[1:].isdigit()] or [0]) + 1}"
+                                case_state.evidence_table.append(
+                                    EvidenceItem(
+                                        evidence_id=f_eid,
+                                        study_id=sid,
+                                        modality="XRay",
+                                        view_or_slice="BoneFractureNet_DenseNet121",
+                                        finding=f"Trained FracAtlas Bone Fracture CNN predicted {f0['finding']} (p_fracture={f0['fracture_probability']:.2f} vs threshold {f0['threshold']:.2f}).",
+                                        supports=[f0["finding"]],
+                                        confidence=round(float(f0["probability"]), 2),
+                                    )
+                                )
+                        elif any(k in msk_hints for k in ("knee", "osteo", "bmd", "t-score", "joint", "tibia", "femur", "膝", "骨質")):
                             k_preds, k_cam = registry.run_knee_xray_specialist(sid, return_cam=True)
                             if k_preds:
                                 specialist_outputs.append(
@@ -672,6 +711,12 @@ class MedCaseNodes:
                     "lung fields (opacity, consolidation, atelectasis, emphysema/hyperinflation, fibrosis, calcified granuloma/nodule), "
                     "costophrenic angles (pleural effusion), and pertinent negatives (pneumothorax). "
                     "Reconcile visual signs with TorchXRayVision detections >= 0.50."
+                )
+            elif "XRay" in active_mods:
+                checklist = (
+                    "MUSCULOSKELETAL X-RAY CHECKLIST: Carefully evaluate cortical continuity, lucent fracture lines, "
+                    "displacement/angulation, joint alignment, trabecular bone density, and soft-tissue swelling. "
+                    "Reconcile visual findings directly with BoneFractureNet or KneeOsteoporosisNet scores."
                 )
             else:
                 checklist = (
@@ -1054,6 +1099,30 @@ class MedCaseNodes:
                 )
                 needs_followup = True
                 reason = f"Calibrated TorchXRayVision flagged {top_cxr_finding} (p={max_cxr_pos_prob:.2f}) — escalating to `{sid}` for 2-view cross-verification."
+
+        # 3b) Multi-view musculoskeletal trauma check: if a primary XRay view was retrieved and an orthogonal
+        #     current-visit projection (lateral / oblique) exists, escalate to confirm or exclude occult fracture!
+        if budget_remaining and not next_actions and case_state.tool_rounds_used == 1:
+            retrieved_xrays = [sid for sid in retrieved_set if catalog_by_id.get(sid, {}).get("modality") == "XRay"]
+            if retrieved_xrays:
+                ortho_xrays = [
+                    s for s in unretrieved
+                    if s["modality"] == "XRay"
+                    and "historical" not in (s.get("description") or "").lower()
+                    and any(k in str(s.get("view_or_phase", "")).lower() for k in ("lat", "obliq", "ap", "front"))
+                    and (s["modality"], s["view_or_phase"]) not in retrieved_mod_views
+                ]
+                if ortho_xrays:
+                    sid = ortho_xrays[0]["study_id"]
+                    next_actions.append(
+                        {
+                            "tool": "fetch_image_view",
+                            "study_id": sid,
+                            "reason": f"Orthogonal trauma view (`{ortho_xrays[0]['view_or_phase']}`) required for 2-view fracture confirmation/exclusion",
+                        }
+                    )
+                    needs_followup = True
+                    reason = f"Orthogonal trauma projection `{sid}` ({ortho_xrays[0]['view_or_phase']}) available — escalating for standard 2-view fracture verification."
 
         # Keep follow-up rounds focused (allow 2 actions when pairing 3D CT MPR or longitudinal temporal comparison)
         allow_pair = any(a.get("tool") in {"fetch_ct_mpr_crosshair", "compare_temporal_exam"} for a in next_actions)

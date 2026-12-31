@@ -1,0 +1,5558 @@
+{
+  "model_path": "models/bone_fracture_densenet121.pt",
+  "dataset": "FracAtlas (Nature Scientific Data, CC BY 4.0)",
+  "split": {
+    "train": 3469,
+    "val": 614,
+    "seed": 42
+  },
+  "calibrated_threshold": 0.525,
+  "val_metrics": {
+    "threshold": 0.525,
+    "auroc": 0.9157,
+    "accuracy": 0.9088,
+    "balanced_accuracy": 0.8402,
+    "fracture_sensitivity": 0.7339,
+    "specificity": 0.9465,
+    "fracture_precision": 0.7477,
+    "fracture_f1": 0.7407,
+    "confusion_matrix": [
+      [
+        478,
+        27
+      ],
+      [
+        29,
+        80
+      ]
+    ]
+  },
+  "held_out_val_samples": [
+    {
+      "image_id": "IMG0000204.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000204.jpg"
+    },
+    {
+      "image_id": "IMG0003992.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003992.jpg"
+    },
+    {
+      "image_id": "IMG0001125.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001125.jpg"
+    },
+    {
+      "image_id": "IMG0002294.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": true,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002294.jpg"
+    },
+    {
+      "image_id": "IMG0003845.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003845.jpg"
+    },
+    {
+      "image_id": "IMG0002168.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002168.jpg"
+    },
+    {
+      "image_id": "IMG0003324.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003324.jpg"
+    },
+    {
+      "image_id": "IMG0002012.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002012.jpg"
+    },
+    {
+      "image_id": "IMG0002966.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002966.jpg"
+    },
+    {
+      "image_id": "IMG0003772.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003772.jpg"
+    },
+    {
+      "image_id": "IMG0003705.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003705.jpg"
+    },
+    {
+      "image_id": "IMG0003321.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003321.jpg"
+    },
+    {
+      "image_id": "IMG0003283.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003283.jpg"
+    },
+    {
+      "image_id": "IMG0001255.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001255.jpg"
+    },
+    {
+      "image_id": "IMG0002158.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002158.jpg"
+    },
+    {
+      "image_id": "IMG0003807.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003807.jpg"
+    },
+    {
+      "image_id": "IMG0002153.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002153.jpg"
+    },
+    {
+      "image_id": "IMG0003881.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "oblique",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003881.jpg"
+    },
+    {
+      "image_id": "IMG0003447.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003447.jpg"
+    },
+    {
+      "image_id": "IMG0001412.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001412.jpg"
+    },
+    {
+      "image_id": "IMG0000122.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000122.jpg"
+    },
+    {
+      "image_id": "IMG0003067.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003067.jpg"
+    },
+    {
+      "image_id": "IMG0000163.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000163.jpg"
+    },
+    {
+      "image_id": "IMG0003876.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003876.jpg"
+    },
+    {
+      "image_id": "IMG0003768.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003768.jpg"
+    },
+    {
+      "image_id": "IMG0001935.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001935.jpg"
+    },
+    {
+      "image_id": "IMG0003075.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003075.jpg"
+    },
+    {
+      "image_id": "IMG0001558.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001558.jpg"
+    },
+    {
+      "image_id": "IMG0003127.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003127.jpg"
+    },
+    {
+      "image_id": "IMG0003052.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003052.jpg"
+    },
+    {
+      "image_id": "IMG0001532.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001532.jpg"
+    },
+    {
+      "image_id": "IMG0003412.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003412.jpg"
+    },
+    {
+      "image_id": "IMG0001553.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001553.jpg"
+    },
+    {
+      "image_id": "IMG0000537.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000537.jpg"
+    },
+    {
+      "image_id": "IMG0002649.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002649.jpg"
+    },
+    {
+      "image_id": "IMG0002659.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002659.jpg"
+    },
+    {
+      "image_id": "IMG0003126.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003126.jpg"
+    },
+    {
+      "image_id": "IMG0000080.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000080.jpg"
+    },
+    {
+      "image_id": "IMG0002684.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "oblique",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002684.jpg"
+    },
+    {
+      "image_id": "IMG0004244.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0004244.jpg"
+    },
+    {
+      "image_id": "IMG0003149.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003149.jpg"
+    },
+    {
+      "image_id": "IMG0001496.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001496.jpg"
+    },
+    {
+      "image_id": "IMG0001700.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001700.jpg"
+    },
+    {
+      "image_id": "IMG0004291.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0004291.jpg"
+    },
+    {
+      "image_id": "IMG0004096.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0004096.jpg"
+    },
+    {
+      "image_id": "IMG0000157.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000157.jpg"
+    },
+    {
+      "image_id": "IMG0000036.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "oblique",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000036.jpg"
+    },
+    {
+      "image_id": "IMG0000447.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000447.jpg"
+    },
+    {
+      "image_id": "IMG0004138.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0004138.jpg"
+    },
+    {
+      "image_id": "IMG0003609.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003609.jpg"
+    },
+    {
+      "image_id": "IMG0003556.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003556.jpg"
+    },
+    {
+      "image_id": "IMG0002205.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": true,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002205.jpg"
+    },
+    {
+      "image_id": "IMG0000604.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000604.jpg"
+    },
+    {
+      "image_id": "IMG0004097.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0004097.jpg"
+    },
+    {
+      "image_id": "IMG0003423.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003423.jpg"
+    },
+    {
+      "image_id": "IMG0000379.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000379.jpg"
+    },
+    {
+      "image_id": "IMG0000626.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000626.jpg"
+    },
+    {
+      "image_id": "IMG0003208.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "oblique",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003208.jpg"
+    },
+    {
+      "image_id": "IMG0003497.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003497.jpg"
+    },
+    {
+      "image_id": "IMG0003136.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "oblique",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003136.jpg"
+    },
+    {
+      "image_id": "IMG0000783.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000783.jpg"
+    },
+    {
+      "image_id": "IMG0003578.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003578.jpg"
+    },
+    {
+      "image_id": "IMG0002150.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002150.jpg"
+    },
+    {
+      "image_id": "IMG0001955.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001955.jpg"
+    },
+    {
+      "image_id": "IMG0000015.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000015.jpg"
+    },
+    {
+      "image_id": "IMG0000803.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "oblique",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000803.jpg"
+    },
+    {
+      "image_id": "IMG0000535.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000535.jpg"
+    },
+    {
+      "image_id": "IMG0003011.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003011.jpg"
+    },
+    {
+      "image_id": "IMG0001918.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001918.jpg"
+    },
+    {
+      "image_id": "IMG0003089.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "oblique",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003089.jpg"
+    },
+    {
+      "image_id": "IMG0001042.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001042.jpg"
+    },
+    {
+      "image_id": "IMG0000759.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000759.jpg"
+    },
+    {
+      "image_id": "IMG0001374.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001374.jpg"
+    },
+    {
+      "image_id": "IMG0002132.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "oblique",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002132.jpg"
+    },
+    {
+      "image_id": "IMG0001278.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001278.jpg"
+    },
+    {
+      "image_id": "IMG0000618.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000618.jpg"
+    },
+    {
+      "image_id": "IMG0000421.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000421.jpg"
+    },
+    {
+      "image_id": "IMG0003530.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003530.jpg"
+    },
+    {
+      "image_id": "IMG0003173.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003173.jpg"
+    },
+    {
+      "image_id": "IMG0000485.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000485.jpg"
+    },
+    {
+      "image_id": "IMG0000641.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000641.jpg"
+    },
+    {
+      "image_id": "IMG0000102.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000102.jpg"
+    },
+    {
+      "image_id": "IMG0002290.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "oblique",
+      "multiscan": true,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002290.jpg"
+    },
+    {
+      "image_id": "IMG0000511.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000511.jpg"
+    },
+    {
+      "image_id": "IMG0001323.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001323.jpg"
+    },
+    {
+      "image_id": "IMG0000337.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "oblique",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000337.jpg"
+    },
+    {
+      "image_id": "IMG0003271.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003271.jpg"
+    },
+    {
+      "image_id": "IMG0000101.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000101.jpg"
+    },
+    {
+      "image_id": "IMG0000603.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000603.jpg"
+    },
+    {
+      "image_id": "IMG0001088.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001088.jpg"
+    },
+    {
+      "image_id": "IMG0001347.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001347.jpg"
+    },
+    {
+      "image_id": "IMG0001521.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001521.jpg"
+    },
+    {
+      "image_id": "IMG0003259.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003259.jpg"
+    },
+    {
+      "image_id": "IMG0003062.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003062.jpg"
+    },
+    {
+      "image_id": "IMG0000832.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000832.jpg"
+    },
+    {
+      "image_id": "IMG0002039.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002039.jpg"
+    },
+    {
+      "image_id": "IMG0000888.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000888.jpg"
+    },
+    {
+      "image_id": "IMG0002952.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002952.jpg"
+    },
+    {
+      "image_id": "IMG0003560.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003560.jpg"
+    },
+    {
+      "image_id": "IMG0000829.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "oblique",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000829.jpg"
+    },
+    {
+      "image_id": "IMG0002219.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": true,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002219.jpg"
+    },
+    {
+      "image_id": "IMG0001477.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001477.jpg"
+    },
+    {
+      "image_id": "IMG0003986.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003986.jpg"
+    },
+    {
+      "image_id": "IMG0003700.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003700.jpg"
+    },
+    {
+      "image_id": "IMG0003413.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "oblique",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003413.jpg"
+    },
+    {
+      "image_id": "IMG0001062.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": true,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001062.jpg"
+    },
+    {
+      "image_id": "IMG0004278.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0004278.jpg"
+    },
+    {
+      "image_id": "IMG0001721.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001721.jpg"
+    },
+    {
+      "image_id": "IMG0001004.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "oblique",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001004.jpg"
+    },
+    {
+      "image_id": "IMG0002648.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002648.jpg"
+    },
+    {
+      "image_id": "IMG0001720.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001720.jpg"
+    },
+    {
+      "image_id": "IMG0000158.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000158.jpg"
+    },
+    {
+      "image_id": "IMG0001949.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001949.jpg"
+    },
+    {
+      "image_id": "IMG0000408.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "oblique",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000408.jpg"
+    },
+    {
+      "image_id": "IMG0002867.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002867.jpg"
+    },
+    {
+      "image_id": "IMG0004226.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0004226.jpg"
+    },
+    {
+      "image_id": "IMG0002951.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002951.jpg"
+    },
+    {
+      "image_id": "IMG0003624.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003624.jpg"
+    },
+    {
+      "image_id": "IMG0000263.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000263.jpg"
+    },
+    {
+      "image_id": "IMG0003594.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003594.jpg"
+    },
+    {
+      "image_id": "IMG0003799.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003799.jpg"
+    },
+    {
+      "image_id": "IMG0003333.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003333.jpg"
+    },
+    {
+      "image_id": "IMG0002065.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002065.jpg"
+    },
+    {
+      "image_id": "IMG0002014.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002014.jpg"
+    },
+    {
+      "image_id": "IMG0003787.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003787.jpg"
+    },
+    {
+      "image_id": "IMG0001777.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001777.jpg"
+    },
+    {
+      "image_id": "IMG0001294.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "oblique",
+      "multiscan": true,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001294.jpg"
+    },
+    {
+      "image_id": "IMG0001986.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001986.jpg"
+    },
+    {
+      "image_id": "IMG0001915.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001915.jpg"
+    },
+    {
+      "image_id": "IMG0001600.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001600.jpg"
+    },
+    {
+      "image_id": "IMG0002743.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002743.jpg"
+    },
+    {
+      "image_id": "IMG0001936.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001936.jpg"
+    },
+    {
+      "image_id": "IMG0001919.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001919.jpg"
+    },
+    {
+      "image_id": "IMG0004120.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0004120.jpg"
+    },
+    {
+      "image_id": "IMG0003738.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003738.jpg"
+    },
+    {
+      "image_id": "IMG0002263.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": true,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002263.jpg"
+    },
+    {
+      "image_id": "IMG0000235.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000235.jpg"
+    },
+    {
+      "image_id": "IMG0000623.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000623.jpg"
+    },
+    {
+      "image_id": "IMG0001106.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001106.jpg"
+    },
+    {
+      "image_id": "IMG0003633.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003633.jpg"
+    },
+    {
+      "image_id": "IMG0000529.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000529.jpg"
+    },
+    {
+      "image_id": "IMG0002273.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": true,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002273.jpg"
+    },
+    {
+      "image_id": "IMG0000368.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000368.jpg"
+    },
+    {
+      "image_id": "IMG0002908.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002908.jpg"
+    },
+    {
+      "image_id": "IMG0002822.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002822.jpg"
+    },
+    {
+      "image_id": "IMG0001701.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "oblique",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001701.jpg"
+    },
+    {
+      "image_id": "IMG0000807.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000807.jpg"
+    },
+    {
+      "image_id": "IMG0003295.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003295.jpg"
+    },
+    {
+      "image_id": "IMG0000494.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": true,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000494.jpg"
+    },
+    {
+      "image_id": "IMG0003174.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003174.jpg"
+    },
+    {
+      "image_id": "IMG0000914.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000914.jpg"
+    },
+    {
+      "image_id": "IMG0003645.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003645.jpg"
+    },
+    {
+      "image_id": "IMG0002625.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002625.jpg"
+    },
+    {
+      "image_id": "IMG0001161.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001161.jpg"
+    },
+    {
+      "image_id": "IMG0001258.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001258.jpg"
+    },
+    {
+      "image_id": "IMG0002698.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002698.jpg"
+    },
+    {
+      "image_id": "IMG0003590.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003590.jpg"
+    },
+    {
+      "image_id": "IMG0000338.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000338.jpg"
+    },
+    {
+      "image_id": "IMG0003634.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "oblique",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003634.jpg"
+    },
+    {
+      "image_id": "IMG0000252.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000252.jpg"
+    },
+    {
+      "image_id": "IMG0003148.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003148.jpg"
+    },
+    {
+      "image_id": "IMG0001046.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001046.jpg"
+    },
+    {
+      "image_id": "IMG0001385.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001385.jpg"
+    },
+    {
+      "image_id": "IMG0001109.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001109.jpg"
+    },
+    {
+      "image_id": "IMG0000598.jpg",
+      "label": 0,
+      "region": "hand",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000598.jpg"
+    },
+    {
+      "image_id": "IMG0000298.jpg",
+      "label": 0,
+      "region": "hip",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000298.jpg"
+    },
+    {
+      "image_id": "IMG0001157.jpg",
+      "label": 0,
+      "region": "hip",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001157.jpg"
+    },
+    {
+      "image_id": "IMG0000857.jpg",
+      "label": 0,
+      "region": "hip",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000857.jpg"
+    },
+    {
+      "image_id": "IMG0000099.jpg",
+      "label": 0,
+      "region": "hip",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000099.jpg"
+    },
+    {
+      "image_id": "IMG0000781.jpg",
+      "label": 0,
+      "region": "hip",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000781.jpg"
+    },
+    {
+      "image_id": "IMG0002248.jpg",
+      "label": 0,
+      "region": "hip",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002248.jpg"
+    },
+    {
+      "image_id": "IMG0003402.jpg",
+      "label": 0,
+      "region": "hip",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003402.jpg"
+    },
+    {
+      "image_id": "IMG0000340.jpg",
+      "label": 0,
+      "region": "hip",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000340.jpg"
+    },
+    {
+      "image_id": "IMG0002026.jpg",
+      "label": 0,
+      "region": "hip",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002026.jpg"
+    },
+    {
+      "image_id": "IMG0001940.jpg",
+      "label": 0,
+      "region": "hip",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001940.jpg"
+    },
+    {
+      "image_id": "IMG0000945.jpg",
+      "label": 0,
+      "region": "hip",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000945.jpg"
+    },
+    {
+      "image_id": "IMG0000462.jpg",
+      "label": 0,
+      "region": "hip",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000462.jpg"
+    },
+    {
+      "image_id": "IMG0002817.jpg",
+      "label": 0,
+      "region": "hip",
+      "view": "oblique",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002817.jpg"
+    },
+    {
+      "image_id": "IMG0000428.jpg",
+      "label": 0,
+      "region": "hip",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000428.jpg"
+    },
+    {
+      "image_id": "IMG0000789.jpg",
+      "label": 0,
+      "region": "hip",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000789.jpg"
+    },
+    {
+      "image_id": "IMG0002246.jpg",
+      "label": 0,
+      "region": "hip",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002246.jpg"
+    },
+    {
+      "image_id": "IMG0001862.jpg",
+      "label": 0,
+      "region": "hip",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001862.jpg"
+    },
+    {
+      "image_id": "IMG0002818.jpg",
+      "label": 0,
+      "region": "hip",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002818.jpg"
+    },
+    {
+      "image_id": "IMG0000437.jpg",
+      "label": 0,
+      "region": "hip",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000437.jpg"
+    },
+    {
+      "image_id": "IMG0000707.jpg",
+      "label": 0,
+      "region": "hip",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000707.jpg"
+    },
+    {
+      "image_id": "IMG0001049.jpg",
+      "label": 0,
+      "region": "hip",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001049.jpg"
+    },
+    {
+      "image_id": "IMG0001052.jpg",
+      "label": 0,
+      "region": "hip",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001052.jpg"
+    },
+    {
+      "image_id": "IMG0001695.jpg",
+      "label": 0,
+      "region": "hip",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001695.jpg"
+    },
+    {
+      "image_id": "IMG0001654.jpg",
+      "label": 0,
+      "region": "hip",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001654.jpg"
+    },
+    {
+      "image_id": "IMG0003250.jpg",
+      "label": 0,
+      "region": "hip",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003250.jpg"
+    },
+    {
+      "image_id": "IMG0001944.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001944.jpg"
+    },
+    {
+      "image_id": "IMG0000116.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000116.jpg"
+    },
+    {
+      "image_id": "IMG0002672.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002672.jpg"
+    },
+    {
+      "image_id": "IMG0003746.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "oblique",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003746.jpg"
+    },
+    {
+      "image_id": "IMG0002629.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002629.jpg"
+    },
+    {
+      "image_id": "IMG0004019.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0004019.jpg"
+    },
+    {
+      "image_id": "IMG0001848.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "oblique",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001848.jpg"
+    },
+    {
+      "image_id": "IMG0000685.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000685.jpg"
+    },
+    {
+      "image_id": "IMG0003049.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003049.jpg"
+    },
+    {
+      "image_id": "IMG0003598.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003598.jpg"
+    },
+    {
+      "image_id": "IMG0000756.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000756.jpg"
+    },
+    {
+      "image_id": "IMG0001598.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001598.jpg"
+    },
+    {
+      "image_id": "IMG0003683.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003683.jpg"
+    },
+    {
+      "image_id": "IMG0001132.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001132.jpg"
+    },
+    {
+      "image_id": "IMG0000935.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000935.jpg"
+    },
+    {
+      "image_id": "IMG0003175.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": true,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003175.jpg"
+    },
+    {
+      "image_id": "IMG0000841.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000841.jpg"
+    },
+    {
+      "image_id": "IMG0003747.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003747.jpg"
+    },
+    {
+      "image_id": "IMG0002896.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002896.jpg"
+    },
+    {
+      "image_id": "IMG0003636.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003636.jpg"
+    },
+    {
+      "image_id": "IMG0000636.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000636.jpg"
+    },
+    {
+      "image_id": "IMG0000356.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000356.jpg"
+    },
+    {
+      "image_id": "IMG0003238.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003238.jpg"
+    },
+    {
+      "image_id": "IMG0003469.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003469.jpg"
+    },
+    {
+      "image_id": "IMG0002936.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002936.jpg"
+    },
+    {
+      "image_id": "IMG0003337.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003337.jpg"
+    },
+    {
+      "image_id": "IMG0002995.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002995.jpg"
+    },
+    {
+      "image_id": "IMG0001957.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001957.jpg"
+    },
+    {
+      "image_id": "IMG0000724.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000724.jpg"
+    },
+    {
+      "image_id": "IMG0003547.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003547.jpg"
+    },
+    {
+      "image_id": "IMG0001890.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001890.jpg"
+    },
+    {
+      "image_id": "IMG0002782.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002782.jpg"
+    },
+    {
+      "image_id": "IMG0000869.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": true,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000869.jpg"
+    },
+    {
+      "image_id": "IMG0000979.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000979.jpg"
+    },
+    {
+      "image_id": "IMG0000787.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000787.jpg"
+    },
+    {
+      "image_id": "IMG0000267.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": true,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000267.jpg"
+    },
+    {
+      "image_id": "IMG0001083.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001083.jpg"
+    },
+    {
+      "image_id": "IMG0001967.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001967.jpg"
+    },
+    {
+      "image_id": "IMG0003198.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003198.jpg"
+    },
+    {
+      "image_id": "IMG0000967.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000967.jpg"
+    },
+    {
+      "image_id": "IMG0001080.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "oblique",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001080.jpg"
+    },
+    {
+      "image_id": "IMG0000934.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": true,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000934.jpg"
+    },
+    {
+      "image_id": "IMG0003721.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": true,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003721.jpg"
+    },
+    {
+      "image_id": "IMG0002186.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": true,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002186.jpg"
+    },
+    {
+      "image_id": "IMG0003641.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003641.jpg"
+    },
+    {
+      "image_id": "IMG0003506.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "oblique",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003506.jpg"
+    },
+    {
+      "image_id": "IMG0001037.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001037.jpg"
+    },
+    {
+      "image_id": "IMG0001429.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001429.jpg"
+    },
+    {
+      "image_id": "IMG0003231.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003231.jpg"
+    },
+    {
+      "image_id": "IMG0001281.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001281.jpg"
+    },
+    {
+      "image_id": "IMG0003082.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003082.jpg"
+    },
+    {
+      "image_id": "IMG0000616.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000616.jpg"
+    },
+    {
+      "image_id": "IMG0003100.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "oblique",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003100.jpg"
+    },
+    {
+      "image_id": "IMG0001689.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "oblique",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001689.jpg"
+    },
+    {
+      "image_id": "IMG0002293.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": true,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002293.jpg"
+    },
+    {
+      "image_id": "IMG0000947.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000947.jpg"
+    },
+    {
+      "image_id": "IMG0000105.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000105.jpg"
+    },
+    {
+      "image_id": "IMG0000069.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000069.jpg"
+    },
+    {
+      "image_id": "IMG0000922.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000922.jpg"
+    },
+    {
+      "image_id": "IMG0000283.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": true,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000283.jpg"
+    },
+    {
+      "image_id": "IMG0000579.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000579.jpg"
+    },
+    {
+      "image_id": "IMG0000622.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": true,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000622.jpg"
+    },
+    {
+      "image_id": "IMG0000917.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "oblique",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000917.jpg"
+    },
+    {
+      "image_id": "IMG0000585.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000585.jpg"
+    },
+    {
+      "image_id": "IMG0003243.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003243.jpg"
+    },
+    {
+      "image_id": "IMG0003775.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003775.jpg"
+    },
+    {
+      "image_id": "IMG0002262.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": true,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002262.jpg"
+    },
+    {
+      "image_id": "IMG0003752.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003752.jpg"
+    },
+    {
+      "image_id": "IMG0002661.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002661.jpg"
+    },
+    {
+      "image_id": "IMG0003344.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003344.jpg"
+    },
+    {
+      "image_id": "IMG0000149.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000149.jpg"
+    },
+    {
+      "image_id": "IMG0001096.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001096.jpg"
+    },
+    {
+      "image_id": "IMG0003178.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003178.jpg"
+    },
+    {
+      "image_id": "IMG0003358.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003358.jpg"
+    },
+    {
+      "image_id": "IMG0002043.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002043.jpg"
+    },
+    {
+      "image_id": "IMG0003582.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003582.jpg"
+    },
+    {
+      "image_id": "IMG0000573.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000573.jpg"
+    },
+    {
+      "image_id": "IMG0000000.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": true,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000000.jpg"
+    },
+    {
+      "image_id": "IMG0002095.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002095.jpg"
+    },
+    {
+      "image_id": "IMG0000375.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000375.jpg"
+    },
+    {
+      "image_id": "IMG0003356.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003356.jpg"
+    },
+    {
+      "image_id": "IMG0000343.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000343.jpg"
+    },
+    {
+      "image_id": "IMG0001653.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001653.jpg"
+    },
+    {
+      "image_id": "IMG0003240.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003240.jpg"
+    },
+    {
+      "image_id": "IMG0000738.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "oblique",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000738.jpg"
+    },
+    {
+      "image_id": "IMG0000548.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000548.jpg"
+    },
+    {
+      "image_id": "IMG0001204.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001204.jpg"
+    },
+    {
+      "image_id": "IMG0001015.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": true,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001015.jpg"
+    },
+    {
+      "image_id": "IMG0000912.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000912.jpg"
+    },
+    {
+      "image_id": "IMG0000920.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000920.jpg"
+    },
+    {
+      "image_id": "IMG0003508.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003508.jpg"
+    },
+    {
+      "image_id": "IMG0001619.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001619.jpg"
+    },
+    {
+      "image_id": "IMG0000955.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000955.jpg"
+    },
+    {
+      "image_id": "IMG0002173.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002173.jpg"
+    },
+    {
+      "image_id": "IMG0002824.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "oblique",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002824.jpg"
+    },
+    {
+      "image_id": "IMG0000082.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000082.jpg"
+    },
+    {
+      "image_id": "IMG0001920.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001920.jpg"
+    },
+    {
+      "image_id": "IMG0001539.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "oblique",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001539.jpg"
+    },
+    {
+      "image_id": "IMG0001463.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001463.jpg"
+    },
+    {
+      "image_id": "IMG0002937.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "oblique",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002937.jpg"
+    },
+    {
+      "image_id": "IMG0001164.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": true,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001164.jpg"
+    },
+    {
+      "image_id": "IMG0001311.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001311.jpg"
+    },
+    {
+      "image_id": "IMG0000910.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000910.jpg"
+    },
+    {
+      "image_id": "IMG0003229.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003229.jpg"
+    },
+    {
+      "image_id": "IMG0003828.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003828.jpg"
+    },
+    {
+      "image_id": "IMG0000073.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000073.jpg"
+    },
+    {
+      "image_id": "IMG0003406.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003406.jpg"
+    },
+    {
+      "image_id": "IMG0001455.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001455.jpg"
+    },
+    {
+      "image_id": "IMG0002008.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002008.jpg"
+    },
+    {
+      "image_id": "IMG0001708.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001708.jpg"
+    },
+    {
+      "image_id": "IMG0003227.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003227.jpg"
+    },
+    {
+      "image_id": "IMG0004109.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0004109.jpg"
+    },
+    {
+      "image_id": "IMG0003418.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003418.jpg"
+    },
+    {
+      "image_id": "IMG0000327.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": true,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000327.jpg"
+    },
+    {
+      "image_id": "IMG0001656.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001656.jpg"
+    },
+    {
+      "image_id": "IMG0002275.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002275.jpg"
+    },
+    {
+      "image_id": "IMG0001399.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001399.jpg"
+    },
+    {
+      "image_id": "IMG0003491.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003491.jpg"
+    },
+    {
+      "image_id": "IMG0001842.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001842.jpg"
+    },
+    {
+      "image_id": "IMG0002654.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002654.jpg"
+    },
+    {
+      "image_id": "IMG0002082.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002082.jpg"
+    },
+    {
+      "image_id": "IMG0003971.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003971.jpg"
+    },
+    {
+      "image_id": "IMG0000528.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000528.jpg"
+    },
+    {
+      "image_id": "IMG0003559.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003559.jpg"
+    },
+    {
+      "image_id": "IMG0001875.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001875.jpg"
+    },
+    {
+      "image_id": "IMG0001798.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001798.jpg"
+    },
+    {
+      "image_id": "IMG0001807.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001807.jpg"
+    },
+    {
+      "image_id": "IMG0003777.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003777.jpg"
+    },
+    {
+      "image_id": "IMG0001054.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001054.jpg"
+    },
+    {
+      "image_id": "IMG0002639.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002639.jpg"
+    },
+    {
+      "image_id": "IMG0002865.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": true,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002865.jpg"
+    },
+    {
+      "image_id": "IMG0003038.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003038.jpg"
+    },
+    {
+      "image_id": "IMG0002176.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002176.jpg"
+    },
+    {
+      "image_id": "IMG0003226.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003226.jpg"
+    },
+    {
+      "image_id": "IMG0002292.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": true,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002292.jpg"
+    },
+    {
+      "image_id": "IMG0001017.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "oblique",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001017.jpg"
+    },
+    {
+      "image_id": "IMG0002914.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002914.jpg"
+    },
+    {
+      "image_id": "IMG0002909.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002909.jpg"
+    },
+    {
+      "image_id": "IMG0000993.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000993.jpg"
+    },
+    {
+      "image_id": "IMG0001643.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001643.jpg"
+    },
+    {
+      "image_id": "IMG0000840.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000840.jpg"
+    },
+    {
+      "image_id": "IMG0000553.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000553.jpg"
+    },
+    {
+      "image_id": "IMG0001261.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "oblique",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001261.jpg"
+    },
+    {
+      "image_id": "IMG0000001.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": true,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000001.jpg"
+    },
+    {
+      "image_id": "IMG0000376.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "oblique",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000376.jpg"
+    },
+    {
+      "image_id": "IMG0001418.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001418.jpg"
+    },
+    {
+      "image_id": "IMG0001629.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001629.jpg"
+    },
+    {
+      "image_id": "IMG0000128.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000128.jpg"
+    },
+    {
+      "image_id": "IMG0000299.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": true,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000299.jpg"
+    },
+    {
+      "image_id": "IMG0004143.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0004143.jpg"
+    },
+    {
+      "image_id": "IMG0003635.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003635.jpg"
+    },
+    {
+      "image_id": "IMG0001484.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": true,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001484.jpg"
+    },
+    {
+      "image_id": "IMG0000669.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000669.jpg"
+    },
+    {
+      "image_id": "IMG0001390.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": true,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001390.jpg"
+    },
+    {
+      "image_id": "IMG0000028.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000028.jpg"
+    },
+    {
+      "image_id": "IMG0003621.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003621.jpg"
+    },
+    {
+      "image_id": "IMG0001555.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": true,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001555.jpg"
+    },
+    {
+      "image_id": "IMG0000554.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000554.jpg"
+    },
+    {
+      "image_id": "IMG0000691.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000691.jpg"
+    },
+    {
+      "image_id": "IMG0001227.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": true,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001227.jpg"
+    },
+    {
+      "image_id": "IMG0000655.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000655.jpg"
+    },
+    {
+      "image_id": "IMG0003522.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003522.jpg"
+    },
+    {
+      "image_id": "IMG0002057.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002057.jpg"
+    },
+    {
+      "image_id": "IMG0002685.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002685.jpg"
+    },
+    {
+      "image_id": "IMG0002083.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002083.jpg"
+    },
+    {
+      "image_id": "IMG0003316.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003316.jpg"
+    },
+    {
+      "image_id": "IMG0001395.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001395.jpg"
+    },
+    {
+      "image_id": "IMG0002758.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "oblique",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002758.jpg"
+    },
+    {
+      "image_id": "IMG0003618.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003618.jpg"
+    },
+    {
+      "image_id": "IMG0002267.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": true,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002267.jpg"
+    },
+    {
+      "image_id": "IMG0001011.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001011.jpg"
+    },
+    {
+      "image_id": "IMG0003153.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003153.jpg"
+    },
+    {
+      "image_id": "IMG0003054.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003054.jpg"
+    },
+    {
+      "image_id": "IMG0001473.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001473.jpg"
+    },
+    {
+      "image_id": "IMG0001740.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": true,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001740.jpg"
+    },
+    {
+      "image_id": "IMG0003841.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003841.jpg"
+    },
+    {
+      "image_id": "IMG0000134.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000134.jpg"
+    },
+    {
+      "image_id": "IMG0000668.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000668.jpg"
+    },
+    {
+      "image_id": "IMG0001921.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001921.jpg"
+    },
+    {
+      "image_id": "IMG0002214.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": true,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002214.jpg"
+    },
+    {
+      "image_id": "IMG0000041.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000041.jpg"
+    },
+    {
+      "image_id": "IMG0000021.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000021.jpg"
+    },
+    {
+      "image_id": "IMG0001330.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001330.jpg"
+    },
+    {
+      "image_id": "IMG0003507.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003507.jpg"
+    },
+    {
+      "image_id": "IMG0000992.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000992.jpg"
+    },
+    {
+      "image_id": "IMG0000279.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": true,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000279.jpg"
+    },
+    {
+      "image_id": "IMG0000715.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000715.jpg"
+    },
+    {
+      "image_id": "IMG0000056.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000056.jpg"
+    },
+    {
+      "image_id": "IMG0001881.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "oblique",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001881.jpg"
+    },
+    {
+      "image_id": "IMG0002235.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": true,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002235.jpg"
+    },
+    {
+      "image_id": "IMG0001317.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": true,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001317.jpg"
+    },
+    {
+      "image_id": "IMG0003940.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003940.jpg"
+    },
+    {
+      "image_id": "IMG0001514.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001514.jpg"
+    },
+    {
+      "image_id": "IMG0003947.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003947.jpg"
+    },
+    {
+      "image_id": "IMG0002837.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002837.jpg"
+    },
+    {
+      "image_id": "IMG0001250.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001250.jpg"
+    },
+    {
+      "image_id": "IMG0003585.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003585.jpg"
+    },
+    {
+      "image_id": "IMG0000905.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000905.jpg"
+    },
+    {
+      "image_id": "IMG0001767.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": true,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001767.jpg"
+    },
+    {
+      "image_id": "IMG0003181.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003181.jpg"
+    },
+    {
+      "image_id": "IMG0000882.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "oblique",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000882.jpg"
+    },
+    {
+      "image_id": "IMG0001036.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": true,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001036.jpg"
+    },
+    {
+      "image_id": "IMG0000060.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "oblique",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000060.jpg"
+    },
+    {
+      "image_id": "IMG0003521.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003521.jpg"
+    },
+    {
+      "image_id": "IMG0002996.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "oblique",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002996.jpg"
+    },
+    {
+      "image_id": "IMG0000518.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000518.jpg"
+    },
+    {
+      "image_id": "IMG0003972.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003972.jpg"
+    },
+    {
+      "image_id": "IMG0000070.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000070.jpg"
+    },
+    {
+      "image_id": "IMG0000615.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000615.jpg"
+    },
+    {
+      "image_id": "IMG0003143.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003143.jpg"
+    },
+    {
+      "image_id": "IMG0000985.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "oblique",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000985.jpg"
+    },
+    {
+      "image_id": "IMG0002921.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002921.jpg"
+    },
+    {
+      "image_id": "IMG0003409.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003409.jpg"
+    },
+    {
+      "image_id": "IMG0000717.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000717.jpg"
+    },
+    {
+      "image_id": "IMG0004168.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0004168.jpg"
+    },
+    {
+      "image_id": "IMG0001013.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001013.jpg"
+    },
+    {
+      "image_id": "IMG0000113.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000113.jpg"
+    },
+    {
+      "image_id": "IMG0000361.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000361.jpg"
+    },
+    {
+      "image_id": "IMG0000225.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000225.jpg"
+    },
+    {
+      "image_id": "IMG0002711.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": true,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002711.jpg"
+    },
+    {
+      "image_id": "IMG0003627.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003627.jpg"
+    },
+    {
+      "image_id": "IMG0003169.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003169.jpg"
+    },
+    {
+      "image_id": "IMG0002269.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": true,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002269.jpg"
+    },
+    {
+      "image_id": "IMG0000936.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000936.jpg"
+    },
+    {
+      "image_id": "IMG0000476.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "oblique",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000476.jpg"
+    },
+    {
+      "image_id": "IMG0001186.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": true,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001186.jpg"
+    },
+    {
+      "image_id": "IMG0003249.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003249.jpg"
+    },
+    {
+      "image_id": "IMG0003078.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003078.jpg"
+    },
+    {
+      "image_id": "IMG0000297.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": true,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000297.jpg"
+    },
+    {
+      "image_id": "IMG0003513.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003513.jpg"
+    },
+    {
+      "image_id": "IMG0003239.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003239.jpg"
+    },
+    {
+      "image_id": "IMG0003014.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003014.jpg"
+    },
+    {
+      "image_id": "IMG0000195.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000195.jpg"
+    },
+    {
+      "image_id": "IMG0000034.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000034.jpg"
+    },
+    {
+      "image_id": "IMG0001292.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001292.jpg"
+    },
+    {
+      "image_id": "IMG0001790.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001790.jpg"
+    },
+    {
+      "image_id": "IMG0000002.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": true,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000002.jpg"
+    },
+    {
+      "image_id": "IMG0000569.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000569.jpg"
+    },
+    {
+      "image_id": "IMG0001055.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001055.jpg"
+    },
+    {
+      "image_id": "IMG0000742.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000742.jpg"
+    },
+    {
+      "image_id": "IMG0000856.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000856.jpg"
+    },
+    {
+      "image_id": "IMG0000639.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": true,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000639.jpg"
+    },
+    {
+      "image_id": "IMG0000617.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000617.jpg"
+    },
+    {
+      "image_id": "IMG0003697.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003697.jpg"
+    },
+    {
+      "image_id": "IMG0001560.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001560.jpg"
+    },
+    {
+      "image_id": "IMG0003025.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003025.jpg"
+    },
+    {
+      "image_id": "IMG0003340.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003340.jpg"
+    },
+    {
+      "image_id": "IMG0003044.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003044.jpg"
+    },
+    {
+      "image_id": "IMG0001205.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "oblique",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001205.jpg"
+    },
+    {
+      "image_id": "IMG0002618.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002618.jpg"
+    },
+    {
+      "image_id": "IMG0000643.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000643.jpg"
+    },
+    {
+      "image_id": "IMG0000321.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000321.jpg"
+    },
+    {
+      "image_id": "IMG0002040.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002040.jpg"
+    },
+    {
+      "image_id": "IMG0003137.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003137.jpg"
+    },
+    {
+      "image_id": "IMG0001452.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001452.jpg"
+    },
+    {
+      "image_id": "IMG0001498.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "oblique",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001498.jpg"
+    },
+    {
+      "image_id": "IMG0000614.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000614.jpg"
+    },
+    {
+      "image_id": "IMG0000505.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000505.jpg"
+    },
+    {
+      "image_id": "IMG0001975.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001975.jpg"
+    },
+    {
+      "image_id": "IMG0001118.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001118.jpg"
+    },
+    {
+      "image_id": "IMG0001854.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001854.jpg"
+    },
+    {
+      "image_id": "IMG0003498.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003498.jpg"
+    },
+    {
+      "image_id": "IMG0003108.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "oblique",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003108.jpg"
+    },
+    {
+      "image_id": "IMG0000271.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": true,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000271.jpg"
+    },
+    {
+      "image_id": "IMG0002800.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": true,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002800.jpg"
+    },
+    {
+      "image_id": "IMG0000153.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000153.jpg"
+    },
+    {
+      "image_id": "IMG0001633.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001633.jpg"
+    },
+    {
+      "image_id": "IMG0001339.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "oblique",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001339.jpg"
+    },
+    {
+      "image_id": "IMG0002861.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002861.jpg"
+    },
+    {
+      "image_id": "IMG0002636.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002636.jpg"
+    },
+    {
+      "image_id": "IMG0001127.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001127.jpg"
+    },
+    {
+      "image_id": "IMG0001931.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001931.jpg"
+    },
+    {
+      "image_id": "IMG0004027.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0004027.jpg"
+    },
+    {
+      "image_id": "IMG0001830.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001830.jpg"
+    },
+    {
+      "image_id": "IMG0000226.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000226.jpg"
+    },
+    {
+      "image_id": "IMG0001377.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001377.jpg"
+    },
+    {
+      "image_id": "IMG0003177.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003177.jpg"
+    },
+    {
+      "image_id": "IMG0000670.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "oblique",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000670.jpg"
+    },
+    {
+      "image_id": "IMG0001337.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "oblique",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001337.jpg"
+    },
+    {
+      "image_id": "IMG0003824.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003824.jpg"
+    },
+    {
+      "image_id": "IMG0001792.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001792.jpg"
+    },
+    {
+      "image_id": "IMG0000416.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000416.jpg"
+    },
+    {
+      "image_id": "IMG0001325.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": true,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001325.jpg"
+    },
+    {
+      "image_id": "IMG0000660.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "oblique",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000660.jpg"
+    },
+    {
+      "image_id": "IMG0002718.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002718.jpg"
+    },
+    {
+      "image_id": "IMG0001690.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001690.jpg"
+    },
+    {
+      "image_id": "IMG0002769.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002769.jpg"
+    },
+    {
+      "image_id": "IMG0001846.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001846.jpg"
+    },
+    {
+      "image_id": "IMG0003138.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "oblique",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003138.jpg"
+    },
+    {
+      "image_id": "IMG0002025.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002025.jpg"
+    },
+    {
+      "image_id": "IMG0002155.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": true,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002155.jpg"
+    },
+    {
+      "image_id": "IMG0000004.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": true,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000004.jpg"
+    },
+    {
+      "image_id": "IMG0003269.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003269.jpg"
+    },
+    {
+      "image_id": "IMG0003430.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003430.jpg"
+    },
+    {
+      "image_id": "IMG0000183.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000183.jpg"
+    },
+    {
+      "image_id": "IMG0000915.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000915.jpg"
+    },
+    {
+      "image_id": "IMG0004146.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0004146.jpg"
+    },
+    {
+      "image_id": "IMG0002925.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": true,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002925.jpg"
+    },
+    {
+      "image_id": "IMG0000906.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "oblique",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000906.jpg"
+    },
+    {
+      "image_id": "IMG0003658.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003658.jpg"
+    },
+    {
+      "image_id": "IMG0001950.jpg",
+      "label": 0,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001950.jpg"
+    },
+    {
+      "image_id": "IMG0002023.jpg",
+      "label": 0,
+      "region": "shoulder",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002023.jpg"
+    },
+    {
+      "image_id": "IMG0001543.jpg",
+      "label": 0,
+      "region": "shoulder",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001543.jpg"
+    },
+    {
+      "image_id": "IMG0001461.jpg",
+      "label": 0,
+      "region": "shoulder",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001461.jpg"
+    },
+    {
+      "image_id": "IMG0001273.jpg",
+      "label": 0,
+      "region": "shoulder",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001273.jpg"
+    },
+    {
+      "image_id": "IMG0002982.jpg",
+      "label": 0,
+      "region": "shoulder",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0002982.jpg"
+    },
+    {
+      "image_id": "IMG0001460.jpg",
+      "label": 0,
+      "region": "shoulder",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001460.jpg"
+    },
+    {
+      "image_id": "IMG0000531.jpg",
+      "label": 0,
+      "region": "shoulder",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0000531.jpg"
+    },
+    {
+      "image_id": "IMG0001526.jpg",
+      "label": 0,
+      "region": "shoulder",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001526.jpg"
+    },
+    {
+      "image_id": "IMG0001564.jpg",
+      "label": 0,
+      "region": "shoulder",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001564.jpg"
+    },
+    {
+      "image_id": "IMG0003904.jpg",
+      "label": 0,
+      "region": "shoulder",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003904.jpg"
+    },
+    {
+      "image_id": "IMG0003659.jpg",
+      "label": 0,
+      "region": "shoulder",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0003659.jpg"
+    },
+    {
+      "image_id": "IMG0001449.jpg",
+      "label": 0,
+      "region": "shoulder",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001449.jpg"
+    },
+    {
+      "image_id": "IMG0001563.jpg",
+      "label": 0,
+      "region": "shoulder",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001563.jpg"
+    },
+    {
+      "image_id": "IMG0001089.jpg",
+      "label": 0,
+      "region": "shoulder",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 0,
+      "rel_path": "images/Non_fractured/IMG0001089.jpg"
+    },
+    {
+      "image_id": "IMG0002328.jpg",
+      "label": 1,
+      "region": "hand",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 2,
+      "rel_path": "images/Fractured/IMG0002328.jpg"
+    },
+    {
+      "image_id": "IMG0000822.jpg",
+      "label": 1,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0000822.jpg"
+    },
+    {
+      "image_id": "IMG0001236.jpg",
+      "label": 1,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": true,
+      "fracture_count": 2,
+      "rel_path": "images/Fractured/IMG0001236.jpg"
+    },
+    {
+      "image_id": "IMG0004010.jpg",
+      "label": 1,
+      "region": "hand",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 2,
+      "rel_path": "images/Fractured/IMG0004010.jpg"
+    },
+    {
+      "image_id": "IMG0002299.jpg",
+      "label": 1,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": true,
+      "fracture_count": 2,
+      "rel_path": "images/Fractured/IMG0002299.jpg"
+    },
+    {
+      "image_id": "IMG0002380.jpg",
+      "label": 1,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": true,
+      "fracture_count": 2,
+      "rel_path": "images/Fractured/IMG0002380.jpg"
+    },
+    {
+      "image_id": "IMG0002411.jpg",
+      "label": 1,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": true,
+      "fracture_count": 2,
+      "rel_path": "images/Fractured/IMG0002411.jpg"
+    },
+    {
+      "image_id": "IMG0001381.jpg",
+      "label": 1,
+      "region": "hand",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0001381.jpg"
+    },
+    {
+      "image_id": "IMG0001780.jpg",
+      "label": 1,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 2,
+      "rel_path": "images/Fractured/IMG0001780.jpg"
+    },
+    {
+      "image_id": "IMG0002502.jpg",
+      "label": 1,
+      "region": "hand",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0002502.jpg"
+    },
+    {
+      "image_id": "IMG0002517.jpg",
+      "label": 1,
+      "region": "hand",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0002517.jpg"
+    },
+    {
+      "image_id": "IMG0002479.jpg",
+      "label": 1,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0002479.jpg"
+    },
+    {
+      "image_id": "IMG0002668.jpg",
+      "label": 1,
+      "region": "hand",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0002668.jpg"
+    },
+    {
+      "image_id": "IMG0001971.jpg",
+      "label": 1,
+      "region": "hand",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0001971.jpg"
+    },
+    {
+      "image_id": "IMG0001365.jpg",
+      "label": 1,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0001365.jpg"
+    },
+    {
+      "image_id": "IMG0002441.jpg",
+      "label": 1,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 2,
+      "rel_path": "images/Fractured/IMG0002441.jpg"
+    },
+    {
+      "image_id": "IMG0002569.jpg",
+      "label": 1,
+      "region": "hand",
+      "view": "lateral",
+      "multiscan": true,
+      "fracture_count": 2,
+      "rel_path": "images/Fractured/IMG0002569.jpg"
+    },
+    {
+      "image_id": "IMG0002583.jpg",
+      "label": 1,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0002583.jpg"
+    },
+    {
+      "image_id": "IMG0002316.jpg",
+      "label": 1,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0002316.jpg"
+    },
+    {
+      "image_id": "IMG0002315.jpg",
+      "label": 1,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0002315.jpg"
+    },
+    {
+      "image_id": "IMG0003294.jpg",
+      "label": 1,
+      "region": "hand",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0003294.jpg"
+    },
+    {
+      "image_id": "IMG0003395.jpg",
+      "label": 1,
+      "region": "hand",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 2,
+      "rel_path": "images/Fractured/IMG0003395.jpg"
+    },
+    {
+      "image_id": "IMG0000319.jpg",
+      "label": 1,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0000319.jpg"
+    },
+    {
+      "image_id": "IMG0002810.jpg",
+      "label": 1,
+      "region": "hand",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0002810.jpg"
+    },
+    {
+      "image_id": "IMG0002886.jpg",
+      "label": 1,
+      "region": "hand",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0002886.jpg"
+    },
+    {
+      "image_id": "IMG0000702.jpg",
+      "label": 1,
+      "region": "hand",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0000702.jpg"
+    },
+    {
+      "image_id": "IMG0002737.jpg",
+      "label": 1,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0002737.jpg"
+    },
+    {
+      "image_id": "IMG0003112.jpg",
+      "label": 1,
+      "region": "hand",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0003112.jpg"
+    },
+    {
+      "image_id": "IMG0001571.jpg",
+      "label": 1,
+      "region": "hand",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0001571.jpg"
+    },
+    {
+      "image_id": "IMG0003034.jpg",
+      "label": 1,
+      "region": "hand",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0003034.jpg"
+    },
+    {
+      "image_id": "IMG0002461.jpg",
+      "label": 1,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0002461.jpg"
+    },
+    {
+      "image_id": "IMG0002834.jpg",
+      "label": 1,
+      "region": "hand",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0002834.jpg"
+    },
+    {
+      "image_id": "IMG0002020.jpg",
+      "label": 1,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0002020.jpg"
+    },
+    {
+      "image_id": "IMG0002225.jpg",
+      "label": 1,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": true,
+      "fracture_count": 2,
+      "rel_path": "images/Fractured/IMG0002225.jpg"
+    },
+    {
+      "image_id": "IMG0002553.jpg",
+      "label": 1,
+      "region": "hand",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0002553.jpg"
+    },
+    {
+      "image_id": "IMG0002336.jpg",
+      "label": 1,
+      "region": "hand",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0002336.jpg"
+    },
+    {
+      "image_id": "IMG0003399.jpg",
+      "label": 1,
+      "region": "hand",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0003399.jpg"
+    },
+    {
+      "image_id": "IMG0004009.jpg",
+      "label": 1,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 2,
+      "rel_path": "images/Fractured/IMG0004009.jpg"
+    },
+    {
+      "image_id": "IMG0003266.jpg",
+      "label": 1,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0003266.jpg"
+    },
+    {
+      "image_id": "IMG0003171.jpg",
+      "label": 1,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0003171.jpg"
+    },
+    {
+      "image_id": "IMG0002357.jpg",
+      "label": 1,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0002357.jpg"
+    },
+    {
+      "image_id": "IMG0002086.jpg",
+      "label": 1,
+      "region": "hand",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 2,
+      "rel_path": "images/Fractured/IMG0002086.jpg"
+    },
+    {
+      "image_id": "IMG0002561.jpg",
+      "label": 1,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": true,
+      "fracture_count": 2,
+      "rel_path": "images/Fractured/IMG0002561.jpg"
+    },
+    {
+      "image_id": "IMG0002505.jpg",
+      "label": 1,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": true,
+      "fracture_count": 2,
+      "rel_path": "images/Fractured/IMG0002505.jpg"
+    },
+    {
+      "image_id": "IMG0002323.jpg",
+      "label": 1,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 2,
+      "rel_path": "images/Fractured/IMG0002323.jpg"
+    },
+    {
+      "image_id": "IMG0003000.jpg",
+      "label": 1,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0003000.jpg"
+    },
+    {
+      "image_id": "IMG0002573.jpg",
+      "label": 1,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": true,
+      "fracture_count": 2,
+      "rel_path": "images/Fractured/IMG0002573.jpg"
+    },
+    {
+      "image_id": "IMG0001026.jpg",
+      "label": 1,
+      "region": "hand",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0001026.jpg"
+    },
+    {
+      "image_id": "IMG0003812.jpg",
+      "label": 1,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0003812.jpg"
+    },
+    {
+      "image_id": "IMG0002021.jpg",
+      "label": 1,
+      "region": "hand",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0002021.jpg"
+    },
+    {
+      "image_id": "IMG0004349.jpg",
+      "label": 1,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0004349.jpg"
+    },
+    {
+      "image_id": "IMG0003653.jpg",
+      "label": 1,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0003653.jpg"
+    },
+    {
+      "image_id": "IMG0002361.jpg",
+      "label": 1,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0002361.jpg"
+    },
+    {
+      "image_id": "IMG0002575.jpg",
+      "label": 1,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": true,
+      "fracture_count": 2,
+      "rel_path": "images/Fractured/IMG0002575.jpg"
+    },
+    {
+      "image_id": "IMG0003381.jpg",
+      "label": 1,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0003381.jpg"
+    },
+    {
+      "image_id": "IMG0001440.jpg",
+      "label": 1,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0001440.jpg"
+    },
+    {
+      "image_id": "IMG0000057.jpg",
+      "label": 1,
+      "region": "hand",
+      "view": "oblique",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0000057.jpg"
+    },
+    {
+      "image_id": "IMG0003564.jpg",
+      "label": 1,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0003564.jpg"
+    },
+    {
+      "image_id": "IMG0002566.jpg",
+      "label": 1,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": true,
+      "fracture_count": 2,
+      "rel_path": "images/Fractured/IMG0002566.jpg"
+    },
+    {
+      "image_id": "IMG0000750.jpg",
+      "label": 1,
+      "region": "hand",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0000750.jpg"
+    },
+    {
+      "image_id": "IMG0002446.jpg",
+      "label": 1,
+      "region": "hand",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 3,
+      "rel_path": "images/Fractured/IMG0002446.jpg"
+    },
+    {
+      "image_id": "IMG0001938.jpg",
+      "label": 1,
+      "region": "hand",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0001938.jpg"
+    },
+    {
+      "image_id": "IMG0002460.jpg",
+      "label": 1,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0002460.jpg"
+    },
+    {
+      "image_id": "IMG0002516.jpg",
+      "label": 1,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0002516.jpg"
+    },
+    {
+      "image_id": "IMG0004206.jpg",
+      "label": 1,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0004206.jpg"
+    },
+    {
+      "image_id": "IMG0002551.jpg",
+      "label": 1,
+      "region": "hand",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 2,
+      "rel_path": "images/Fractured/IMG0002551.jpg"
+    },
+    {
+      "image_id": "IMG0002608.jpg",
+      "label": 1,
+      "region": "hip",
+      "view": "oblique",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0002608.jpg"
+    },
+    {
+      "image_id": "IMG0002607.jpg",
+      "label": 1,
+      "region": "hip",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0002607.jpg"
+    },
+    {
+      "image_id": "IMG0002383.jpg",
+      "label": 1,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0002383.jpg"
+    },
+    {
+      "image_id": "IMG0002586.jpg",
+      "label": 1,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": true,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0002586.jpg"
+    },
+    {
+      "image_id": "IMG0004113.jpg",
+      "label": 1,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0004113.jpg"
+    },
+    {
+      "image_id": "IMG0002389.jpg",
+      "label": 1,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0002389.jpg"
+    },
+    {
+      "image_id": "IMG0003183.jpg",
+      "label": 1,
+      "region": "leg",
+      "view": "oblique",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0003183.jpg"
+    },
+    {
+      "image_id": "IMG0002847.jpg",
+      "label": 1,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0002847.jpg"
+    },
+    {
+      "image_id": "IMG0003589.jpg",
+      "label": 1,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0003589.jpg"
+    },
+    {
+      "image_id": "IMG0000776.jpg",
+      "label": 1,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0000776.jpg"
+    },
+    {
+      "image_id": "IMG0002344.jpg",
+      "label": 1,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 3,
+      "rel_path": "images/Fractured/IMG0002344.jpg"
+    },
+    {
+      "image_id": "IMG0002540.jpg",
+      "label": 1,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0002540.jpg"
+    },
+    {
+      "image_id": "IMG0002387.jpg",
+      "label": 1,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0002387.jpg"
+    },
+    {
+      "image_id": "IMG0002320.jpg",
+      "label": 1,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0002320.jpg"
+    },
+    {
+      "image_id": "IMG0002535.jpg",
+      "label": 1,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0002535.jpg"
+    },
+    {
+      "image_id": "IMG0002347.jpg",
+      "label": 1,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0002347.jpg"
+    },
+    {
+      "image_id": "IMG0000454.jpg",
+      "label": 1,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0000454.jpg"
+    },
+    {
+      "image_id": "IMG0002373.jpg",
+      "label": 1,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 2,
+      "rel_path": "images/Fractured/IMG0002373.jpg"
+    },
+    {
+      "image_id": "IMG0002571.jpg",
+      "label": 1,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": true,
+      "fracture_count": 3,
+      "rel_path": "images/Fractured/IMG0002571.jpg"
+    },
+    {
+      "image_id": "IMG0003820.jpg",
+      "label": 1,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0003820.jpg"
+    },
+    {
+      "image_id": "IMG0002613.jpg",
+      "label": 1,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 2,
+      "rel_path": "images/Fractured/IMG0002613.jpg"
+    },
+    {
+      "image_id": "IMG0004320.jpg",
+      "label": 1,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0004320.jpg"
+    },
+    {
+      "image_id": "IMG0002338.jpg",
+      "label": 1,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0002338.jpg"
+    },
+    {
+      "image_id": "IMG0002434.jpg",
+      "label": 1,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0002434.jpg"
+    },
+    {
+      "image_id": "IMG0003077.jpg",
+      "label": 1,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0003077.jpg"
+    },
+    {
+      "image_id": "IMG0002369.jpg",
+      "label": 1,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0002369.jpg"
+    },
+    {
+      "image_id": "IMG0002407.jpg",
+      "label": 1,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0002407.jpg"
+    },
+    {
+      "image_id": "IMG0002122.jpg",
+      "label": 1,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0002122.jpg"
+    },
+    {
+      "image_id": "IMG0003131.jpg",
+      "label": 1,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0003131.jpg"
+    },
+    {
+      "image_id": "IMG0001981.jpg",
+      "label": 1,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0001981.jpg"
+    },
+    {
+      "image_id": "IMG0002791.jpg",
+      "label": 1,
+      "region": "leg",
+      "view": "lateral",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0002791.jpg"
+    },
+    {
+      "image_id": "IMG0002432.jpg",
+      "label": 1,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": true,
+      "fracture_count": 2,
+      "rel_path": "images/Fractured/IMG0002432.jpg"
+    },
+    {
+      "image_id": "IMG0003466.jpg",
+      "label": 1,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0003466.jpg"
+    },
+    {
+      "image_id": "IMG0003852.jpg",
+      "label": 1,
+      "region": "leg",
+      "view": "oblique",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0003852.jpg"
+    },
+    {
+      "image_id": "IMG0003519.jpg",
+      "label": 1,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0003519.jpg"
+    },
+    {
+      "image_id": "IMG0002342.jpg",
+      "label": 1,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0002342.jpg"
+    },
+    {
+      "image_id": "IMG0003797.jpg",
+      "label": 1,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0003797.jpg"
+    },
+    {
+      "image_id": "IMG0002588.jpg",
+      "label": 1,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 2,
+      "rel_path": "images/Fractured/IMG0002588.jpg"
+    },
+    {
+      "image_id": "IMG0004209.jpg",
+      "label": 1,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0004209.jpg"
+    },
+    {
+      "image_id": "IMG0002400.jpg",
+      "label": 1,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0002400.jpg"
+    },
+    {
+      "image_id": "IMG0002456.jpg",
+      "label": 1,
+      "region": "leg",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0002456.jpg"
+    },
+    {
+      "image_id": "IMG0002306.jpg",
+      "label": 1,
+      "region": "shoulder",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0002306.jpg"
+    },
+    {
+      "image_id": "IMG0002621.jpg",
+      "label": 1,
+      "region": "shoulder",
+      "view": "frontal",
+      "multiscan": false,
+      "fracture_count": 1,
+      "rel_path": "images/Fractured/IMG0002621.jpg"
+    }
+  ]
+}

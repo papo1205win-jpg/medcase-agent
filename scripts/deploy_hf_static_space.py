@@ -61,9 +61,9 @@ short_description: Interactive 3D & multi-modal medical diagnostic agent
 
 This is the **100% free hosted interactive demonstration** for **Healthcare & Wellness Track (9): Case-level Diagnosis of Multi-modal and Multi-view Medical Imaging**.
 
-- **27 Real Open-Access Clinical Cases** (IU-XRay, LIDC-IDRI 3D CT, MultiCaRe Multi-Phase CT & Imaging+Pathology, Knee Osteoporosis X-Ray, Longitudinal/Temporal Follow-up)
+- **30 Real Open-Access Clinical Cases** (IU-XRay, FracAtlas Bone Fracture, LIDC-IDRI 3D CT, MultiCaRe Multi-Phase CT & Imaging+Pathology, Knee Osteoporosis X-Ray, Longitudinal/Temporal Follow-up)
 - **Interactive 3D Organ & Real CT Viewer** (360° WebGL rotation, BodyParts3D MRI-segmented anatomy & LIDC-IDRI CT meshes)
-- **5-Stage Hypothesis-Driven Reasoning Trace**, **Cross-Modal Evidence Graph**, **Longitudinal Diff**, **HK PDPO Privacy Audit**, and **27-Case 6-Metric Benchmark**
+- **5-Stage Hypothesis-Driven Reasoning Trace**, **Cross-Modal Evidence Graph**, **Longitudinal Diff**, **HK PDPO Privacy Audit**, and **30-Case 6-Metric Benchmark**
 - Full on-premise source code (local Ollama `qwen2.5vl:7b` + live DICOM `.dcm` upload): https://github.com/papo1205win-jpg/medcase-agent/tree/pro
 """
 
@@ -87,6 +87,8 @@ def _scenario_label(cid: str) -> str:
         return "Multi-View Chest X-Ray (IU-XRay)"
     if cid.startswith("knee_"):
         return "Knee Osteoporosis X-Ray (DenseNet-121)"
+    if cid.startswith("fracture_"):
+        return "Bone Fracture Multi-View X-Ray (FracAtlas)"
     if cid.startswith("multiphase_"):
         return "Multi-Phase Contrast CT"
     if cid.startswith("multicare_"):
@@ -304,7 +306,7 @@ INDEX_HTML = r"""<!DOCTYPE html>
     <header>
       <div>
         <h1 id="hdrTitle">🩺 Multi-Modal, Longitudinal &amp; 3D CT Medical Diagnostic Workstation</h1>
-        <div id="hdrSub" class="subtitle">Track (9) Interactive Demo · 27 Real Open-Access Cases · 100% On-Premise Open-Weight Architecture (Research Prototype — Not for Clinical Diagnosis)</div>
+        <div id="hdrSub" class="subtitle">Track (9) Interactive Demo · 30 Real Open-Access Cases · 100% On-Premise Open-Weight Architecture (Research Prototype — Not for Clinical Diagnosis)</div>
       </div>
       <div class="toolbar">
         <div class="seg-group" aria-label="Language">
@@ -320,8 +322,8 @@ INDEX_HTML = r"""<!DOCTYPE html>
     </header>
 
     <div class="top-tabs">
-      <button id="tabWorkstation" class="tab-btn active" data-top="workstation">Interactive 3D &amp; 27-Case Workstation</button>
-      <button id="tabBenchmark" class="tab-btn" data-top="benchmark">Track (9) 6-Metric Benchmark Results (27 Cases)</button>
+      <button id="tabWorkstation" class="tab-btn active" data-top="workstation">Interactive 3D &amp; 30-Case Workstation</button>
+      <button id="tabBenchmark" class="tab-btn" data-top="benchmark">Track (9) 6-Metric Benchmark Results (30 Cases)</button>
     </div>
 
     <div id="top-workstation">
@@ -399,10 +401,10 @@ INDEX_HTML = r"""<!DOCTYPE html>
     const I18N = {
       en: {
         hdrTitle: "🩺 Multi-Modal, Longitudinal & 3D CT Medical Diagnostic Workstation",
-        hdrSub: "Track (9) Interactive Demo · 27 Real Open-Access Cases · 100% On-Premise Open-Weight Architecture (Research Prototype — Not for Clinical Diagnosis)",
+        hdrSub: "Track (9) Interactive Demo · 30 Real Open-Access Cases · 100% On-Premise Open-Weight Architecture (Research Prototype — Not for Clinical Diagnosis)",
         repoLink: "GitHub Repo ↗",
-        tabWorkstation: "Interactive 3D & 27-Case Workstation",
-        tabBenchmark: "Track (9) 6-Metric Benchmark Results (27 Cases)",
+        tabWorkstation: "Interactive 3D & 30-Case Workstation",
+        tabBenchmark: "Track (9) 6-Metric Benchmark Results (30 Cases)",
         caseLbl: "Case:",
         blindLbl: "Blind Mode (Hide Ground Truth)",
         title3d: "Interactive 3D Organ & Real CT Problem Map (Drag 360° · Scroll Zoom · Click Legend)",
@@ -420,10 +422,10 @@ INDEX_HTML = r"""<!DOCTYPE html>
       },
       zh: {
         hdrTitle: "🩺 多模態、多時序與 3D CT 病例級醫療診斷工作站",
-        hdrSub: "賽道 (9) 互動演示 · 27 例真實公開臨床病例 · 100% 本地開源架構（僅供競賽與學術研究演示，非醫療診斷依據）",
+        hdrSub: "賽道 (9) 互動演示 · 30 例真實公開臨床病例 · 100% 本地開源架構（僅供競賽與學術研究演示，非醫療診斷依據）",
         repoLink: "GitHub 程式碼庫 ↗",
-        tabWorkstation: "互動 3D 器官與 27 病例診斷工作站",
-        tabBenchmark: "賽道 (9) 六項指標基準評測結果（27 例）",
+        tabWorkstation: "互動 3D 器官與 30 病例診斷工作站",
+        tabBenchmark: "賽道 (9) 六項指標基準評測結果（30 例）",
         caseLbl: "選擇病例：",
         blindLbl: "盲測模式（隱藏真實醫師參考答案）",
         title3d: "互動 3D 器官與真實 CT 病灶地圖（可 360° 旋轉 · 滾輪縮放 · 點擊圖例切換圖層）",

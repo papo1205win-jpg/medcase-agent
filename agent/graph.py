@@ -134,6 +134,9 @@ def _summarize_specialist_row(so: dict[str, Any]) -> str:
         return ", ".join(f"**{r['pathology']}** `{r['probability']:.2f}`" for r in res[:5])
     if tname == "KneeOsteoporosisNet" and res:
         return ", ".join(f"**{r['finding']}** `{r['probability']:.2f}`" for r in res[:3])
+    if tname == "BoneFractureNet" and res:
+        r0 = res[0]
+        return f"**{r0['finding']}** (`p_fracture={r0.get('fracture_probability', r0['probability']):.2f}`, threshold `{r0.get('threshold', 0.5):.2f}`)"
     if tname == "BiomedCLIP" and res:
         return ", ".join(f"Slice `{r['slice_index']}` (sim `{r['score']:.3f}`)" for r in res[:3])
     if tname == "BiomedCLIP-Differential" and res:

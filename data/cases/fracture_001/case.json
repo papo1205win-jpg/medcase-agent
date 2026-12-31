@@ -1,0 +1,55 @@
+{
+  "case_id": "fracture_001",
+  "dataset_source": "FracAtlas Held-Out Multi-View Trauma X-Ray (CC-BY 4.0, IMG0004209 + IMG0002847)",
+  "clinical_context": {
+    "age": 34,
+    "sex": "M",
+    "chief_complaint": "Acute lower leg pain, swelling, and inability to bear weight after sports impact trauma.",
+    "history": "Emergency trauma presentation following direct impact to the lower leg. Suspected acute tibia/fibula shaft fracture; two-view (frontal AP and lateral) lower-limb radiographs obtained.",
+    "symptoms": [
+      "acute lower leg pain",
+      "localized tenderness",
+      "swelling",
+      "inability to bear weight"
+    ],
+    "labs_and_vitals": {
+      "Neurovascular": "Distal pulses intact",
+      "Pain_Score": "8/10"
+    }
+  },
+  "studies": [
+    {
+      "study_id": "XRAY_LEG_FRONTAL",
+      "modality": "XRay",
+      "view_or_phase": "frontal_ap",
+      "exam_date": "2026-12-28",
+      "file_path": "xray_01_leg_frontal.png",
+      "num_slices": null,
+      "description": "Current frontal AP lower-leg radiograph (trauma evaluation)"
+    },
+    {
+      "study_id": "XRAY_LEG_LATERAL",
+      "modality": "XRay",
+      "view_or_phase": "lateral",
+      "exam_date": "2026-12-28",
+      "file_path": "xray_02_leg_lateral.png",
+      "num_slices": null,
+      "description": "Current orthogonal lateral lower-leg radiograph (trauma evaluation)"
+    },
+    {
+      "study_id": "CXR_ROUTINE_2021",
+      "modality": "CXR",
+      "view_or_phase": "frontal_screening",
+      "exam_date": "2021-08-30",
+      "file_path": "pacs_prior_cxr_2021.png",
+      "num_slices": null,
+      "description": "Historical occupational health chest radiograph (2021-08-30, routine)"
+    }
+  ],
+  "ground_truth_diagnosis": "Acute lower-limb bone fracture (tibia and fibula shaft cortical discontinuity confirmed on frontal and lateral radiographs)",
+  "reference_report": "Frontal AP and lateral radiographs of the lower leg demonstrate an acute transverse/oblique diaphyseal bone fracture of the tibia and fibula with focal cortical disruption and mild displacement.",
+  "required_evidence_ids": [
+    "XRAY_LEG_FRONTAL",
+    "XRAY_LEG_LATERAL"
+  ]
+}

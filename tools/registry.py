@@ -20,6 +20,7 @@ from tools.ct_processor import (
 )
 from tools.specialists import (
     BiomedCLIPRanker,
+    BoneFractureSpecialist,
     CXRSpecialist,
     KneeOsteoporosisSpecialist,
     build_temporal_comparison_strip,
@@ -36,6 +37,7 @@ class MedicalToolRegistry:
         self._studies: dict[str, StudyItem] = {s.study_id: s for s in manifest.studies}
         self._cxr_specialist: CXRSpecialist | None = None
         self._knee_specialist: KneeOsteoporosisSpecialist | None = None
+        self._fracture_specialist: BoneFractureSpecialist | None = None
         self._biomedclip: BiomedCLIPRanker | None = None
 
     def _log(
@@ -292,6 +294,34 @@ class MedicalToolRegistry:
             t0,
             images_loaded=0,
             summary=f"KneeOsteoporosisNet: {top_str}",
+        )
+        return preds, cam_img
+
+    def run_fracture_xray_specialist(
+        self,
+        study_id: str,
+        return_cam: bool = True,
+    ) -> tuple[list[dict[str, Any]], Image.Image | None]:
+        """Run local DenseNet121 Bone Fracture Specialist (FracAtlas) + pixel-aligned Grad-CAM."""
+        t0 = time.perf_counter()
+        study = self._record_retrieved(study_id)
+        if study.modality not in {"XRay"}:
+            raise ValueError(f"run_fracture_xray_specialist only supports modality='XRay', got '{study.modality}'")
+        if self._fracture_specialist is None:
+            self._fracture_specialist = BoneFractureSpecialist()
+        if not self._fracture_specialist.is_available():
+            return [], None
+        preds, cam_img = self._fracture_specialist.predict_with_cam(
+            self._safe_study_path(study), generate_cam=return_cam
+        )
+        top = preds[0]
+        summary = f"BoneFractureNet: {top['finding']} (p_frac={top['fracture_probability']:.2f}, th={top['threshold']:.2f})"
+        self._log(
+            "run_fracture_xray_specialist",
+            {"study_id": study_id},
+            t0,
+            images_loaded=0,
+            summary=summary,
         )
         return preds, cam_img
 
