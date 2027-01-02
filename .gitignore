@@ -12,6 +12,7 @@ data/raw/
 *.pth
 *.bin
 *.safetensors
+models/onnx/
 .gradio/
 outputs/benchmark_checkpoint.jsonl
 outputs/exported_reports/
