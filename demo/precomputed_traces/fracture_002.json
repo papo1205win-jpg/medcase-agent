@@ -61,15 +61,7 @@
     "differentials": [
       {
         "diagnosis": "Distal Radius Fracture",
-        "rationale": "The patient's chief complaint and history of a FOOSH fall suggest a potential distal radius fracture.",
-        "priority": "high",
-        "needed_evidence": [
-          "XRAY_WRIST_FRONTAL"
-        ]
-      },
-      {
-        "diagnosis": "Wrist Sprain",
-        "rationale": "The patient's symptoms of acute wrist pain, dorsal swelling, and limited range of motion could indicate a wrist sprain.",
+        "rationale": "The patient's chief complaint and history of a FOOSH trauma are consistent with a distal radius fracture.",
         "priority": "high",
         "needed_evidence": [
           "XRAY_WRIST_FRONTAL"
@@ -108,42 +100,36 @@
         "study_id": "XRAY_WRIST_FRONTAL",
         "modality": "XRay",
         "view_or_slice": "frontal_pa",
-        "finding": "Displaced fracture of the distal radius with dorsal angulation and soft-tissue swelling.",
+        "finding": "Displaced fracture line at the distal radius with dorsal angulation",
         "supports": [
           "BoneFractureNet"
         ],
-        "contradicts": [
-          "BiomedCLIP"
-        ],
-        "confidence": 0.8
+        "contradicts": [],
+        "confidence": 0.98
       },
       {
         "evidence_id": "E3",
         "study_id": "XRAY_WRIST_FRONTAL",
         "modality": "XRay",
         "view_or_slice": "frontal_pa",
-        "finding": "Cortical discontinuity at the distal radius with lucent fracture lines.",
+        "finding": "Soft-tissue swelling noted over the distal radius",
         "supports": [
           "BoneFractureNet"
         ],
-        "contradicts": [
-          "BiomedCLIP"
-        ],
-        "confidence": 0.8
+        "contradicts": [],
+        "confidence": 0.98
       },
       {
         "evidence_id": "E4",
         "study_id": "XRAY_WRIST_FRONTAL",
         "modality": "XRay",
         "view_or_slice": "frontal_pa",
-        "finding": "Displacement of the distal radius with dorsal angulation.",
+        "finding": "No evidence of joint dislocation or subluxation",
         "supports": [
           "BoneFractureNet"
         ],
-        "contradicts": [
-          "BiomedCLIP"
-        ],
-        "confidence": 0.8
+        "contradicts": [],
+        "confidence": 0.98
       },
       {
         "evidence_id": "E5",
@@ -164,11 +150,10 @@
         "view_or_slice": "lateral",
         "finding": "Displaced fracture of the distal radius with dorsal angulation and soft-tissue swelling.",
         "supports": [
-          "BoneFractureNet"
-        ],
-        "contradicts": [
+          "BoneFractureNet",
           "BiomedCLIP"
         ],
+        "contradicts": [],
         "confidence": 0.8
       },
       {
@@ -178,11 +163,10 @@
         "view_or_slice": "lateral",
         "finding": "Cortical discontinuity and lucent fracture lines are present at the distal radius.",
         "supports": [
-          "BoneFractureNet"
-        ],
-        "contradicts": [
+          "BoneFractureNet",
           "BiomedCLIP"
         ],
+        "contradicts": [],
         "confidence": 0.8
       },
       {
@@ -190,13 +174,12 @@
         "study_id": "XRAY_WRIST_LATERAL",
         "modality": "XRay",
         "view_or_slice": "lateral",
-        "finding": "Displacement and angulation of the distal radius are observed.",
+        "finding": "Displacement and angulation of the distal radius are evident.",
         "supports": [
-          "BoneFractureNet"
-        ],
-        "contradicts": [
+          "BoneFractureNet",
           "BiomedCLIP"
         ],
+        "contradicts": [],
         "confidence": 0.8
       }
     ],
@@ -216,7 +199,7 @@
           "study_id": "XRAY_WRIST_FRONTAL"
         },
         "images_loaded": 1,
-        "latency_ms": 7.3,
+        "latency_ms": 2.4,
         "summary": "Loaded XRay (frontal_pa)"
       },
       {
@@ -226,7 +209,7 @@
           "study_id": "XRAY_WRIST_FRONTAL"
         },
         "images_loaded": 0,
-        "latency_ms": 470.6,
+        "latency_ms": 2827.9,
         "summary": "BoneFractureNet: Fractured (p_frac=0.98, th=0.53)"
       },
       {
@@ -234,11 +217,11 @@
         "tool_name": "run_multimodal_specialist",
         "arguments": {
           "study_id": "XRAY_WRIST_FRONTAL",
-          "candidates": 2
+          "candidates": 1
         },
         "images_loaded": 0,
-        "latency_ms": 17461.4,
-        "summary": "BiomedCLIP differential match: Wrist Sprain=0.49, Distal Radius Fracture=0.38, Normal / No Abnormality=0.13"
+        "latency_ms": 7833.0,
+        "summary": "BiomedCLIP differential match: Distal Radius Fracture=0.75, Normal / No Abnormality=0.25"
       },
       {
         "step": 5,
@@ -247,7 +230,7 @@
           "study_id": "XRAY_WRIST_LATERAL"
         },
         "images_loaded": 1,
-        "latency_ms": 11.2,
+        "latency_ms": 2.1,
         "summary": "Loaded XRay (lateral)"
       },
       {
@@ -257,7 +240,7 @@
           "study_id": "XRAY_WRIST_LATERAL"
         },
         "images_loaded": 0,
-        "latency_ms": 3466.7,
+        "latency_ms": 282.2,
         "summary": "BoneFractureNet: Fractured (p_frac=0.99, th=0.53)"
       },
       {
@@ -265,51 +248,66 @@
         "tool_name": "run_multimodal_specialist",
         "arguments": {
           "study_id": "XRAY_WRIST_LATERAL",
-          "candidates": 2
+          "candidates": 1
         },
         "images_loaded": 0,
-        "latency_ms": 20392.0,
-        "summary": "BiomedCLIP differential match: Wrist Sprain=0.43, Distal Radius Fracture=0.39, Normal / No Abnormality=0.18"
+        "latency_ms": 4984.9,
+        "summary": "BiomedCLIP differential match: Distal Radius Fracture=0.69, Normal / No Abnormality=0.31"
       }
     ],
-    "unresolved_conflicts": [
-      "BiomedCLIP-Differential"
-    ],
+    "unresolved_conflicts": [],
     "tool_rounds_used": 2,
     "total_images_loaded": 2,
-    "total_prompt_tokens": 8336,
-    "total_completion_tokens": 1321,
+    "total_prompt_tokens": 8116,
+    "total_completion_tokens": 1305,
     "final_report": {
       "primary_diagnosis": "Distal Radius Fracture",
       "differential_diagnoses": [
-        "Wrist Sprain"
+        "Normal / No Abnormality"
       ],
       "clinical_indication": "Acute wrist pain, focal dorsal swelling, and limited range of motion after a fall on an outstretched hand (FOOSH).",
-      "comparison": "The wrist trauma radiographs show a displaced fracture of the distal radius with dorsal angulation and soft-tissue swelling.",
+      "comparison": "Radiographs confirm a displaced fracture of the distal radius with dorsal angulation and soft-tissue swelling.",
       "findings": [
         {
-          "statement": "Displaced fracture of the distal radius with dorsal angulation and soft-tissue swelling.",
+          "statement": "Displaced fracture line at the distal radius with dorsal angulation",
           "evidence_ids": [
-            "E2",
-            "E6"
+            "E2"
+          ]
+        },
+        {
+          "statement": "Soft-tissue swelling noted over the distal radius",
+          "evidence_ids": [
+            "E3"
+          ]
+        },
+        {
+          "statement": "No evidence of joint dislocation or subluxation",
+          "evidence_ids": [
+            "E4"
           ]
         }
       ],
       "impression": [
         {
-          "statement": "The wrist trauma radiographs confirm a displaced fracture of the distal radius with dorsal angulation and soft-tissue swelling.",
+          "statement": "Displaced fracture of the distal radius with dorsal angulation and soft-tissue swelling",
           "evidence_ids": [
             "E2",
-            "E6"
+            "E3"
+          ]
+        },
+        {
+          "statement": "No evidence of joint dislocation or subluxation",
+          "evidence_ids": [
+            "E4"
           ]
         }
       ],
-      "cross_modal_consistency_notes": "The findings from the frontal and lateral wrist trauma radiographs are consistent with a displaced fracture of the distal radius.",
+      "cross_modal_consistency_notes": "The findings from the frontal and lateral wrist radiographs are consistent with a displaced fracture of the distal radius.",
       "confidence": 0.82,
       "doctor_consultation": {
         "required": true,
-        "alert_level": "urgent",
-        "conflict_summary": "Cross-modal discrepancy detected: BiomedCLIP-Differential",
+        "alert_level": "review_recommended",
+        "conflict_summary": "Clinically actionable abnormality identified (confidence 82%) — attending review & sign-off recommended.",
         "recommended_next_exams": [
           "Dual-energy X-ray absorptiometry (DEXA) BMD T-score confirmation, serum Calcium/Vitamin D/PTH panel, and FRAX 10-year fracture risk scoring"
         ],
@@ -396,18 +394,13 @@
       "study_id": "XRAY_WRIST_FRONTAL",
       "results": [
         {
-          "diagnosis": "Wrist Sprain",
-          "probability": 0.4894,
-          "similarity": 0.4548
-        },
-        {
           "diagnosis": "Distal Radius Fracture",
-          "probability": 0.3817,
+          "probability": 0.7475,
           "similarity": 0.4382
         },
         {
           "diagnosis": "Normal / No Abnormality",
-          "probability": 0.1289,
+          "probability": 0.2525,
           "similarity": 0.3659
         }
       ]
@@ -439,30 +432,25 @@
       "study_id": "XRAY_WRIST_LATERAL",
       "results": [
         {
-          "diagnosis": "Wrist Sprain",
-          "probability": 0.4332,
-          "similarity": 0.4062
-        },
-        {
           "diagnosis": "Distal Radius Fracture",
-          "probability": 0.3885,
+          "probability": 0.6854,
           "similarity": 0.399
         },
         {
           "diagnosis": "Normal / No Abnormality",
-          "probability": 0.1783,
+          "probability": 0.3146,
           "similarity": 0.3471
         }
       ]
     }
   ],
   "trace_steps": [
-    "### Stage 1: Triage & Differential Planning *(0 images loaded, 4910 ms)*\n**Initial Differentials:**\n  - **Distal Radius Fracture** (*high*): The patient's chief complaint and history of a FOOSH fall suggest a potential distal radius fracture.\n  - **Wrist Sprain** (*high*): The patient's symptoms of acute wrist pain, dorsal swelling, and limited range of motion could indicate a wrist sprain.\n\n**Planned Round 1 Actions:** `fetch_image_view(XRAY_WRIST_FRONTAL)`",
-    "### Stage 2 (Round 1): On-Demand Retrieval & Evidence Extraction\n**Tools Invoked:**\n- `fetch_image_view(XRAY_WRIST_FRONTAL)` → loaded XRay (frontal_pa)\n- `run_fracture_xray_specialist(XRAY_WRIST_FRONTAL)` → Fractured (p_fracture=0.98, calibrated threshold=0.53) *(+ Fracture Grad-CAM saved)*\n- `run_multimodal_specialist(XRAY_WRIST_FRONTAL)` → Wrist Sprain: 0.49, Distal Radius Fracture: 0.38, Normal / No Abnormality: 0.13\n\n**Structured Evidence Logged:**\n  - **`[E2]`** (XRAY_WRIST_FRONTAL / frontal_pa): Displaced fracture of the distal radius with dorsal angulation and soft-tissue swelling.\n  - **`[E3]`** (XRAY_WRIST_FRONTAL / frontal_pa): Cortical discontinuity at the distal radius with lucent fracture lines.\n  - **`[E4]`** (XRAY_WRIST_FRONTAL / frontal_pa): Displacement of the distal radius with dorsal angulation.",
-    "### Stage 3 (After Round 1): Cross-Modal Verifier\n- **Consistency:** The clinical history, imaging findings, and specialist probabilities are consistent with a distal radius fracture. The imaging findings support the presence of a fracture, and the specialist outputs also predict a fracture with high probability.\n- **Conflicts Flagged:** None\n- **Decision:** **ESCALATE → `fetch_image_view(XRAY_WRIST_LATERAL)`** — Orthogonal trauma projection `XRAY_WRIST_LATERAL` (lateral) available — escalating for standard 2-view fracture verification.",
-    "### Stage 2 (Round 2): On-Demand Retrieval & Evidence Extraction\n**Tools Invoked:**\n- `fetch_image_view(XRAY_WRIST_LATERAL)` → loaded XRay (lateral)\n- `run_fracture_xray_specialist(XRAY_WRIST_LATERAL)` → Fractured (p_fracture=0.99, calibrated threshold=0.53) *(+ Fracture Grad-CAM saved)*\n- `run_multimodal_specialist(XRAY_WRIST_LATERAL)` → Wrist Sprain: 0.43, Distal Radius Fracture: 0.39, Normal / No Abnormality: 0.18\n\n**Structured Evidence Logged:**\n  - **`[E6]`** (XRAY_WRIST_LATERAL / lateral): Displaced fracture of the distal radius with dorsal angulation and soft-tissue swelling.\n  - **`[E7]`** (XRAY_WRIST_LATERAL / lateral): Cortical discontinuity and lucent fracture lines are present at the distal radius.\n  - **`[E8]`** (XRAY_WRIST_LATERAL / lateral): Displacement and angulation of the distal radius are observed.",
-    "### Stage 3 (After Round 2): Cross-Modal Verifier\n- **Consistency:** The clinical history, imaging findings, and specialist probabilities are consistent with a distal radius fracture. The imaging findings support the presence of a displaced fracture with dorsal angulation and soft-tissue swelling, which is consistent with the clinical history and the specialist outputs.\n- **Conflicts Flagged:** BiomedCLIP-Differential\n- **Decision:** **STOP & SYNTHESIZE (sufficient cross-modal evidence)** — The primary diagnosis of a distal radius fracture is clear and consistent with the imaging findings and specialist outputs. No new modality or orthogonal view is needed.",
-    "### Stage 4: Grounded Report Synthesis *(4507 ms)*\n- Synthesized `1` cited finding claims and `1` impression claims.",
+    "### Stage 1: Triage & Differential Planning *(0 images loaded, 5761 ms)*\n**Initial Differentials:**\n  - **Distal Radius Fracture** (*high*): The patient's chief complaint and history of a FOOSH trauma are consistent with a distal radius fracture.\n\n**Planned Round 1 Actions:** `fetch_image_view(XRAY_WRIST_FRONTAL)`",
+    "### Stage 2 (Round 1): On-Demand Retrieval & Evidence Extraction\n**Tools Invoked:**\n- `fetch_image_view(XRAY_WRIST_FRONTAL)` → loaded XRay (frontal_pa)\n- `run_fracture_xray_specialist(XRAY_WRIST_FRONTAL)` → Fractured (p_fracture=0.98, calibrated threshold=0.53) *(+ Fracture Grad-CAM saved)*\n- `run_multimodal_specialist(XRAY_WRIST_FRONTAL)` → Distal Radius Fracture: 0.75, Normal / No Abnormality: 0.25\n\n**Structured Evidence Logged:**\n  - **`[E2]`** (XRAY_WRIST_FRONTAL / frontal_pa): Displaced fracture line at the distal radius with dorsal angulation\n  - **`[E3]`** (XRAY_WRIST_FRONTAL / frontal_pa): Soft-tissue swelling noted over the distal radius\n  - **`[E4]`** (XRAY_WRIST_FRONTAL / frontal_pa): No evidence of joint dislocation or subluxation",
+    "### Stage 3 (After Round 1): Cross-Modal Verifier\n- **Consistency:** The clinical history, imaging findings, and specialist outputs are consistent. The patient slipped and fell onto an outstretched hand, resulting in point tenderness over the distal radius and wrist joint. The X-ray images show a displaced fracture line at the distal radius with dorsal angulation, and the specialist tools predict a fracture with high probability.\n- **Conflicts Flagged:** None\n- **Decision:** **ESCALATE → `fetch_image_view(XRAY_WRIST_LATERAL)`** — Orthogonal trauma projection `XRAY_WRIST_LATERAL` (lateral) available — escalating for standard 2-view fracture verification.",
+    "### Stage 2 (Round 2): On-Demand Retrieval & Evidence Extraction\n**Tools Invoked:**\n- `fetch_image_view(XRAY_WRIST_LATERAL)` → loaded XRay (lateral)\n- `run_fracture_xray_specialist(XRAY_WRIST_LATERAL)` → Fractured (p_fracture=0.99, calibrated threshold=0.53) *(+ Fracture Grad-CAM saved)*\n- `run_multimodal_specialist(XRAY_WRIST_LATERAL)` → Distal Radius Fracture: 0.69, Normal / No Abnormality: 0.31\n\n**Structured Evidence Logged:**\n  - **`[E6]`** (XRAY_WRIST_LATERAL / lateral): Displaced fracture of the distal radius with dorsal angulation and soft-tissue swelling.\n  - **`[E7]`** (XRAY_WRIST_LATERAL / lateral): Cortical discontinuity and lucent fracture lines are present at the distal radius.\n  - **`[E8]`** (XRAY_WRIST_LATERAL / lateral): Displacement and angulation of the distal radius are evident.",
+    "### Stage 3 (After Round 2): Cross-Modal Verifier\n- **Consistency:** The evidence from the X-ray studies and specialist outputs is consistent with a distal radius fracture. The findings of displaced fracture lines, dorsal angulation, and soft-tissue swelling are supported by the specialist probabilities and the BoneFractureNet predictions.\n- **Conflicts Flagged:** None\n- **Decision:** **STOP & SYNTHESIZE (sufficient cross-modal evidence)** — The primary diagnosis of a distal radius fracture is clear and consistent with the evidence and specialist outputs. No new modality or orthogonal view is needed.",
+    "### Stage 4: Grounded Report Synthesis *(2939 ms)*\n- Synthesized `3` cited finding claims and `2` impression claims.",
     "### Stage 5: Grounding Guardrail & Efficiency Audit\n- **Studies Retrieved:** `2/3` | **Images Loaded:** `2` | **Tool Calls:** `7`\n- **Citation Grounding:** `100%` → `100%` (`0` repaired)\n- **Retrieval Precision / Recall:** `1.00` / `1.00`"
   ],
   "needs_followup": false,
@@ -473,14 +461,14 @@
     "tool_calls": 7,
     "tool_rounds": 2,
     "images_loaded": 2,
-    "total_tokens": 9657,
-    "tool_latency_ms": 41809.2,
+    "total_tokens": 9421,
+    "tool_latency_ms": 15932.5,
     "retrieval_precision": 1.0,
     "retrieval_recall": 1.0,
     "retrieval_f1": 1.0,
     "pre_guardrail_grounding_rate": 1.0,
     "citation_grounding_rate": 1.0,
-    "total_claims": 2,
+    "total_claims": 5,
     "citations_repaired": 0,
     "studies_retrieved": 2,
     "studies_available": 3
